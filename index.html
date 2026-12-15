@@ -121,6 +121,7 @@ details.grp>summary::-webkit-details-marker{display:none}
 .offta{width:100%;margin-top:10px;font-size:14px;line-height:1.4;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .offl{flex:1;min-width:130px;display:flex;flex-direction:column;gap:4px}
 .offl input{height:46px;font-size:17px}
+.weakc{margin-top:10px;font-size:14px;min-height:40px;padding:6px 12px;white-space:normal;text-align:left}
 .seg button .dur{display:block;margin-top:4px;font-size:15px;font-weight:700;color:var(--ink)}
 .seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -604,16 +605,18 @@ const exSets=ex=>{liveSets();return EXC[ex]||[]};
 function workSets(ex,studio,excl){const m=EX[ex].machine;return exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&s.sid!==excl&&(!m||MG(s.studio)===MG(studio))&&(!m||studio!==TRAVEL||s.gym===(P.travel&&P.travel.gym))&&(studio===TRAVEL||s.studio!==TRAVEL))}
 function bySession(arr){const g={};for(const s of arr)(g[s.sid]=g[s.sid]||[]).push(s);return Object.values(g).map(x=>{x.sort((a,b)=>a.n-b.n);x.ts=Math.max(...x.map(y=>y.ts||0));return x}).sort((a,b)=>b.ts-a.ts)}
 function nextPlan(ex,studio,excl){const r=nextPlan0(ex,studio,excl),e=EX[ex],T=P.travel||{};if(e.maxW&&r.w>e.maxW){r.w=e.maxW;r.top=Math.max(r.top,e.range[1]+5);r.capped='max';r.up=false;r.jump=0}if(studio===TRAVEL&&e.type==='db'&&T.db>0&&T.db<50&&r.w>T.db){r.w=T.db;r.top=Math.max(r.top,Math.min(30,e.range[1]+10));r.capped=true;r.up=false;r.jump=0}return r}
+function isWeak(sid){return!!((S.sessions[sid]&&S.sessions[sid].weak)||(A&&A.sid===sid&&A.weak))}
 function nextPlan0(ex,studio,excl){
 const e=EX[ex],lo=e.range[0],hi=e.range[1];
 const ss=bySession(workSets(ex,studio,excl));
 if(e.type==='bw')return{w:0,top:hi,first:!ss.length,probe:false};
 if(!ss.length&&e.machine&&studio===TRAVEL){const o=bySession(exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&s.studio!==TRAVEL))[0];return{w:o?lastW(o):(e.start!=null?e.start:e.test),top:hi,first:true,probe:true}}
 if(!ss.length){if(e.machine&&studio!==TRAVEL){const o=bySession(exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&s.sid!==excl))[0];if(o)return{w:o[0].w,top:hi,first:true,probe:false,from:o[0].studio}}return{w:e.start!=null?e.start:e.test,top:hi,first:true,probe:e.start==null}}
-const lw=g=>g[g.length-1].w,w0=lw(ss[0]),s0=ss[0].filter(x=>x.w===w0),t0=s0[0].top||hi;
+const lw=g=>g[g.length-1].w,w0=lw(ss[0]),s0=ss[0].filter(x=>x.w===w0),t0=s0[0].top||hi,wk=isWeak(ss[0][0].sid);
 if(s0.every(x=>x.reps>=t0)){const ls=s0[s0.length-1],over=Math.max(ls.reps-t0,ls.trir!=null&&ls.rir!=null?ls.rir-ls.trir:0),k=over>=2?Math.min(3,Math.max(1,Math.round(w0*.03*over/e.inc))):1;return{w:+(w0+k*e.inc).toFixed(2),top:hi,up:true,jump:k>1?k:0}}
+if(wk)return{w:w0,top:t0,weak:true,ext:t0>hi};
 if(s0[0].reps<lo){const s1=ss[1],coarse=e.inc/w0>=0.08;if(coarse&&s0[0].reps>=lo-2&&!(s1&&lw(s1)===w0&&s1[0].reps<lo))return{w:w0,top:t0,hold:true};if((e.type==='db'||coarse)&&s1&&lw(s1)<w0)return{w:lw(s1),top:hi+3,ext:true};return{w:Math.max(e.inc,+(w0-e.inc).toFixed(2)),top:coarse?Math.max(t0,hi+3):t0,down:true,ext:coarse}}
-if(ss.length>=3&&lw(ss[1])===w0&&lw(ss[2])===w0&&avgR(s0)<=avgR(ss[2])&&avgR(ss[1])<=avgR(ss[2])&&!ss.slice(0,6).some(g=>g[0].pl))return{w:Math.max(e.inc,rd(w0*.925,e.inc)),top:hi,plateau:true};
+if(ss.length>=3&&!ss.slice(0,3).some(g=>isWeak(g[0].sid))&&lw(ss[1])===w0&&lw(ss[2])===w0&&avgR(s0)<=avgR(ss[2])&&avgR(ss[1])<=avgR(ss[2])&&!ss.slice(0,6).some(g=>g[0].pl))return{w:Math.max(e.inc,rd(w0*.925,e.inc)),top:hi,plateau:true};
 return{w:w0,top:t0,ext:t0>hi};
 }
 function windowSessions(ex,days){const from=addDays(today(),-days);return bySession(exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&s.date>=from&&s.studio!==TRAVEL))}
@@ -797,9 +800,9 @@ if(REC){if(A.rest)A.rest.rec=REC;say(REC.t+'!');REC=null}
 saveLocal();backupA();render();window.scrollTo(0,0)}
 function finishNow(){if(!A)return;wake(false);BK.msg='';BK.err='';
 const end=Date.now(),min=Math.round((end-A.start)/60000);
-const pace=paceNow();put('sessions',A.sid,Object.assign({id:A.sid,sid:A.sid,date:A.sid.slice(0,10),type:A.type,studio:A.studio,start:A.start,end,min,deload:!!A.deload,ts:end},pace?{pace}:{},A.cbg?{cbg:A.cbg}:{}));HK.t=0;if(P.ill&&P.ill.to&&(P.ill.light||0)>0){P.ill.light--;if(!P.ill.light)P.ill=null}{const t=today(),tm=addDays(t,1),W=Object.assign({},P.week);delete W[t];P.wkMoved=null;if(W[tm]&&W[tm].includes('g')){const r=W[tm].replace('g','');if(r)W[tm]=r;else delete W[tm];P.wkMoved=tm}P.week=W}
+const pace=paceNow();put('sessions',A.sid,Object.assign({id:A.sid,sid:A.sid,date:A.sid.slice(0,10),type:A.type,studio:A.studio,start:A.start,end,min,deload:!!A.deload,ts:end},A.weak?{weak:true}:{},pace?{pace}:{},A.cbg?{cbg:A.cbg}:{}));HK.t=0;if(P.ill&&P.ill.to&&(P.ill.light||0)>0){P.ill.light--;if(!P.ill.light)P.ill=null}{const t=today(),tm=addDays(t,1),W=Object.assign({},P.week);delete W[t];P.wkMoved=null;if(W[tm]&&W[tm].includes('g')){const r=W[tm].replace('g','');if(r)W[tm]=r;else delete W[tm];P.wkMoved=tm}P.week=W}
 const seen=[],rows=[];for(const s of A.steps){if(seen.includes(s.ex))continue;seen.push(s.ex);const ws=A.steps.filter(x=>x.ex===s.ex&&x.kind==='work').map(saved).filter(Boolean);if(!ws.length)continue;const np=nextPlan(s.ex,A.studio,null);const lst=ws[ws.length-1],uh=lst&&lst.rir===0?ws.slice(0,-1).find(x=>x.w===lst.w&&x.rir>=1&&lst.reps-x.reps>=x.rir+4):null;rows.push({name:EX[s.ex].name,done:setsText(ws),hint:uh?'Reserve war größer als gedacht: im letzten Satz '+lst.reps+', davor '+uh.reps+' mit „Reserve '+uh.rir+'“.':'',next:EX[s.ex].type==='bw'?'Nächstes Mal: mehr Wiederholungen als heute (bis '+EX[s.ex].range[1]+')':'Nächstes Mal: '+(np.up?'↑ ':np.down||np.plateau?'↓ ':'')+wText(s.ex,np.w)+(np.capped==='max'?' (mehr Gewicht ist unhandlich – dafür mehr Wiederholungen)':np.capped?' (mehr gibt es dort nicht – dafür mehr Wiederholungen)':'')})}
-SUM={title:SESS[A.type].title,min,rows,deload:!!A.deload,recs:A.recs||[]};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
+SUM={title:SESS[A.type].title,min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!A.weak};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
 
 /* ---------- Ansagen ---------- */
 let primed=false;
@@ -830,7 +833,7 @@ function progInfo(){const st=A.steps[A.idx],exs=[];A.steps.forEach(s=>{if(!exs.i
 A.steps.forEach(s=>{if(!A.done[s.k]&&(!st||s.ex!==st.ex)&&!nxt.includes(s.ex))nxt.push(s.ex)});return{N:Math.min(M,doneEx+1),M,nxt:nxt.slice(0,3),e:etaCalc()}}
 function etaLine(e){return'Übung '+minT(e.ex)+' · gesamt '+minT(e.rem)}
 function progCard(){if(!A.steps[A.idx])return'';const p=progInfo(),pct=Math.round(100*A.steps.filter(s=>A.done[s.k]).length/A.steps.length);
-return`<div class="card prog"><div class="ph"><b>Übung ${p.N} von ${p.M}</b><span id="etaEnd">fertig gegen ${clockT(Date.now()+p.e.rem*1000)}</span></div><div class="pbar"><i style="width:${pct}%"></i></div><div class="pe" id="eta">${esc(etaLine(p.e))}</div><div class="pn">${p.nxt.length?'Danach: '+p.nxt.map(x=>esc(EX[x].name)).join(' → '):'Das ist die letzte Übung.'}</div></div>`}
+return`<div class="card prog"><div class="ph"><b>Übung ${p.N} von ${p.M}</b><span id="etaEnd">fertig gegen ${clockT(Date.now()+p.e.rem*1000)}</span></div><div class="pbar"><i style="width:${pct}%"></i></div><div class="pe" id="eta">${esc(etaLine(p.e))}</div><div class="pn">${p.nxt.length?'Danach: '+p.nxt.map(x=>esc(EX[x].name)).join(' → '):'Das ist die letzte Übung.'}</div><button class="chip weakc" data-act="weak" aria-pressed="${!!A.weak}">${A.weak?'Heute nicht 100 % fit: Gewichte werden nicht gesenkt':'Heute nicht 100 % fit? (Muskelkater, wenig Schlaf)'}</button></div>`}
 function platesArr(side){let r=+side,out=[];for(const p of PL){while(r>=p-1e-9){out.push(p);r=+(r-p).toFixed(2)}}return out}
 function prepInfo(ex){const e=EX[ex];if(!e||!A||e.type==='bw')return null;const ss=A.steps.filter(s=>s.ex===ex&&!A.done[s.k]);if(!ss.length)return null;
 const ws=[];let probe=false;ss.forEach(s=>{const w=stepW(s);if(s.kind==='probe')probe=true;if(!ws.length||ws[ws.length-1]!==w)ws.push(w)});
@@ -1071,11 +1074,11 @@ ${P.ill&&!P.ill.to&&P.ill.type!=='neck'?'':`${gc<3?`<div class="note" style="mar
 function viewStart(){
 const sel=P.sel||suggestType(),sg=suggestType(),list=sessList(sel,P.neg),ls=liveSessions()[0],yday=addDays(today(),-1),st=ST();
 let h='';
-if(SUM)h+=`<div class="card"><div class="kind">Training gespeichert${SUM.deload?' · Entlastung':''}</div><h2>${esc(SUM.title)} · ${esc(SUM.min)} ${SUM.min===1?'Minute':'Minuten'}</h2>${SUM.recs&&SUM.recs.length?`<div class="recs"><b>★ ${SUM.recs.length===1?'1 neuer Rekord':SUM.recs.length+' neue Rekorde'} heute</b>${SUM.recs.map(r=>`<div>${esc(EX[r.ex]?EX[r.ex].name:'')}: ${esc(r.d)}</div>`).join('')}</div>`:''}<ul class="sumlist">${SUM.rows.map(r=>`<li><b>${esc(r.name)}</b><div class="sub">Heute: ${esc(r.done)}</div>${r.hint?`<div class="sub" style="color:var(--acc)">${esc(r.hint)}</div>`:''}<div class="nx${/↑/.test(r.next)?' up':''}">${esc(r.next)}</div></li>`).join('')}</ul>${PWA?`<button class="ghost acc" data-act="bk-save" style="margin-top:12px;width:100%">Training sichern</button><p class="sub" style="margin:6px 0 0">Dann „In Dateien sichern“ → iCloud Drive. ${BK.msg?esc(BK.msg):''}</p>`:''}<button class="ghost" data-act="sum-ok" style="margin-top:12px">Okay</button></div>`;
+if(SUM)h+=`<div class="card"><div class="kind">Training gespeichert${SUM.deload?' · Entlastung':''}</div><h2>${esc(SUM.title)} · ${esc(SUM.min)} ${SUM.min===1?'Minute':'Minuten'}</h2>${SUM.weak?'<p class="sub" style="margin:4px 0 0">Als „nicht 100 % fit“ markiert: Wo du heute weniger geschafft hast, bleiben die Gewichte. Gesenkt wird nichts.</p>':''}${SUM.recs&&SUM.recs.length?`<div class="recs"><b>★ ${SUM.recs.length===1?'1 neuer Rekord':SUM.recs.length+' neue Rekorde'} heute</b>${SUM.recs.map(r=>`<div>${esc(EX[r.ex]?EX[r.ex].name:'')}: ${esc(r.d)}</div>`).join('')}</div>`:''}<ul class="sumlist">${SUM.rows.map(r=>`<li><b>${esc(r.name)}</b><div class="sub">Heute: ${esc(r.done)}</div>${r.hint?`<div class="sub" style="color:var(--acc)">${esc(r.hint)}</div>`:''}<div class="nx${/↑/.test(r.next)?' up':''}">${esc(r.next)}</div></li>`).join('')}</ul>${PWA?`<button class="ghost acc" data-act="bk-save" style="margin-top:12px;width:100%">Training sichern</button><p class="sub" style="margin:6px 0 0">Dann „In Dateien sichern“ → iCloud Drive. ${BK.msg?esc(BK.msg):''}</p>`:''}<button class="ghost" data-act="sum-ok" style="margin-top:12px">Okay</button></div>`;
 for(const s of suggestions())h+=`<div class="card sugg"><h3>${esc(s.t)}</h3><p class="sub" style="margin:0">${esc(s.p)}</p><div class="row" style="margin-top:12px"><button class="ghost acc" data-act="sug-yes" data-v="${s.k}">Übernehmen</button><button class="ghost" data-act="sug-no" data-v="${s.k}">Nicht jetzt</button></div></div>`;
 if(new Date().getHours()<14&&!(S.bw[today()]&&!S.bw[today()].deleted))h+=`<div class="card"><div class="row" style="justify-content:space-between"><span><b>Heute schon gewogen?</b><br><span class="sub">Morgens nüchtern, für deinen 7-Tage-Schnitt.</span></span><button class="ghost" data-act="to-bw">Eintragen</button></div></div>`;
 if(isDeload())h+=`<div class="note" style="margin:0 0 12px">Entlastungswoche bis ${esc(dShort(addDays(st.deload,6)))}: halbe Satzzahl, 3 Wiederholungen Reserve, gleiche Gewichte.</div>`;
-h+=bkNote()+cbNote()+studioNote()+`<div class="card"><h2>Nächstes Training</h2><p class="sub">${ls?'Vorschlag nach deinem letzten Training: Einheit '+esc(sg):'Du startest mit Einheit '+esc(sg)}. Zwei Gym-Tage nie direkt hintereinander.</p>${ls&&ls.date===today()?`<div class="note">Heute hast du schon trainiert (${esc(SESS[ls.type]?SESS[ls.type].title:ls.type)}).</div>`:ls&&ls.date===yday?`<div class="note">Dein letztes Gym-Training war gestern. Heute besser laufen, morgen wieder Gym.</div>`:''}
+h+=(PWA?'':`<div class="note" style="margin:0 0 12px"><b>Archiv-Version.</b> Du trainierst jetzt mit der Offline-App „Training“ auf deinem Home-Bildschirm. Was du hier einträgst, landet dort nicht. <a href="https://carlvonmuenster-svg.github.io/trainings-coach/" target="_blank" rel="noopener">Offline-App öffnen</a></div>`)+bkNote()+cbNote()+studioNote()+`<div class="card"><h2>Nächstes Training</h2><p class="sub">${ls?'Vorschlag nach deinem letzten Training: Einheit '+esc(sg):'Du startest mit Einheit '+esc(sg)}. Zwei Gym-Tage nie direkt hintereinander.</p>${ls&&ls.date===today()?`<div class="note">Heute hast du schon trainiert (${esc(SESS[ls.type]?SESS[ls.type].title:ls.type)}).</div>`:ls&&ls.date===yday?`<div class="note">Dein letztes Gym-Training war gestern. Heute besser laufen, morgen wieder Gym.</div>`:''}
 <div class="seg" style="margin-top:12px">${['A','B'].map(t=>`<button data-act="sel" data-v="${t}" aria-pressed="${sel===t}"><b>${SESS[t].title}</b><span>${SESS[t].sub}</span>${estTxt(t)?`<span class="dur">${esc(estTxt(t))}</span>`:''}</button>`).join('')}</div>
 <details class="opt" data-k="studio" ${DO.studio?'open':''}><summary><span>Studio: <b>${esc(P.studio)}</b></span></summary><div class="chips">${STUDIOS.map((s,i)=>`<button class="chip" data-act="studio" data-v="${i}" aria-pressed="${s===P.studio}">${esc(s)}</button>`).join('')}</div></details>
 ${P.studio===TRAVEL?travelCard():''}
@@ -1199,6 +1202,7 @@ document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.clo
 const tb=ev.target.closest('nav button');if(tb){if(tb.dataset.tab!==P.tab)navPush();P.tab=tb.dataset.tab;msg='';go();window.scrollTo(0,0);return}
 const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,v=b.dataset.v;
 if(A&&!WL)wake(true);
+if(act==='weak'){if(A){A.weak=!A.weak;saveLocal();render()}return}
 if(act==='back'){navBack();return}
 if(act==='bk-save'){saveBackup();return}
 if(act==='bk-load'){BK.err='';BK.msg='';const f=$('#bkFile');if(f&&f.click)f.click();return}
