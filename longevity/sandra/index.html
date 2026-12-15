@@ -143,6 +143,7 @@ textarea.copy{min-height:180px}
 
 .why{margin:6px 0 0;color:var(--mute);font-size:.95em}.why b{color:var(--acc)}
 .studio-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:0 0 12px;padding:8px 14px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);text-align:left;cursor:pointer}.studio-row em{font-style:normal;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.chip.due{border-color:var(--acc2);color:var(--acc2)}
 
 :root{--acc:#a8456a;--soft:#f6e6ec;--acc3:#6f58b0;--onacc:#ffffff}
 [data-dark="1"]{--acc:#e58aa5;--soft:#3a2029;--acc3:#a993e6;--onacc:#2a0c16}
@@ -153,7 +154,7 @@ textarea.copy{min-height:180px}
 <main id="main"><p style="text-align:center;margin-top:40vh">Einen Moment …</p></main>
 <nav id="nav" hidden><div class="in"><button data-act="tab" data-arg="heute" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg>Heute</button><button data-act="tab" data-arg="training" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>Training</button><button data-act="tab" data-arg="fortschritt" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Fortschritt</button><button data-act="tab" data-arg="koerper" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-9.2-9A5 5 0 0 1 12 6.5 5 5 0 0 1 21.2 12C19 16.4 12 21 12 21z"/></svg>Körper</button><button data-act="tab" data-arg="mehr" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Mehr</button></div></nav>
 <div id="sheet" hidden></div><div id="rest" hidden></div><div id="toast" hidden role="status" aria-live="polite"></div>
-<script>const CFG={"id": "sandra", "name": "Sandra", "sex": "f", "outdoor": "walk", "partner": "Thomas", "studio": "The Body Expert", "title": "Sandra fit", "letter": ["Liebe Mama,", "ich wünsche mir, dass du noch ganz lange so fit, gesund und unternehmungslustig bleibst, wie du bist. Du bist so gern draußen unterwegs – diese App ergänzt das um das, was mit den Jahren immer wichtiger wird: Muskeln. Zweimal pro Woche eine gute halbe Stunde, Schritt für Schritt erklärt und ganz auf dich zugeschnitten.", "Frohe Weihnachten!", "Dein Carl"]};
+<script>const CFG={"id": "sandra", "name": "Sandra", "sex": "f", "outdoor": "walk", "partner": "Thomas", "studio": "The Body Expert", "title": "Sandra fit", "letter": ["Liebe Mama,", "ich wünsche mir, dass du noch ganz lange so fit, gesund und unternehmungslustig bleibst, wie du bist. Du bist so gern draußen unterwegs – diese App ergänzt das um das, was mit den Jahren immer wichtiger wird: Muskeln. Zweimal pro Woche eine gute halbe Stunde, Schritt für Schritt erklärt und ganz auf dich zugeschnitten.", "Frohe Weihnachten!", "Dein Carl"], "why": ["Ein langes, gesundes Leben"], "studios": [{"name": "McFit Heinersdorf", "db": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40], "step": {"legpress": 5, "chestpress": 5, "latpull": 5}}]};
 /*A3-START*/
 const A3E=(()=>{
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
@@ -368,6 +369,9 @@ k:[{pel:[0,.13,0],t:[0,0,-1],f:[0,1,0],hd:[0,1,.05],leg:{p:[.15,.07,.42],k:[0,1,
 seq:cyc('Rücken liegt, Füße aufgestellt','Po hochdrücken · 1 s, ausatmen','Oben: Po fest anspannen','Langsam ablegen · 2 s',.4,1,.6,2),eq:matEq(-.1,.9)},
 incline:{label:'Brust',more:'mit Schultern und Trizeps',mus:'chestM',front:0,cam:{yaw:72,pitch:12,dist:3.7,tg:[0,.55,-.15]},
 k:[incl(1.0),incl(.68)],seq:cyc('Oben: Arme gestreckt, Körper gerade','Brust zur Bank · 2 s','Unten: kurz vor der Bank','Hochdrücken · 1 s, ausatmen',.4,2,.2,1),eq:crossBench(.56)},
+calf:{label:'Waden',more:'langsam hoch und runter',mus:'calf',calf:true,front:0,cam:{yaw:70,pitch:8,dist:3.5,tg:[0,.9,0]},
+k:[{pel:[0,1,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],leg:{p:[.12,.07,.02],k:[0,0,1],toe:[0,-.3,1]},arm:HANG},{pel:[0,1.09,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],leg:{p:[.12,.16,-.01],k:[0,0,1],toe:[0,-.75,.66]},arm:HANG}],
+seq:cyc('Unten: Fersen am Boden','Auf die Zehenspitzen · 1 s','Oben 1 Sekunde halten','Langsam absenken · 2 s',.4,1,1,2)},
 balance:{label:'Gleichgewicht',more:'Blick geradeaus',mus:'legs',calf:true,front:0,cam:{yaw:62,pitch:8,dist:3.5,tg:[0,1,0]},
 k:[{pel:[0,1,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],leg:{p:[.09,.07,.02],k:[0,0,1]},arm:HANG},{pel:[.03,1,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],legL:{p:[.07,.07,.02],k:[0,0,1]},legR:{p:[.02,.36,-.2],k:[0,0,1],toe:[0,-.25,.97]},arm:HANG}],
 seq:uni([{a:0,b:0,d:.6,l:'Gerade hinstellen'},{a:0,b:1,d:1,l:'Ein Bein anheben'},{a:1,b:1,d:3,l:'Fuß hinten an die Wade, Blick geradeaus'},{a:1,b:0,d:1,l:'Langsam absetzen'}],'Jetzt auf dem anderen Bein')}
@@ -432,7 +436,7 @@ for(const s of['L','R']){const d=J[s],ua=mu==='biceps'||mu==='triceps'?'acc':'bo
 prims.push({t:'B',p:d.sh,r:shA?.085:.06,c:shA?'acc':'body',ol:true});
 prims.push({t:'L',a:d.sh,b:d.el,w:.1,c:ua,ol:true});prims.push({t:'B',p:d.el,r:.048,c:ua,ol:true});
 prims.push({t:'L',a:d.el,b:d.ha,w:.085,c:fa,ol:true});prims.push({t:'B',p:d.ha,r:.045,c:'body',ol:true});
-const lg=(mu==='legs'||mu==='hams'||mu2==='legs')?'acc':'body',gl=(mu==='glutes'||mu==='hams'||mu2==='glutes')?'acc':'body',lw=(mu==='legs'&&X.calf)?'acc':'body';
+const lg=(mu==='legs'||mu==='hams'||mu2==='legs')?'acc':'body',gl=(mu==='glutes'||mu==='hams'||mu2==='glutes')?'acc':'body',lw=((mu==='legs'||mu==='calf')&&X.calf)?'acc':'body';
 prims.push({t:'B',p:d.hip,r:gl==='acc'?.1:.075,c:gl,ol:true});prims.push({t:'L',a:d.hip,b:d.kn,w:.15,c:lg,ol:true});prims.push({t:'B',p:d.kn,r:.07,c:lg,ol:true});
 prims.push({t:'L',a:d.kn,b:d.an,w:.11,c:lw,ol:true});prims.push({t:'L',a:d.an,b:d.toe,w:.075,c:'body',ol:true})}
 /* Boden */
@@ -459,7 +463,7 @@ if(typeof module!=='undefined')module.exports=A3E;
 /* kind: mach = Gerät mit Gewichtsstapel, db2 = zwei Kurzhanteln (Gewicht je Hand), db1 = eine Kurzhantel,
    bw = eigenes Körpergewicht, hold = Halten auf Zeit, carry = Tragen auf Zeit, bal = Einbeinstand */
 const EX={
-legpress:{name:'Beinpresse',a3:'legpress',kind:'mach',mach:'legpress',lo:10,hi:15,start:{f:25,m:40},
+legpress:{knee:true,name:'Beinpresse',a3:'legpress',kind:'mach',mach:'legpress',lo:10,hi:15,start:{f:25,m:40},
  setup:'Sitz so einstellen, dass deine Knie unten etwa einen rechten Winkel bilden. Rücken und Po liegen fest an.',
  cues:['Füße hüftbreit in die Mitte der Platte','Langsam beugen, bis die Knie etwa im rechten Winkel sind','Kraftvoll wegdrücken – oben die Knie nicht ganz durchdrücken','Knie zeigen immer in Richtung Zehen'],
  errs:['Der Po hebt vom Sitz ab – dann weniger tief gehen','Die Knie fallen nach innen','Die Knie oben ganz durchgedrückt','Luft anhalten'],
@@ -489,7 +493,7 @@ plank:{name:'Unterarmstütz',a3:'plank',kind:'hold',lo:20,hi:60,start:{f:20,m:30
  cues:['Auf Zehen und Unterarmen abstützen','Körper bildet eine gerade Linie von Kopf bis Fuß','Bauch und Po leicht anspannen','Leichter: Knie bleiben am Boden'],
  errs:['Po zu hoch oder Hüfte hängt durch','Kopf in den Nacken','Luft anhalten'],
  breath:'Ruhig weiteratmen – leise mitzählen hilft',alt:[],muscles:'Bauch und Rumpf'},
-goblet:{name:'Kniebeuge zur Bank',a3:'goblet',kind:'db1',lo:10,hi:15,start:{f:4,m:8},zero:true,
+goblet:{knee:true,name:'Kniebeuge zur Bank',a3:'goblet',kind:'db1',lo:10,hi:15,start:{f:4,m:8},zero:true,
  setup:'Die Hantelbank quer hinter dich stellen. Eine Kurzhantel senkrecht vor der Brust halten.',
  cues:['Füße etwas breiter als hüftbreit, Zehen leicht nach außen','Po nach hinten-unten, als würdest du dich hinsetzen','Die Bank nur kurz antippen, nicht absetzen','Knie zeigen in Richtung Zehen, Brust bleibt aufrecht'],
  errs:['Auf die Bank plumpsen lassen','Knie fallen nach innen','Fersen heben ab','Runder Rücken'],
@@ -504,12 +508,12 @@ shpress:{name:'Schulterdrücken sitzend',a3:'shpress',kind:'db2',lo:10,hi:15,sta
  cues:['Rücken an die Lehne, Bauch leicht fest','Hanteln nach oben drücken, bis die Arme fast gestreckt sind','Langsam zurück auf Schulterhöhe','Die Hanteln oben nicht zusammenschlagen'],
  errs:['Hohlkreuz','Zu schwere Hanteln mit Schwung','Arme oben ganz durchgedrückt'],
  breath:'Beim Hochdrücken ausatmen',alt:['incline','chestpress'],muscles:'Schultern und Trizeps',first:'Ist die Bank nicht verstellbar, geht es auch im Stehen mit leicht gebeugten Knien.'},
-split:{name:'Ausfallschritt am Platz',a3:'split',kind:'db2',uni:true,lo:8,hi:12,start:{f:0,m:0},zero:true,
+split:{knee:true,name:'Ausfallschritt am Platz',a3:'split',kind:'db2',uni:true,lo:8,hi:12,start:{f:0,m:0},zero:true,
  setup:'Ein großer Schritt nach vorn. Stell dich neben eine Wand oder Stange, damit du dich festhalten kannst.',
  cues:['Der hintere Fuß steht auf den Zehen','Senkrecht nach unten, bis das hintere Knie fast den Boden berührt','Das vordere Knie bleibt über dem Fuß','Über die vordere Ferse hochdrücken – nach allen Wiederholungen Seite wechseln'],
  errs:['Vorderes Knie kippt nach innen','Oberkörper fällt nach vorn','Zu kleiner Schritt'],
  breath:'Beim Hochdrücken ausatmen',alt:['goblet'],muscles:'Oberschenkel, Po und Gleichgewicht',first:'Starte ohne Hanteln (0 kg) und mit einer Hand an der Wand.'},
-chair:{name:'Aufstehen vom Stuhl',a3:'chair',kind:'bw',lo:10,hi:20,
+chair:{knee:true,name:'Aufstehen vom Stuhl',a3:'chair',kind:'bw',lo:10,hi:20,
  setup:'Ein stabiler Stuhl ohne Rollen, mit der Lehne an die Wand gestellt.',
  cues:['Füße hüftbreit, Arme nach vorn','Langsam hinsetzen und den Stuhl nur kurz antippen','Ohne Hände aufstehen','Knie zeigen in Richtung Zehen'],
  errs:['Auf den Stuhl plumpsen lassen','Mit den Händen abstützen','Knie fallen nach innen'],
@@ -524,11 +528,16 @@ bridge:{name:'Hüftheben',a3:'bridge',kind:'db1',lo:10,hi:15,start:{f:0,m:0},zer
  cues:['Fersen in den Boden drücken','Po anheben, bis Knie, Hüfte und Schultern eine Linie bilden','Oben den Po fest anspannen','Langsam wieder ablegen'],
  errs:['Hohlkreuz oben','Hochdrücken aus dem Rücken statt aus dem Po'],
  breath:'Beim Hochdrücken ausatmen',alt:['rdl'],muscles:'Po und Rückseite der Beine'},
-wallsit:{name:'Wandsitzen',a3:'wallsit',kind:'hold',lo:30,hi:90,start:{f:30,m:30},
+wallsit:{knee:true,name:'Wandsitzen',a3:'wallsit',kind:'hold',lo:30,hi:90,start:{f:30,m:30},
  setup:'Rücken an eine glatte Wand, Füße etwa hüftbreit und gut eine Fußlänge vor der Wand.',
  cues:['Langsam nach unten rutschen – nur so tief, dass du die Zeit schaffst','Knie über den Fußgelenken, nicht davor','Hände locker auf den Oberschenkeln oder hängen lassen','Ganz normal weiteratmen'],
  errs:['Luft anhalten oder pressen','Mit den Händen auf die Beine drücken','Knie vor den Zehen'],
  breath:'Ruhig weiteratmen – das ist hier das Wichtigste',alt:[],muscles:'Oberschenkel'},
+calf:{name:'Wadenheben',a3:'calf',kind:'db1',lo:12,hi:20,start:{f:0,m:0},zero:true,knee:false,
+ setup:'Hüftbreit hinstellen, mit einer Hand leicht an der Wand oder Stange festhalten. Später kannst du eine Kurzhantel in die freie Hand nehmen.',
+ cues:['Langsam auf die Zehenspitzen hochdrücken','Oben eine Sekunde halten','Langsam wieder absenken','Knie bleiben gestreckt, aber nicht durchgedrückt'],
+ errs:['Zu schnell wippen','Nach außen auf die kleinen Zehen kippen'],
+ breath:'Beim Hochdrücken ausatmen',alt:[],muscles:'Waden und Achillessehne',why:'Für Läufer wichtig: kräftige Waden entlasten Achillessehne und Knie.',first:'Starte ohne Hantel (0 kg).'},
 balance:{name:'Einbeinstand',a3:'balance',kind:'bal',sec:30,
  setup:'Stell dich neben eine Wand oder Stange, damit du dich notfalls festhalten kannst.',
  cues:['Auf ein Bein stellen','Den anderen Fuß hinten an die Wade legen','Arme locker an der Seite, Blick geradeaus','30 Sekunden halten, dann Seite wechseln'],
@@ -547,7 +556,7 @@ const UNLOCK_B=4; /* ab so vielen Studio-Trainings kommt Einheit B dazu */
 const MACH_NAMES={legpress:'Beinpresse',chestpress:'Brustpresse',latpull:'Latzug'};
 const DB_ALL=[1,2,2.5,3,4,5,6,7,7.5,8,9,10,12,12.5,14,15,16,17.5,18,20,22,22.5,24,25,26,27.5,28,30,32,32.5,34,35,36,37.5,40];
 const DB_DEFAULT=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25,27.5,30];
-const WHY=['Fit für die Enkel','Reisen','Wandern','Golf oder Padel','Laufen','Unabhängig bleiben','Gesund alt werden','Gut aussehen und sich wohlfühlen'];
+const WHY=['Ein langes, gesundes Leben','Fit für die Enkel','Reisen','Wandern','Golf oder Padel','Laufen','Unabhängig bleiben','Gesund alt werden','Gut aussehen und sich wohlfühlen'];
 const DB_MCFIT=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const OUTDOOR={walk:'Walken',jog:'Joggen',bike:'Radfahren',hike:'Wandern',swim:'Schwimmen',golf:'Golf',padel:'Padel oder Tennis',other:'Sonstiges'};
 const VIGOROUS={jog:true,swim:true,padel:true};
@@ -608,6 +617,11 @@ const LESSONS=[
  'Darum zählt die App deine Minuten draußen mit. Joggen und andere intensive Bewegung zählen doppelt.',
  'In Studien war der Zusammenhang mit einem langen Leben am stärksten, wenn Menschen beides kombinierten.',
  'Läufer profitieren besonders: Kräftige Beine und ein starker Rumpf stabilisieren Knie und Rücken.']},
+{id:'laufen',at:3,runner:true,t:'Laufen und Krafttraining kombinieren',sum:'Kraft macht dich zum stabileren Läufer – mit ein paar Regeln.',
+ body:['Krafttraining ist für Läufer eine der besten Ergänzungen: Kräftige Beine, Waden und ein starker Rumpf stabilisieren Knie, Hüfte und Rücken. Studien zeigen außerdem, dass Läufer mit Krafttraining ökonomischer laufen.',
+ 'Leg harte oder lange Läufe nicht direkt auf den Tag nach dem Beintraining. Ein lockerer Lauf am selben oder nächsten Tag ist dagegen kein Problem.',
+ 'Am besten trainierst du Kraft an Tagen ohne Lauf oder vor einem lockeren Lauf.',
+ 'Das Wadenheben in Einheit B ist extra für dich als Läufer drin: Es stärkt Waden und Achillessehne.']},
 {id:'erholung',at:9,t:'Muskeln wachsen in der Pause',sum:'Ein Tag Pause zwischen den Krafteinheiten, guter Schlaf.',
  body:['Beim Training setzt du den Reiz – stärker wirst du in der Erholung danach.',
  'Lass zwischen zwei Krafteinheiten mindestens einen Tag Pause. Lockere Bewegung draußen ist an diesen Tagen ideal.',
@@ -841,16 +855,18 @@ function nextDay(){const days=(prof().days||[]).slice().sort();if(!days.length)r
 
 /* ---------- Übungsauswahl ---------- */
 function slotEx(slot){let ex=D.swap[slot]&&EX[D.swap[slot]]?D.swap[slot]:slot;
- if(!D.swap[slot]){const j=prof().joints||{};if(slot==='rdl'&&j.back)ex='bridge';if(slot==='shpress'&&j.shoulder)ex='incline';if(slot==='split'&&j.knee)ex='bridge'}
+ if(!D.swap[slot]){const j=prof().joints||{};if(slot==='rdl'&&j.back)ex='bridge';if(slot==='shpress'&&j.shoulder)ex='incline';}
  const e=EX[ex];if(e.kind==='mach'&&!EQ().mach[e.mach]){const alt=(e.alt||[]).find(a=>EX[a].kind!=='mach'||EQ().mach[EX[a].mach]);if(alt)ex=alt}
  return ex}
 function autoReason(slot,ex){if(D.swap[slot]||ex===slot)return'';const j=prof().joints||{},e=EX[slot];
  if(e.kind==='mach'&&!EQ().mach[e.mach])return'weil es hier keine '+(MACH_NAMES[e.mach]||'passendes Gerät')+' gibt';
- if(slot==='rdl'&&j.back)return'wegen deines Rückens';if(slot==='shpress'&&j.shoulder)return'wegen deiner Schulter';if(slot==='split'&&j.knee)return'wegen deiner Knie';return''}
+ if(slot==='rdl'&&j.back)return'wegen deines Rückens';if(slot==='shpress'&&j.shoulder)return'wegen deiner Schulter';return''}
+const runner=()=>prof().outdoor==='jog';
+function slotsFor(type){const p=PLANS[type];if(!p||!p.slots)return[];const s=p.slots.slice();if(type==='B'&&runner())s.splice(s.indexOf('plank'),0,'calf');return s}
 function buildSteps(type){const p=PLANS[type],st=[];if(!p)return st;
  if(type==='BP'){for(let i=0;i<4;i++)st.push({k:'hold',ex:'wallsit',n:i+1,of:4,tsec:120,bp:true});return st}
  if(p.cardio)st.push({k:'cardio',min:p.cardio,home:!!p.home});
- const exs=[];for(const s of p.slots){const ex=slotEx(s);if(!exs.includes(ex))exs.push(ex)}
+ const exs=[];for(const s of slotsFor(type)){const ex=slotEx(s);if(!exs.includes(ex))exs.push(ex)}
  exs.forEach((ex,ei)=>{const e=EX[ex],wt=['mach','db1','db2'].includes(e.kind);let n=2;if(D.set.extra&&ei<3&&!p.home&&wt)n=3;
   if(ei===0&&!p.home&&wt)st.push({k:'warm',ex});
   for(let i=0;i<n;i++)st.push({k:e.kind==='hold'?'hold':e.kind==='carry'?'carry':'set',ex,n:i+1,of:n})});
@@ -873,7 +889,7 @@ function bpCheck(sys,dia){if(!(sys>0&&dia>0))return null;if(sys>=180||dia>=110)r
 function testImproved(){if(D.tests.length<2)return false;const a=D.tests[0],b=D.tests[D.tests.length-1];
  if(a.chair!=null&&b.chair!=null&&b.chair>a.chair)return true;const ol=t=>t.olsL!=null&&t.olsR!=null?Math.min(t.olsL,t.olsR):null;if(ol(a)!=null&&ol(b)!=null&&ol(b)>ol(a))return true;
  if(a.push!=null&&b.push!=null&&a.pushV===b.pushV&&b.push>a.push)return true;if(a.srt!=null&&b.srt!=null&&b.srt>a.srt)return true;return false}
-function lessons(){const n=strengthCount(),c=cautious(),L=LESSONS.map(l=>Object.assign({},l,{open:n>=l.at||(!!l.bpFirst&&c)}));if(bpPlusOn())L.splice(2,0,Object.assign({},LESSON_BP,{open:true}));return L}
+function lessons(){const n=strengthCount(),c=cautious(),L=LESSONS.filter(l=>!l.runner||runner()).map(l=>Object.assign({},l,{open:n>=l.at||(!!l.bpFirst&&c)}));if(bpPlusOn())L.splice(2,0,Object.assign({},LESSON_BP,{open:true}));return L}
 function evalBadges(){const n=strengthCount(),bs=bestStreak(),rc=recCount(),oh=outHours(),read=Object.keys(D.read).length,L=lessons(),got=[];
  const has={first:n>=1,s5:n>=5,s10:n>=10,s25:n>=25,s50:n>=50,s100:n>=100,w1:anyWeekMet(),st4:bs>=4,st8:bs>=8,st12:bs>=12,st26:bs>=26,st52:bs>=52,
  rec1:rc>=1,rec10:rc>=10,rec25:rc>=25,test1:D.tests.length>=1,testUp:testImproved(),out10:oh>=10,out50:oh>=50,out100:oh>=100,know5:read>=5,knowAll:L.length>0&&L.every(l=>D.read[l.id]),
@@ -1036,21 +1052,22 @@ function skipEx(){const A=D.A,s=A.steps[A.i];let j=A.i;while(j<A.steps.length&&A
 function altOptions(ex){const set=new Set([...(EX[ex].alt||[]),...Object.keys(EX).filter(k=>(EX[k].alt||[]).includes(ex))]);set.delete(ex);
  return[...set].filter(k=>{const e=EX[k];return e&&!(e.kind==='mach'&&!EQ().mach[e.mach])})}
 function swapNow(nex,forever){const A=D.A,s=A.steps[A.i],old=s.ex,ne=EX[nex],kind=ne.kind==='hold'?'hold':ne.kind==='carry'?'carry':'set',wt=['mach','db1','db2'].includes(ne.kind);
- if(forever){const slot=(PLANS[A.type].slots||[]).find(sl=>slotEx(sl)===old);if(slot)D.swap[slot]=nex===slot?undefined:nex;if(slot&&nex===slot)delete D.swap[slot]}
+ if(forever){const slot=slotsFor(A.type).find(sl=>slotEx(sl)===old);if(slot)D.swap[slot]=nex===slot?undefined:nex;if(slot&&nex===slot)delete D.swap[slot]}
  const rest=[];for(let j=A.i;j<A.steps.length;j++){const x=A.steps[j];if(x.ex!==old){rest.push(x);continue}if(x.k==='warm'){if(wt)rest.push({k:'warm',ex:nex});continue}rest.push(Object.assign({},x,{ex:nex,k:kind}))}
  A.steps=A.steps.slice(0,A.i).concat(rest);if(A.base)delete A.base[nex];initCur();save();SHEET=null;render();toast(ne.name+' statt '+EX[old].name)}
 
 /* ---------- Ansicht: laufendes Training ---------- */
-function exInfo(ex){const A=D.A,e=EX[ex],n=exHist(ex).length,show=(A&&A.anim&&A.anim[ex])||n<3,note=mem(ex).note;
+function exInfo(ex){const A=D.A,e=EX[ex],n=exHist(ex).length,first=!A||A.steps.findIndex(x=>x.ex===ex)===A.i,show=(A&&A.anim&&A.anim[ex])||(n<3&&first),note=mem(ex).note;
  let h=`<p class="sub">${esc(e.muscles)}${e.why?'. '+esc(e.why):''}</p>`;
  h+=show?a3host(ex):`<button class="btn ghost" data-act="anim" data-arg="${ex}">▶︎ So geht's – Animation zeigen</button>`;
  h+=`<ul class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
- h+=`<details class="more"><summary>Einstellen und häufige Fehler</summary><p>${esc(e.setup)}</p><p><b>Häufige Fehler</b></p><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.harder?`<p>${esc(e.harder)}</p>`:''}</details>`;
+ if(prof().joints&&prof().joints.knee&&e.knee)h+=`<p class="note">Wegen deiner Knie: nur so tief gehen, wie es sich gut anfühlt. Schmerz im Knie heißt: aufhören und die Übung überspringen.</p>`;
+ h+=`<details class="more" ${n===0?'open':''}><summary>Einstellen und häufige Fehler</summary><p>${esc(e.setup)}</p><p><b>Häufige Fehler</b></p><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.harder?`<p>${esc(e.harder)}</p>`:''}</details>`;
  if(['mach','db1','db2','carry'].includes(e.kind)||ex==='incline')h+=note?`<p class="note">⚙︎ Deine Einstellung: <b>${esc(note)}</b> <button class="link" data-act="note" data-arg="${ex}">ändern</button></p>`:`<button class="link" data-act="note" data-arg="${ex}">Einstellung am Gerät notieren (z. B. Sitzhöhe)</button>`;
  return h}
 function stepper(act,val,label,unit){return`<div class="stp"><span class="lab">${esc(label)}</span><div class="ctl"><button class="sb" data-act="${act}-" aria-label="${esc(label)} weniger">−</button><button class="val" data-act="${act}-edit">${esc(val)}${unit?`<small>${esc(unit)}</small>`:''}</button><button class="sb" data-act="${act}+" aria-label="${esc(label)} mehr">+</button></div></div>`}
 function rateBox(T){const c=D.A.cur;if(simpleRating())return`<p class="q">Wie war der Satz?</p><p class="sub tiny">Gemeint ist: Wie viele saubere Wiederholungen hättest du noch geschafft?</p><div class="rate3">${[[5,'Leicht','da wären noch viele gegangen'],[3,'Gut','noch 2–3 wären gegangen'],[1,'Schwer','höchstens noch 1']].map(([v,a,b])=>`<button data-act="rate" data-arg="${v}" aria-pressed="${c.rir===v}">${a}<small>${b}</small></button>`).join('')}</div>`;
- return`<p class="q">Reserve: Wie viele saubere Wiederholungen wären noch gegangen?</p><div class="rate6">${[0,1,2,3,4,5].map(v=>`<button data-act="rate" data-arg="${v}" class="${v===T||(T>=3&&v===2)?'tg':''}" aria-pressed="${c.rir===v}">${v===5?'5+':v}</button>`).join('')}</div><p class="sub tiny">Ziel ist markiert. 0 = keine einzige mehr.</p>`}
+ return`${strengthCount()===2&&!D.read.reserve?`<p class="tip">Neu ab heute: Statt „leicht, gut, schwer“ tippst du eine Zahl – wie viele saubere Wiederholungen noch gegangen wären. Das nennen wir Reserve. <button class="link" data-act="lesson" data-arg="reserve">Kurz erklärt</button></p>`:''}<p class="q">Reserve: Wie viele saubere Wiederholungen wären noch gegangen?</p><div class="rate6">${[0,1,2,3,4,5].map(v=>`<button data-act="rate" data-arg="${v}" class="${v===T||(T>=3&&v===2)?'tg':''}" aria-pressed="${c.rir===v}">${v===5?'5+':v}</button>`).join('')}</div><p class="sub tiny">Ziel ist markiert. 0 = keine einzige mehr.</p>`}
 function viewSession(){const A=D.A,s=A.steps[A.i];if(!s){return'<p>…</p>'}const p=PLANS[A.type],exs=[];A.steps.forEach(x=>{if(x.k!=='cardio'&&x.k!=='bal'&&!exs.includes(x.ex))exs.push(x.ex)});
  const pos=exs.indexOf(s.ex),lab=s.k==='cardio'?'Aufwärmen':s.k==='bal'?'Zum Schluss':A.type==='BP'?'Runde '+s.n+' von 4':'Übung '+(pos+1)+' von '+exs.length,pct=Math.round(100*A.i/A.steps.length);
  let h=`<div class="stop"><div class="prog"><span style="width:${pct}%"></span></div><div class="srow"><b>${esc(p.short==='A'||p.short==='B'?p.name:p.name)}</b><span class="sub">${esc(lab)}</span><button class="link" data-act="s-menu">Beenden</button></div></div>`;
@@ -1059,15 +1076,15 @@ function viewSession(){const A=D.A,s=A.steps[A.i];if(!s){return'<p>…</p>'}cons
  if(s.k==='cardio'){const left=A.timer?s.min*60-(Date.now()-A.timer.start)/1000:s.min*60;
   h+=`<div class="card"><h2>Aufwärmen · ${s.min} Minuten</h2><p>${s.home?'Auf der Stelle gehen, die Arme locker mitschwingen. Ruhig ein paar Mal die Schultern kreisen lassen.':'Laufband, Fahrrad oder Crosstrainer – ganz locker. Du solltest dich dabei noch unterhalten können.'}</p>`;
   h+=A.timer?`<div class="timer" id="tmr">${mmss(left)}</div><button class="btn pri" data-act="c-done">Fertig – weiter</button>`:`<button class="btn pri" data-act="t-start">Timer starten</button><button class="btn sec" data-act="c-done">Schon aufgewärmt – weiter</button>`;return h+'</div>'}
- if(s.k==='warm'){h+=`<div class="card"><h2>${esc(e.name)}</h2><div class="setno">Aufwärmsatz</div>${exInfo(s.ex)}<div class="target"><div class="big">${c.w>0?esc(kgT(c.w))+' · ':''}10 lockere Wiederholungen</div><div class="sub">Etwa die Hälfte des Trainingsgewichts. Zum Eingewöhnen – zählt nicht als Satz.</div></div>${hasW(s.ex)?stepper('w',c.w>0?fmt(c.w,2):'0','Gewicht','kg'):''}<button class="btn pri" data-act="warm-done">Erledigt</button></div>`;return h}
+ if(s.k==='warm'){h+=`<div class="card"><h2>${esc(e.name)}</h2><div class="setno">Aufwärmsatz</div><div class="target"><div class="big">${c.w>0?esc(kgT(c.w))+' · ':''}10 lockere Wiederholungen</div><div class="sub">Etwa die Hälfte des Trainingsgewichts. Zum Eingewöhnen und um die Bewegung zu lernen – zählt nicht als Satz.</div></div>${exInfo(s.ex)}${hasW(s.ex)?stepper('w',c.w>0?fmt(c.w,2):'0','Gewicht','kg'):''}<button class="btn pri" data-act="warm-done">Erledigt</button></div>`;return h}
  if(s.k==='set'){const t=target(s),T=rirT(s.ex,s.n-1,s.of),done=A.logs.filter(l=>l.ex===s.ex&&!l.warm&&!l.skip),hiE=t.hiE||e.hi;
   h+=`<div class="card"><h2>${esc(e.name)}</h2><div class="setno">Satz ${s.n} von ${s.of}${e.uni?' · jede Seite':''}</div>`;
-  h+=`<div class="target"><div class="big">${hasW(s.ex)?esc(kgT(c.w))+' · ':''}${c.reps} Wiederholungen${e.uni?' je Seite':''}</div><div class="sub">Bereich ${e.lo}–${e.hi}${hiE>e.hi?` (diesmal bis ${hiE}, weil der nächste Hantelsprung groß ist)`:''}. ${simpleRating()?'Aufhören, wenn es anstrengend wird, aber noch 2–3 gehen würden.':'Ziel: '+esc(rirText(T))+'.'}</div>`;
+  h+=`<div class="target"><div class="big">${hasW(s.ex)?esc(kgT(c.w))+' · ':''}${c.reps} Wiederholungen${e.uni?' je Seite':''}</div><div class="sub">${simpleRating()?'Etwa so viele. Wird es vorher richtig schwer, hör früher auf – es sollen noch 2 bis 3 gehen. Ist es leicht, mach ruhig ein paar mehr.':'Ziel: '+esc(rirText(T))+'. Bereich '+e.lo+'–'+(hiE>e.hi?hiE+' (diesmal etwas mehr, weil der nächste Hantelsprung groß ist)':e.hi)+'.'}</div>`;
   if(s.n===1){if(t.probe)h+=`<p class="tip">Erstes Mal: Das ist ein vorsichtiges Startgewicht. Fühlt es sich viel zu leicht oder zu schwer an, ändere es mit + und −. Nach dem ersten Satz stellt die App es genauer ein.</p>`;
    else if(t.reason==='up')h+=`<p class="tip up">Mehr Gewicht als letztes Mal – du hast den Bereich geschafft! 💪</p>`;else if(t.reason==='down')h+=`<p class="tip">Etwas leichter als letztes Mal, damit es sauber klappt.</p>`;else if(t.reason==='break')h+=`<p class="tip">Nach der Pause steigst du etwas leichter wieder ein.</p>`;
    if(t.lastReps&&t.lastReps.length)h+=`<p class="sub tiny">Letztes Mal: ${hasW(s.ex)?esc(kgT(t.lastW))+' × ':''}${t.lastReps.join(' und ')}</p>`;if(t.first&&e.first)h+=`<p class="sub tiny">${esc(e.first)}</p>`}
   if(t.harder)h+=`<p class="sub tiny">${esc(e.harder||'')}</p>`;h+='</div>';
-  h+=s.n===1||(A.anim&&A.anim[s.ex])?exInfo(s.ex):`<button class="btn ghost" data-act="anim" data-arg="${s.ex}">▶︎ So geht's – Animation und Tipps</button>`;
+  h+=A.steps.findIndex(x=>x.ex===s.ex)===A.i||(A.anim&&A.anim[s.ex])?exInfo(s.ex):`<button class="btn ghost" data-act="anim" data-arg="${s.ex}">▶︎ So geht's – Animation und Tipps</button>`;
   if(done.length)h+=`<ul class="done">${done.map(l=>`<li>Satz ${l.set||''}: ${l.w!=null&&hasW(s.ex)?esc(kgT(l.w))+' × ':''}${l.reps}${l.rir!=null&&!simpleRating()?' · Reserve '+(l.rir>=5?'5+':l.rir):''}</li>`).join('')}</ul>`;
   if(hasW(s.ex))h+=stepper('w',c.w>0?fmt(c.w,2):'0','Gewicht','kg');h+=stepper('r',String(c.reps),e.uni?'Wiederholungen je Seite':'Wiederholungen','');
   h+=rateBox(T)+`<button class="btn pri" data-act="log" ${c.rir==null?'aria-disabled="true"':''}>Satz fertig</button><p class="breath">🫁 ${esc(e.breath)}</p>`;
@@ -1136,20 +1153,21 @@ function needInstall(){return IOS&&!standalone()&&!D.prof&&!sessionStorage.getIt
 function viewHeute(){const p=prof(),t=today(),ws=weekStart(t),k=kraftIn(ws),m=minutesIn(ws),st=streak(),nd=nextDay();let h=`<div class="hello"><h2>${esc(greet())}, ${esc(p.name)}!</h2><p class="sub">${esc(WDL[wday(t)])}, ${parseD(t).getDate()}. ${esc(MONTHS[parseD(t).getMonth()])}</p>${(p.why||[]).length?`<p class="why">Mein Warum: <b>${esc(p.why.join(' · '))}</b></p>`:''}</div>`;
  if(D.A)h+=forgotten()?`<div class="card warn"><p>Dein Training vom ${esc(dLong(D.A.date))} ist noch offen.</p><button class="btn pri" data-act="tab" data-arg="training">Ansehen und abschließen</button></div>`:`<div class="card"><p>Du bist mitten im Training.</p><button class="btn pri" data-act="tab" data-arg="training">Weiter trainieren</button></div>`;
  if(IOS&&!standalone())h+=`<div class="card warn"><p><b>Tipp:</b> Lege die App auf den Home-Bildschirm. Nur dann bleibt alles sicher gespeichert.</p><button class="btn sec" data-act="sub" data-arg="hilfe">So geht's</button></div>`;
+ if(!D.A){const type=nextType(),mins=estMin(type),done=trainedOn(t);
+  if(done)h+=`<div class="card ok"><h3>✓ Heute schon trainiert</h3><p class="sub">Stark! Heute zählt Erholung – ein Spaziergang ist perfekt.${nd?' Nächstes Training: '+esc(dLong(nd)):''}</p></div>`;
+  else if(nd===t)h+=`<div class="card hi"><h3>Heute ist Trainingstag!</h3><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div>`;
+  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button></div>`}
+ if(!strengthCount()&&!D.A)h+=`<div class="card hi"><h3>Dein erstes Training</h3><ul class="cues"><li>Wasser, Handtuch und bequeme Schuhe mitnehmen.</li><li>${/body expert/i.test(EQ().name)?'Frag Jason, ob er dir beim ersten Mal Beinpresse, Brustpresse und Latzug einstellt.':'Frag beim ersten Mal einen Trainer, ob er dir die Geräte einstellt.'} Die Einstellung kannst du in der App notieren.</li><li>Die App führt dich durch alles: Übung für Übung, mit Animation.</li><li>Die ersten Male ganz bewusst leicht – du lernst erst die Bewegungen.</li></ul></div>`;
+ {const lw=addDays(ws,-7),lk=kraftIn(lw),lm=minutesIn(lw);if(wday(t)<=1&&firstTrain()&&firstTrain()<ws&&(lk||lm))h+=`<div class="card"><h3>Deine letzte Woche</h3><p>${lk} ${lk===1?'Krafttraining':'Krafttrainings'} · ${fmt(lm,0)} Minuten draußen${D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)?' · '+D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)+' Rekorde 🏆':''}</p><p class="sub">${weekMet(lw)?'Wochenziel geschafft – weiter so! 💪':D.pause[lw]?'Pausenwoche – gut, dass du dich erholt hast.':'Neue Woche, neue Chance. Ein Training zählt schon.'}</p></div>`}
  h+=`<div class="card week"><div class="rings">${ring(k,p.goalS||2,'Kraft','diese Woche','acc')}${ring(m,p.goalM||150,'Minuten','draußen','acc2')}${bpPlusOn()?ring(bpIn(ws),bpPhase().goal,'Wandsitzen','Blutdruck-Plus','acc3'):''}</div>`;
  if(kursIn(ws))h+=`<p class="sub tiny center">Kraft diese Woche: ${appIn(ws)}× App-Training + ${kursIn(ws)}× ${esc((D.set.kurs&&D.set.kurs.name)||'Kurs')}</p>`;
  h+=`<p class="streak">${st>0?`🔥 <b>${st} ${st===1?'Woche':'Wochen'}</b> in Folge Wochenziel`:strengthCount()?'Schaff diese Woche dein Wochenziel – dann startet deine Serie.':'Dein erstes Training wartet. Los geht’s!'}</p>`;
  if(k<(p.goalS||2)&&wday(t)>=4&&strengthCount()&&!D.pause[ws])h+=`<button class="link" data-act="pause" data-arg="${ws}">Krank oder im Urlaub? Woche als Pause markieren</button>`;if(D.pause[ws])h+=`<p class="sub tiny">Diese Woche ist als Pause markiert – deine Serie bleibt erhalten. <button class="link" data-act="unpause" data-arg="${ws}">rückgängig</button></p>`;
  h+='</div>';
- if(!D.A){const type=nextType(),mins=estMin(type),done=trainedOn(t);
-  if(done)h+=`<div class="card ok"><h3>✓ Heute schon trainiert</h3><p class="sub">Stark! Heute zählt Erholung – ein Spaziergang ist perfekt.${nd?' Nächstes Training: '+esc(dLong(nd)):''}</p></div>`;
-  else if(nd===t)h+=`<div class="card hi"><h3>Heute ist Trainingstag!</h3><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div>`;
-  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button></div>`}
  if(bpPlusOn()&&!D.A){const ph=bpPhase(),n=bpIn(ws);if(n<ph.goal)h+=`<div class="card"><h3>❤️ Blutdruck-Plus</h3><p class="sub">Wandsitzen: ${n} von ${ph.goal} diese Woche${ph.phase==='aufbau'?' · Aufbau, Woche '+ph.week+' von 4':' · jetzt reicht einmal pro Woche'}. Dauer etwa 15 Minuten, geht auch zu Hause.</p><button class="btn sec" data-act="pre" data-arg="BP">Wandsitzen starten</button></div>`}
- const K=D.set.kurs;if(K&&K.on){const kt=D.kurse.some(k=>k.date===t);h+=`<div class="card"><h3>💪 ${esc(K.name||'Kurs')}</h3>${kt?`<p class="sub">Heute eingetragen ✓ – zählt fürs Wochenziel Kraft.</p>`:`<p class="sub">Heute beim ${esc(K.name||'Kurs')} gewesen? Zählt fürs Wochenziel Kraft mit.</p><button class="btn sec" data-act="kurs-add">${esc(K.name||'Kurs')} eintragen</button>`}<button class="link" data-act="kurs-form">An einem anderen Tag eintragen</button></div>`}
- h+=`<div class="card"><h3>Draußen bewegt?</h3><div class="quick">${[30,45,60].map(n=>`<button class="chip" data-act="qact" data-arg="${p.outdoor||'walk'}:${n}">${esc(OUTDOOR[p.outdoor||'walk'])} ${n} Min.</button>`).join('')}<button class="chip" data-act="act-form">Anderes …</button></div>${m?`<p class="sub tiny">Diese Woche: ${fmt(m,0)} Minuten${D.acts.some(a=>weekStart(a.date)===ws&&VIGOROUS[a.kind])?' (Intensives zählt doppelt)':''}</p>`:''}</div>`;
- const wd=D.set.weighDay||0,wkW=D.body.some(b=>weekStart(b.date)===ws);if(!wkW&&wday(t)>=wd)h+=`<div class="card"><h3>⚖︎ Wiegen</h3><p class="sub">Einmal pro Woche, am besten morgens nach dem Aufstehen.</p><div class="inrow"><input id="qkg" inputmode="decimal" placeholder="z. B. 68,5" aria-label="Gewicht in kg"><span>kg</span><button class="btn pri sm" data-act="qkg">Speichern</button></div></div>`;
- if(showBp()){const tb=D.bp.filter(x=>x.date===t).length;h+=`<div class="card"><h3>Blutdruck${tb?` <span class="sub">· heute ${tb}× gemessen</span>`:''}</h3>${bpForm('q')}</div>`}
+ {const K=D.set.kurs,kt=K&&K.on&&D.kurse.some(k=>k.date===t),wd=D.set.weighDay||0,due=!D.body.some(b=>weekStart(b.date)===ws)&&wday(t)>=wd,tb=D.bp.filter(x=>x.date===t).length,o=p.outdoor||'walk';
+ h+=`<div class="card"><h3>Heute eintragen</h3><p class="sub tiny">Draußen bewegt?</p><div class="quick">${(o==='jog'?[45,60,75]:[30,45,60]).map(n=>`<button class="chip" data-act="qact" data-arg="${o}:${n}">${esc(OUTDOOR[o])} ${n} Min.</button>`).join('')}<button class="chip" data-act="act-form">Anderes …</button></div>${m?`<p class="sub tiny">Diese Woche: ${fmt(m,0)} Minuten${D.acts.some(a=>weekStart(a.date)===ws&&VIGOROUS[a.kind])?' (Intensives zählt doppelt)':''}</p>`:''}
+ <div class="quick" style="margin-top:10px">${K&&K.on?`<button class="chip" data-act="${kt?'kurs-form':'kurs-add'}">${kt?'✓ ':'💪 '}${esc(K.name||'Kurs')}</button>`:''}<button class="chip ${due?'due':''}" data-act="kg-form">⚖︎ Gewicht${due?' · diese Woche':''}</button>${showBp()?`<button class="chip" data-act="bp-form">❤️ Blutdruck${tb?' ✓':''}</button>`:''}</div>${due?'<p class="sub tiny">Einmal pro Woche wiegen – am besten morgens nach dem Aufstehen.</p>':''}</div>`}
  const L=lessons(),nl=L.find(l=>l.open&&!D.read[l.id]);if(nl)h+=`<div class="card"><h3>📖 Wissen</h3><button class="row" data-act="lesson" data-arg="${nl.id}"><b>${esc(nl.t)}</b><span class="sub">${esc(nl.sum)}</span></button></div>`;
  if(bUnlocked()&&!D.seenUnlockB)h+=`<div class="card hi"><h3>✨ Neu: Einheit B</h3><p>Du hast die Grundübungen gelernt. Ab jetzt wechseln sich Einheit A und B ab – mit Kniebeuge, Rudern, Schulterdrücken und Ausfallschritt.</p><button class="btn sec" data-act="seenB">Verstanden</button></div>`;
  const lt=D.tests[D.tests.length-1];if(strengthCount()>=1&&(!lt||daysBetween(lt.date,t)>=TEST_EVERY))h+=`<div class="card"><h3>📋 ${lt?'Zeit für den nächsten Fitnesstest':'Dein Starttest'}</h3><p class="sub">${lt?'Alle sechs Wochen siehst du so schwarz auf weiß, wie du stärker wirst.':'Vier kleine Tests, etwa 10 Minuten, auch zu Hause. Damit siehst du später, wie viel du dazugewonnen hast.'}</p><button class="btn sec" data-act="sub" data-arg="test">Test starten</button></div>`;
@@ -1167,7 +1185,7 @@ function viewTrainChoose(){const rec=nextType(),sel=FORM.type&&PLANS[FORM.type]&
  h+=`<button class="btn pri big" data-act="pre" data-arg="${sel}">${esc(PLANS[sel].name)} starten</button><p class="sub center">Wenn du jetzt startest, bist du gegen ${pad(end.getHours())}:${pad(end.getMinutes())} Uhr fertig.</p>`;
  const p=PLANS[sel];h+=`<div class="card"><h3>Das erwartet dich</h3><ul class="plan">`;
  if(sel==='BP')h+=planRow('wallsit',null,'BP')+`<li class="sub">Dazwischen je 2 Minuten hinsetzen. ${esc(WS_STAGES[D.wsStage])}.</li>`;
- else{if(p.cardio)h+=`<li><div class="row static"><b>Aufwärmen</b><span class="sub">${p.cardio} Minuten ${p.home?'auf der Stelle gehen':'Laufband, Rad oder Crosstrainer'}</span></div></li>`;const seen=[];for(const sl of p.slots){const ex=slotEx(sl);if(seen.includes(ex))continue;seen.push(ex);h+=planRow(ex,sl,sel)}if(p.balance)h+=planRow('balance',null,sel)}
+ else{if(p.cardio)h+=`<li><div class="row static"><b>Aufwärmen</b><span class="sub">${p.cardio} Minuten ${p.home?'auf der Stelle gehen':'Laufband, Rad oder Crosstrainer'}</span></div></li>`;const seen=[];for(const sl of slotsFor(sel)){const ex=slotEx(sl);if(seen.includes(ex))continue;seen.push(ex);h+=planRow(ex,sl,sel)}if(p.balance)h+=planRow('balance',null,sel)}
  h+=`</ul><p class="sub tiny">Tippe auf eine Übung, um die Animation und Erklärung zu sehen.</p></div>`;
  if(sel==='H')h+=`<p class="sub center">Für Tage, an denen das Studio nicht klappt. Du brauchst nur einen Stuhl und eine Wand.</p>`;
  if(sel!=='BP'&&sel!=='H')h+=`<button class="btn ghost" data-act="sub" data-arg="swaps">Übungen tauschen</button>`;return h}
@@ -1286,7 +1304,7 @@ setInterval(()=>{const T=FORM.test;if(!T||!T.run||V.view!=='test')return;const e
 function viewInstall(){return`<div class="ob"><div class="card hero"><div class="emoji">🎁</div><h2>Willkommen!</h2><p>Damit alles sicher auf deinem iPhone gespeichert bleibt und die App auch ohne Internet funktioniert, lege sie zuerst auf den Home-Bildschirm. Das dauert eine Minute.</p></div>
  <div class="card"><ol class="steps big"><li>Tippe in Safari unten auf <b>•••</b> – bei älteren iPhones direkt auf das Teilen-Symbol <b>⬆︎</b>.</li><li>Tippe auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>. Eventuell musst du dafür etwas nach unten wischen.</li><li>„Als Web-App öffnen“ eingeschaltet lassen und oben rechts <b>Hinzufügen</b> tippen.</li><li>Jetzt Safari schließen und die App über das neue Symbol <b>${esc(CFG.title||'Longevity')}</b> öffnen.</li></ol></div>
  <button class="btn ghost" data-act="browser">Erst mal im Browser ansehen</button><p class="sub tiny center">Im Browser gespeicherte Daten erscheinen später nicht in der App.</p></div>`}
-function obInit(){OB={s:0,name:CFG.name||'',preset:CFG.id||null,sex:CFG.sex||null,by:'',outdoor:CFG.outdoor||null,exp:null,bp:null,joints:{},doc:false,days:[],time:'18:00',goalM:150,db:DB_DEFAULT.slice(),mach:{legpress:true,chestpress:true,latpull:true},step:5,voice:false,sound:true,big:false,why:[],kurs:null,kursName:'Kraftzirkel',studio:CFG.studio||'Mein Studio'}}
+function obInit(){OB={s:0,name:CFG.name||'',preset:CFG.id||null,sex:CFG.sex||null,by:'',outdoor:CFG.outdoor||null,exp:null,bp:null,joints:{},doc:false,days:[],time:'18:00',goalM:150,db:DB_DEFAULT.slice(),mach:{legpress:true,chestpress:true,latpull:true},step:5,voice:false,sound:true,big:false,why:(CFG.why||[]).slice(),kurs:null,kursName:'Kraftzirkel',studio:CFG.studio||'Mein Studio'}}
 const OBN=8;
 function viewOnboard(){if(!OB)obInit();const o=OB,s=o.s,dots=`<div class="dots">${Array.from({length:OBN},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`,backL=s>0?'<button class="link" data-act="ob-back">Zurück</button>':'';let h='';
  if(s===0)h=`<div class="card gift"><div class="emoji">🎄</div><h2>Frohe Weihnachten${CFG.name?', '+esc(CFG.name):''}!</h2>${GIFT.text.map((t,i)=>`<p class="${i===GIFT.text.length-1?'sig':''}">${esc(t)}</p>`).join('')}</div><button class="btn pri big" data-act="ob-next">Los geht's – in 2 Minuten eingerichtet</button>`;
@@ -1296,11 +1314,11 @@ function viewOnboard(){if(!OB)obInit();const o=OB,s=o.s,dots=`<div class="dots">
  if(s===4)h=`<div class="card"><h2>Dein Plan</h2><h3>An welchen Tagen willst du ins Studio?</h3><p class="sub tiny">Zwei Tage mit Pause dazwischen sind ideal – zum Beispiel Montag und Donnerstag.</p><div class="chips">${WD.map((d,i)=>`<button class="chip" data-act="ob-day" data-arg="${i}" aria-pressed="${o.days.includes(i)}">${d}</button>`).join('')}</div><h3>Um wie viel Uhr ungefähr?</h3><select id="obtime" data-chg="obtime">${TIMES.map(t=>`<option ${t===o.time?'selected':''}>${t}</option>`).join('')}</select><h3>Bewegung draußen pro Woche</h3>${chipsSel('ob-goalm',[[90,'90 Min.'],[150,'150 Min.'],[200,'200 Min.'],[300,'300 Min.']],o.goalM)}<p class="sub tiny">Empfohlen sind mindestens 150 Minuten. Joggen zählt doppelt.</p><h3>Machst du zusätzlich Krafttraining in einem Kurs, zum Beispiel einem Kraftzirkel?</h3>${chipsSel('ob-kurs',[['ja','Ja'],['nein','Nein']],o.kurs)}${o.kurs==='ja'?`<label class="form">Wie heißt er?<input id="obkurs" data-chg="obkurs" value="${esc(o.kursName)}" maxlength="30"></label><p class="note">Super! Der Kurs zählt fürs Wochenziel Kraft mit – an Kurstagen trägst du ihn mit einem Tipp ein. Die App-Einheiten ergänzen ihn: Nur dort steigerst du dich Schritt für Schritt mit Gewichten.</p>`:''}</div><button class="btn pri" data-act="ob-next" ${o.days.length?'':'aria-disabled="true"'}>Weiter</button>`;
  if(s===5){const S=new Set(o.db);h=`<div class="card"><h2>Dein Studio</h2><label class="form">Wie heißt dein Studio?<input id="obstudio" data-chg="obstudio" value="${esc(o.studio)}" maxlength="40"></label><h3>Welche Kurzhanteln gibt es?</h3><p class="sub tiny">Weißt du es noch nicht genau? Kein Problem – lass es so und passe es beim ersten Training unter Mehr › Mein Studio an.</p><div class="chips dbs">${DB_ALL.map(w=>`<button class="chip" data-act="ob-db" data-arg="${w}" aria-pressed="${S.has(w)}">${fmt(w,2)}</button>`).join('')}</div><h3>Welche Geräte gibt es?</h3>${Object.keys(MACH_NAMES).map(m=>toggle('ob-mach',o.mach[m],MACH_NAMES[m],'').replace('data-act="ob-mach"','data-act="ob-mach" data-arg="'+m+'"')).join('')}<h3>In welchen Schritten steigt das Gewicht an den Geräten?</h3>${chipsSel('ob-step',[[2.5,'2,5 kg'],[5,'5 kg'],[0,'Weiß nicht']],o.stepSel!=null?o.stepSel:5)}</div><button class="btn pri" data-act="ob-next">Weiter</button>`}
  if(s===6)h=`<div class="card"><h2>Ansagen und Schrift</h2>${toggle('ob-voice',o.voice,'Sprachansagen','Sagt Gewicht, Wiederholungen und Pausen an – nur mit Kopfhörern sinnvoll')}${toggle('ob-sound',o.sound,'Signalton','Kurzer Ton am Ende jeder Pause')}${toggle('ob-big',o.big,'Große Schrift','')}<p class="sub tiny">Alles lässt sich später unter Mehr ändern.</p></div><button class="btn pri" data-act="ob-next">Weiter</button>`;
- if(s===7)h=`<div class="card hero"><div class="emoji">💪</div><h2>Alles bereit, ${esc(o.name)}!</h2><p>${o.days.slice().sort().map(d=>WDL[d]).join(' und ')} um ${esc(o.time)} Uhr · ${Math.min(Math.max(o.days.length,1),3)}× Kraft pro Woche · ${o.goalM} Minuten draußen</p></div><div class="card"><h3>So funktioniert's</h3><ol class="steps"><li>Im Studio auf <b>Training</b> tippen. Die App zeigt dir jede Übung mit Animation und sagt dir Gewicht und Wiederholungen.</li><li>Nach jedem Satz kurz einschätzen, wie es war. Daraus lernt die App und steigert dich Schritt für Schritt.</li><li>Draußen bewegt? Auf der Startseite mit einem Tipp eintragen.</li></ol><p class="sub">Deine ersten zwei Wissens-Kapitel sind schon freigeschaltet.</p></div><button class="btn pri big" data-act="ob-finish">Los geht's</button>`;
+ if(s===7)h=`<div class="card hero"><div class="emoji">💪</div><h2>Alles bereit, ${esc(o.name)}!</h2><p>${o.days.slice().sort().map(d=>WDL[d]).join(' und ')} um ${esc(o.time)} Uhr · ${Math.min(Math.max(o.days.length,1),3)}× Kraft pro Woche · ${o.goalM} Minuten draußen</p></div><div class="card"><h3>So funktioniert's</h3><ol class="steps"><li>Im Studio auf <b>Training</b> tippen. Die App zeigt dir jede Übung mit Animation und sagt dir Gewicht und Wiederholungen.</li><li>Nach jedem Satz kurz einschätzen, wie es war. Daraus lernt die App und steigert dich Schritt für Schritt.</li><li>Draußen bewegt? Auf der Startseite mit einem Tipp eintragen.</li></ol><p class="sub">Deine ersten zwei Wissens-Kapitel sind schon freigeschaltet.</p></div><div class="card"><h3>⏰ Erinnerung in den Kalender</h3><p class="sub">Tippe auf deine Tage – dein iPhone fragt dann „Hinzufügen“. Du wirst jede Woche eine Stunde vorher erinnert.</p>${o.days.slice().sort().map(d=>`<a class="btn sec" href="${KAL}kraft-${DAYCODE[d]}-${o.time.replace(':','')}.ics" target="_blank" rel="noopener">${esc(WDL[d])}, ${esc(o.time)} Uhr eintragen</a>`).join('')}<p class="sub tiny">Geht auch später unter Mehr › Erinnerungen.</p></div><button class="btn pri big" data-act="ob-finish">Los geht's</button>`;
  return`<div class="ob">${dots}${h}${backL}</div>`}
 function obFinish(){const o=OB;D.prof={name:o.name.trim()||'Du',sex:o.sex||'f',by:Number(o.by)||null,outdoor:o.outdoor||'walk',exp:o.exp||'nie',bp:o.bp||'?',joints:Object.assign({},o.joints),doc:!!o.doc,days:o.days.slice().sort(),time:o.time,goalS:clamp(o.days.length,1,3),goalM:o.goalM,started:today()};
  const st=D.studios[0];st.name=(o.studio||'Mein Studio').trim().slice(0,40)||'Mein Studio';st.db=o.db.length?o.db.slice().sort((a,b)=>a-b):DB_DEFAULT.slice();st.mach=Object.assign({},o.mach);for(const m in st.step)st.step[m]=o.step||5;D.studio=st.id;
- D.prof.why=o.why.slice();if(o.kurs==='ja')D.set.kurs={on:true,name:(o.kursName||'Kraftzirkel').trim().slice(0,30)||'Kraftzirkel'};
+ D.prof.why=o.why.slice();for(const x of(CFG.studios||[]))D.studios.push(Object.assign(newStudio(x.name,x.db),{step:Object.assign(newStudio().step,x.step||{})}));if(o.kurs==='ja')D.set.kurs={on:true,name:(o.kursName||'Kraftzirkel').trim().slice(0,30)||'Kraftzirkel'};
  Object.assign(D.set,{voice:!!o.voice,sound:!!o.sound,big:!!o.big,partner:CFG.partner||(o.preset==='sandra'?'Thomas':o.preset==='thomas'?'Sandra':'')});
  D.set.weighDay=(D.prof.days[0]!=null?D.prof.days[0]:0);D.gift=true;OB=null;evalBadges();save();V={tab:'heute',view:null,arg:null};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}}
 
@@ -1383,11 +1401,13 @@ qact:a=>{const[k,m]=a.split(':');D.acts.push({id:uid(),date:today(),kind:k,min:N
  const a={id:uid(),date:d,kind:FORM.act.kind,min:m};if(km>0&&km<300)a.km=Math.round(km*10)/10;D.acts.push(a);const b=evalBadges();save();SHEET=null;render();toast('Eingetragen 👍');celebrate(b)},
 'act-del':id=>{D.acts=D.acts.filter(a=>a.id!==id);save();render()},
 /* Körper */
-qkg:()=>{const k=num(val('qkg'));if(!(k>=30&&k<=250)){toast('Bitte das Gewicht in kg eingeben, z. B. 68,5.');return}D.body.push({id:uid(),date:today(),kg:Math.round(k*10)/10});const b=evalBadges();save();render();toast('Gewicht gespeichert.');celebrate(b)},
+'kg-form':()=>{sheet(`<h2>⚖︎ Gewicht</h2><p class="sub">Am besten morgens nach dem Aufstehen, immer unter gleichen Bedingungen.</p><div class="inrow"><input id="qkg" inputmode="decimal" placeholder="z. B. 68,5" aria-label="Gewicht in kg"><span>kg</span><button class="btn pri sm" data-act="qkg">Speichern</button></div><button class="btn ghost" data-act="sclose">Abbrechen</button>`);setTimeout(()=>{const i=$('#qkg');if(i)i.focus()},60)},
+'bp-form':()=>sheet(`<h2>❤️ Blutdruck</h2><p class="sub">Im Sitzen nach 5 Minuten Ruhe messen.</p>${bpForm('q')}<button class="btn ghost" data-act="sclose">Abbrechen</button>`),
+qkg:()=>{const k=num(val('qkg'));if(!(k>=30&&k<=250)){toast('Bitte das Gewicht in kg eingeben, z. B. 68,5.');return}D.body.push({id:uid(),date:today(),kg:Math.round(k*10)/10});const b=evalBadges();save();SHEET=null;render();toast('Gewicht gespeichert.');celebrate(b)},
 'body-add':()=>{const k=num(val('bkg')),w=num(val('bwaist'));const okK=k>=30&&k<=250,okW=w>=40&&w<=200;if(!okK&&!okW){toast('Bitte Gewicht (kg) oder Bauchumfang (cm) eingeben.');return}if(val('bkg')&&!okK){toast('Bitte das Gewicht prüfen.');return}if(val('bwaist')&&!okW){toast('Bitte den Bauchumfang in cm prüfen.');return}
  const e={id:uid(),date:today()};if(okK)e.kg=Math.round(k*10)/10;if(okW)e.waist=Math.round(w*10)/10;D.body.push(e);const b=evalBadges();save();render();toast('Gespeichert.');celebrate(b)},
 'body-del':id=>{D.body=D.body.filter(x=>x.id!==id);save();render()},
-'bp-add':pre=>{const v=readBp(pre);if(v===false)return;if(!v){toast('Bitte beide Werte eingeben, z. B. 128 / 82.');return}addBp(v);render();const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high')bpWarn(k,v.sys,v.dia,false);else toast('Gespeichert.')},
+'bp-add':pre=>{const v=readBp(pre);if(v===false)return;if(!v){toast('Bitte beide Werte eingeben, z. B. 128 / 82.');return}addBp(v);SHEET=null;render();const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high')bpWarn(k,v.sys,v.dia,false);else toast('Gespeichert.')},
 'bp-del':id=>{D.bp=D.bp.filter(x=>x.id!==id);save();render()},
 'bp-share':()=>{const X=D.bp.slice().sort((a,b)=>a.ts-b.ts).filter(b=>b.date>=addDays(today(),-30)),a=bpAvg(7),a30=bpAvg(30);
  const t='Blutdruck-Tagebuch '+(prof().name||'')+'\n'+X.map(b=>dShort(b.date)+' '+hm(b.ts)+'  '+b.sys+'/'+b.dia+(b.pulse?'  Puls '+b.pulse:'')).join('\n')+(a?'\n\nDurchschnitt 7 Tage: '+a.sys+'/'+a.dia:'')+(a30?'\nDurchschnitt 30 Tage: '+a30.sys+'/'+a30.dia:'');shareText(t,'Blutdruck')},
@@ -1465,7 +1485,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 function init(){load();if(D.A&&D.A.rest&&D.A.rest.until<Date.now())D.A.rest=null;if(D.A&&D.A.timer&&Date.now()-D.A.timer.start>15*60000)D.A.timer=null;if(D.A&&D.prof)V.tab='training';render();updateBadge();if(D.A&&!forgotten())wake(true)}
 
-const APPV='ff14fced11';
+const APPV='a100968f69';
 init();
 </script>
 <script>
