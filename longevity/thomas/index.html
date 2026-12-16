@@ -169,6 +169,24 @@ textarea.copy{min-height:180px}
 .pm{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;color:var(--acc)}
 .restbox{max-height:88vh;overflow-y:auto}
 .chart text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+#toast{pointer-events:none}
+.alcdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 6px}
+.alcd{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:6px 0;cursor:pointer}
+.alcd small{font-size:.75em;color:var(--mut)}.alcd b{font-size:1.3em;line-height:1.2;min-height:1.2em}
+.alcd.y{background:#2e7d4f;border-color:#2e7d4f;color:#fff}.alcd.y small{color:#e6f4ea}
+.alcd.n{background:var(--bg);border-style:dashed}.alcd:disabled{opacity:.35;cursor:default}
+.alcdays.sm .alcd{min-height:46px}
+.link.alcl{display:block;text-align:left;padding:10px 0;min-height:44px;width:100%}
+.bign{font-size:2.6em;font-weight:800;margin:4px 0 0;line-height:1}.bign small{font-size:.4em;font-weight:600;color:var(--mut)}
+.sgrp{padding:10px 0;border-top:1px solid var(--line)}.sgrp:first-of-type{border-top:0;padding-top:2px}.sgrp .quick{margin-top:8px}
+.sdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:16px 0 6px}
+.sdot{aspect-ratio:1;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.sdot.y{background:#2e7d4f;border-color:#2e7d4f}.sdot.p{background:linear-gradient(90deg,#2e7d4f 50%,var(--bg) 50%);border-color:#2e7d4f}.sdot.o{opacity:.3}
+.stats.s3{grid-template-columns:repeat(3,1fr)}
+.gbox{padding:12px 0;border-top:1px solid var(--line)}.card>.gbox:first-child,.card h3+.gbox{border-top:0;padding-top:4px}
+.gbox .gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.gbox .gt em{font-style:normal;font-weight:700;white-space:nowrap}
+.gbox.done .ybar span{background:#2e7d4f}.gbox .sub{margin:8px 0 0}.gact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}.gact .btn{width:auto;margin:0;padding:10px 18px}
+p.ok{color:#2e7d4f;font-weight:700}
 
 :root{--acc:#2a679b;--soft:#e3edf7;--acc3:#c0435a;--onacc:#ffffff}
 [data-dark="1"]{--acc:#7ab3e4;--soft:#172a3b;--acc3:#ec7d90;--onacc:#071a2a}
@@ -735,7 +753,7 @@ const BADGES=[
 ['home1','🏠','Auch zu Hause','Erstes Zuhause-Training'],['bp12','❤️','Blutdruck-Plus','12 Einheiten Wandsitzen'],['weigh4','⚖️','Am Ball','4 Wochen in Folge gewogen'],
 ['tonne','🐘','Schwergewicht','Insgesamt 10 Tonnen bewegt'],
 ['yr25','🎯','Ein Viertel','25 Krafttrainings in einem Jahr'],['yr50','🎯','Halbzeit','50 Krafttrainings in einem Jahr'],['yr75','🎯','Endspurt','75 Krafttrainings in einem Jahr'],['yr100','🏆','Hundert im Jahr','100 Krafttrainings in einem Jahr'],
-['str10','🧘','Beweglich','10-mal gedehnt'],['tog5','👫','Zusammen stark','5-mal zusammen trainiert'],['care1','🩺','Gut vorgesorgt','Erste Vorsorge eingetragen']];
+['str10','🧘','Beweglich','10-mal gedehnt'],['tog5','👫','Zusammen stark','5-mal zusammen trainiert'],['afw','🥂','Wochenziel klar','Zum ersten Mal das Wochenziel alkoholfreier Tage geschafft'],['af7','🍃','Eine Woche klar','7 alkoholfreie Tage am Stück'],['af30','🌿','30 klare Tage','30 alkoholfreie Tage insgesamt'],['sp7','✨','Eine Woche dran','7 Tage am Stück alle Supplements genommen'],['sp30','🌟','Monats-Serie','30 Tage am Stück alle Supplements genommen'],['sp100','💫','100 Tage','100 Tage am Stück alle Supplements genommen'],['goal1','🏆','Ziel erreicht','Dein erstes eigenes Ziel geschafft'],['care1','🩺','Gut vorgesorgt','Erste Vorsorge eingetragen']];
 
 /* ---------- Fitnesstests ---------- */
 const TESTS=[
@@ -778,6 +796,40 @@ const PACE={walk:11,hike:15,bike:3,jog:6};
 const RUN_KM=[8,10,12];
 const MED_SLOTS={m:'morgens',a:'abends'};
 
+/* ---------- Alkoholfreie Tage ---------- */
+const ALC_GOALS=[3,4,5,6,7];
+const LESSON_ALC={id:'alkohol',t:'Alkohol und ein langes Leben',sum:'Jeder alkoholfreie Tag ist ein Gewinn – für Blutdruck, Schlaf und Muskeln.',
+ body:['Lange hieß es, ein Glas Rotwein am Abend sei gesund. Das gilt heute als widerlegt. Die Deutsche Gesellschaft für Ernährung sagt seit 2024: Es gibt keine Alkoholmenge ohne Risiko. Am besten ist null – und wer trinkt, sollte vor allem große Mengen meiden.',
+ 'Alkohol erhöht unter anderem das Risiko für mehrere Krebsarten (vor allem Brust- und Darmkrebs), für Herz-Kreislauf-Erkrankungen und Bluthochdruck, und er belastet die Leber.',
+ 'Für deine Ziele hier besonders wichtig: Alkohol verschlechtert den Schlaf – und gerade im Schlaf erholen sich die Muskeln vom Training. Wer bisher regelmäßig mehr getrunken hat, senkt mit weniger Alkohol außerdem seinen Blutdruck.',
+ 'Nebenbei: Ein Glas Wein hat etwa so viele Kalorien wie eine Scheibe Brot – ohne Eiweiß, ohne Ballaststoffe.',
+ 'Warum feste alkoholfreie Tage? Sie sind leichter durchzuhalten als „ein bisschen weniger“. Sie unterbrechen die Gewohnheit, entlasten die Leber – und du merkst schnell, wie viel besser du ohne schläfst.',
+ 'Was hilft: ein schönes Glas mit Sprudel, Zitrone und Eis, alkoholfreies Bier oder alkoholfreier Sekt; zum Essen zuerst ein großes Glas Wasser; und zu zweit ist es viel leichter.'],
+ src:'Deutsche Gesellschaft für Ernährung, Positionspapier Alkohol 2024; Roerecke u. a., Lancet Public Health 2017'};
+
+/* ---------- Supplements ---------- */
+const SUPP_SLOTS={f:['zum Frühstück',5,'Frühstück'],m:['zum Mittagessen',11,'Mittag'],a:['zum Abendessen',17,'Abendessen'],n:['vor dem Schlafen',20,'Vor dem Schlafen']};
+const SUPP_PRE=[{k:'omega3',name:'Omega-3',ic:'🐟',slot:'f',food:true},{k:'d3',name:'Vitamin D3',ic:'☀️',slot:'f',food:true},{k:'mag',name:'Magnesium',ic:'🌙',slot:'n',food:false}];
+const SUPP_ICONS=['💊','🐟','☀️','🌙','🍋','🌿','💧','🦴','✨'];
+const LESSON_SUPP={id:'supps',t:'Supplements richtig nehmen',sum:'Wann und womit Kapseln am besten wirken – und was sie nicht können.',
+ body:['Vitamin D3 und Omega-3 sind fettlöslich. Nimm sie deshalb zu einer Mahlzeit mit etwas Fett – zum Beispiel zum Frühstück mit Ei, Joghurt, Käse, Nüssen oder Avocado. In einer Studie kam mit einer fetthaltigen Mahlzeit rund ein Drittel mehr Vitamin D3 im Blut an als mit einer fettfreien.',
+ 'Omega-3 zum Essen hat noch einen Vorteil: weniger fischiges Aufstoßen. Praktisch: beide zusammen zum Frühstück – dann vergisst du sie auch nicht.',
+ 'Magnesium passt gut am Abend. Wenn du Medikamente nimmst (zum Beispiel für die Schilddrüse oder ein Antibiotikum), frag in der Apotheke, wie viel Abstand nötig ist.',
+ 'Mehr ist nicht besser. Bleib bei der Menge auf der Packung oder der, die dein Arzt empfiehlt. Vitamin D lässt sich im Blut messen – trag den Wert unter „Gesundheit & Vorsorge“ ein, dann siehst du, ob deine Menge passt.',
+ 'Wichtig bei Bluthochdruck, erhöhten Blutfetten oder Herzproblemen: Omega-3-Kapseln bitte mit dem Arzt absprechen. Hoch dosiert können sie das Risiko für Herzrhythmusstörungen erhöhen und Blutverdünner (auch ASS) verstärken.',
+ 'Ehrlich gesagt: Kapseln sind die Kirsche, nicht der Kuchen. In einer großen Studie mit fast 26.000 Menschen haben Vitamin D3 und Omega-3 Herzinfarkte und Krebs bei Gesunden nicht seltener gemacht. Am meisten bringen sie bei einem echten Mangel. Den größten Effekt für ein langes Leben haben Training, Bewegung, Schlaf und gutes Essen – und dabei hilft dir diese App jeden Tag.'],
+ src:'Dawson-Hughes u. a., J Acad Nutr Diet 2015; VITAL-Studie, Manson u. a., NEJM 2018; Bundesinstitut für Risikobewertung / Verbraucherzentrale 2026'};
+
+/* ---------- Eigene Ziele ---------- */
+const GOAL_TYPES={weight:{ic:'⚖️',t:'Gewicht',d:'Abnehmen oder zunehmen'},waist:{ic:'📏',t:'Bauchumfang',d:'Weniger Bauch – der beste Gesundheitswert'},bp:{ic:'❤️',t:'Blutdruck',d:'Im Wochenschnitt unter deinen Zielwert'},lift:{ic:'🏋️',t:'Kraft',d:'Ein Gewicht oder eine Haltezeit schaffen'},runkm:{ic:'🏃',t:'Lauf-Kilometer',d:'So viele km jeden Monat'},run10:{ic:'⏱️',t:'Laufzeit',d:'Eine Strecke in einer Zielzeit laufen'},count:{ic:'✅',t:'Eigenes Ziel',d:'Alles, was du zählen oder abhaken willst'}};
+const GOAL_TIPS={weight:['Eiweiß zu jeder Mahlzeit macht satt und schützt deine Muskeln beim Abnehmen.','Muskeln verbrauchen auch in Ruhe Energie – jedes Krafttraining hilft mit.','Einmal pro Woche wiegen reicht – morgens, immer am gleichen Tag.','Getränke ohne Zucker und Alkohol sparen oft mehr, als man denkt.','Langsam ist gut: Etwa ein halbes Kilo pro Woche bleibt meist dauerhaft weg.'],
+ waist:['Der Bauchumfang zeigt das ungesunde Bauchfett besser als die Waage.','Krafttraining und Bewegung im Alltag lassen den Bauch messbar schrumpfen.','Immer gleich messen: morgens, auf Höhe des Bauchnabels, ausgeatmet.'],
+ bp:['Regelmäßige Bewegung senkt den Blutdruck oft um einige Punkte.','Weniger Salz und weniger Alkohol helfen deinem Blutdruck zusätzlich.','Miss immer zur gleichen Zeit, nach 5 Minuten Ruhe im Sitzen.','Guter Schlaf ist auch gut für den Blutdruck.'],
+ lift:['Mehr Gewicht kommt von allein: Wenn du die Wiederholungen schaffst, erhöht die App für dich.','Saubere Technik zuerst, dann mehr Gewicht.','Muskelkraft ist einer der besten Marker für ein langes, selbstständiges Leben.'],
+ runkm:['Lieber oft und locker als selten und hart.','Plaudertempo: Wenn du noch reden kannst, ist es genau richtig.','Jeder Kilometer zählt für dein Herz.'],
+ run10:['Schneller wird man vor allem durch viele lockere Läufe.','Einmal pro Woche ein paar zügige Abschnitte einbauen bringt Tempo.','Kräftige Beine machen dich auch beim Laufen schneller.'],
+ count:['Dranbleiben ist alles – jeder Haken zählt.','Klein anfangen, regelmäßig machen.','Erzähl jemandem von deinem Ziel – das hilft beim Durchhalten.']};
+
 /* ---------- Hilfsfunktionen ---------- */
 let NOW=()=>new Date();
 const pad=n=>String(n).padStart(2,'0');
@@ -808,7 +860,7 @@ const LS='longevity-v1'+(CFG.id?'-'+CFG.id:'');
 const newStudio=(name,db)=>({id:'st'+uid(),name:name||'Mein Studio',db:(db||DB_DEFAULT).slice(),mach:{legpress:true,chestpress:true,latpull:true},step:{legpress:5,chestpress:5,latpull:5}});
 const blank=()=>({v:1,created:today(),prof:null,studios:[Object.assign(newStudio(CFG.studio||'Mein Studio'),{id:'st1'})],studio:'st1',kurse:[],
  set:{voice:false,sound:true,big:false,theme:'auto',rest:null,extra:false,ehrgeiz:false,badge:false,bpPlus:null,partner:'',weighDay:0,showBp:null,yearGoal:null,stretch:null,careIntro:null},
- ex:{},swap:{},sessions:[],acts:[],body:[],bp:[],tests:[],photos:[],read:{},badges:{},pause:{},labs:[],labX:[],care:{},medLog:{},stretchLog:[],pmem:{},A:null,bkAt:null,wsStage:2,seenUnlockB:false});
+ ex:{},swap:{},sessions:[],acts:[],body:[],bp:[],tests:[],photos:[],read:{},badges:{},pause:{},labs:[],labX:[],care:{},medLog:{},stretchLog:[],pmem:{},alc:{},suppLog:{},goals:[],A:null,bkAt:null,wsStage:2,seenUnlockB:false});
 let D=blank(),STORE_ERR=false;
 function normalize(j){const b=blank(),o=Object.assign(b,j||{});
  if(j&&j.eq&&!Array.isArray(j.studios))o.studios=[Object.assign(newStudio('Mein Studio'),{id:'st1'},j.eq)];delete o.eq;
@@ -818,8 +870,10 @@ function normalize(j){const b=blank(),o=Object.assign(b,j||{});
  if(!o.studios.length)o.studios=blank().studios;if(!o.studios.some(x=>x.id===o.studio))o.studio=o.studios[0].id;
  o.set=Object.assign(blank().set,(j&&j.set)||{});
  for(const k of['sessions','acts','body','bp','tests','photos','kurse','labs','labX','stretchLog'])if(!Array.isArray(o[k]))o[k]=[];o.kurse=o.kurse.filter(k=>k&&isDate(k.date));
- for(const k of['ex','swap','read','badges','pause','care','medLog','pmem'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
+ for(const k of['ex','swap','read','badges','pause','care','medLog','pmem','alc','suppLog'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
  if(o.set&&o.set.meds&&(typeof o.set.meds!=='object'||!Array.isArray(o.set.meds.slots)))o.set.meds=null;
+ if(!Array.isArray(o.goals))o.goals=[];o.goals=o.goals.filter(g=>g&&typeof g==='object'&&GOAL_TYPES[g.type]&&isFinite(g.target));for(const d in o.suppLog)if(!isDate(d)||!o.suppLog[d]||typeof o.suppLog[d]!=='object')delete o.suppLog[d];if(o.set&&o.set.supps&&(typeof o.set.supps!=='object'||!Array.isArray(o.set.supps.items)))o.set.supps=null;
+ for(const d in o.alc)if(!isDate(d)||(o.alc[d]!==0&&o.alc[d]!==1))delete o.alc[d];if(o.set&&o.set.alc&&typeof o.set.alc!=='object')o.set.alc=null;
  o.labs=o.labs.filter(x=>x&&isDate(x.date)&&x.vals&&typeof x.vals==='object');o.labX=o.labX.filter(x=>x&&x.key&&x.name);
  for(const id in o.care){const c=o.care[id];if(!c||typeof c!=='object'){delete o.care[id];continue}for(const k of['last','next','snooze'])if(c[k]!=null&&!isDate(c[k]))delete c[k]}
  o.sessions=o.sessions.filter(s=>s&&isDate(s.date)&&Array.isArray(s.sets));o.sessions.sort((a,b)=>(a.start||0)-(b.start||0));
@@ -981,11 +1035,11 @@ function bpCheck(sys,dia){if(!(sys>0&&dia>0))return null;if(sys>=180||dia>=110)r
 function testImproved(){if(D.tests.length<2)return false;const a=D.tests[0],b=D.tests[D.tests.length-1];
  if(a.chair!=null&&b.chair!=null&&b.chair>a.chair)return true;const ol=t=>t.olsL!=null&&t.olsR!=null?Math.min(t.olsL,t.olsR):null;if(ol(a)!=null&&ol(b)!=null&&ol(b)>ol(a))return true;
  if(a.push!=null&&b.push!=null&&a.pushV===b.pushV&&b.push>a.push)return true;if(a.srt!=null&&b.srt!=null&&b.srt>a.srt)return true;return false}
-function lessons(){const n=strengthCount(),c=cautious(),L=LESSONS.filter(l=>!l.runner||runner()).map(l=>Object.assign({},l,{open:n>=l.at||(!!l.bpFirst&&c)}));if(bpPlusOn())L.splice(2,0,Object.assign({},LESSON_BP,{open:true}));return L}
+function lessons(){const n=strengthCount(),c=cautious(),L=LESSONS.filter(l=>!l.runner||runner()).map(l=>Object.assign({},l,{open:n>=l.at||(!!l.bpFirst&&c)||(l.id==='herz'&&D.labs.some(x=>x.vals&&(x.vals.chol!=null||x.vals.ldl!=null)))}));if(bpPlusOn())L.splice(2,0,Object.assign({},LESSON_BP,{open:true}));{const la=Object.assign({},LESSON_ALC,{open:true});if(alcOn())L.splice(2,0,la);else L.push(la)}{const ls=Object.assign({},LESSON_SUPP,{open:true});if(suppOn())L.splice(2,0,ls);else L.push(ls)}return L}
 function evalBadges(){const n=strengthCount(),bs=bestStreak(),rc=recCount(),oh=outHours(),read=Object.keys(D.read).length,L=lessons(),got=[];
  const has={first:n>=1,s5:n>=5,s10:n>=10,s25:n>=25,s50:n>=50,s100:n>=100,w1:anyWeekMet(),st4:bs>=4,st8:bs>=8,st12:bs>=12,st26:bs>=26,st52:bs>=52,
  rec1:rc>=1,rec10:rc>=10,rec25:rc>=25,test1:D.tests.length>=1,testUp:testImproved(),out10:oh>=10,out50:oh>=50,out100:oh>=100,know5:read>=5,knowAll:L.length>0&&L.every(l=>D.read[l.id]),
- home1:D.sessions.some(s=>s.type==='H'),yr25:bestYear()>=25,yr50:bestYear()>=50,yr75:bestYear()>=75,yr100:bestYear()>=100,str10:stretchCount()>=10,tog5:D.sessions.filter(s=>s.together).length>=5,care1:Object.values(D.care).some(c=>c&&c.last),bp12:bpSessions().length>=12,weigh4:weighRun()>=4,tonne:movedAll()>=10000};
+ home1:D.sessions.some(s=>s.type==='H'),yr25:bestYear()>=25,yr50:bestYear()>=50,yr75:bestYear()>=75,yr100:bestYear()>=100,str10:stretchCount()>=10,afw:alcWeekMetEver(),af7:alcBest()>=7,af30:alcTotal()>=30,sp7:suppBest()>=7,sp30:suppBest()>=30,sp100:suppBest()>=100,goal1:D.goals.some(g=>g.done),tog5:D.sessions.filter(s=>s.together).length>=5,care1:Object.values(D.care).some(c=>c&&c.last),bp12:bpSessions().length>=12,weigh4:weighRun()>=4,tonne:movedAll()>=10000};
  for(const[id]of BADGES)if(has[id]&&!D.badges[id]){D.badges[id]=today();got.push(id)}return got}
 const badgeInfo=id=>BADGES.find(b=>b[0]===id);
 
@@ -1033,7 +1087,7 @@ function labSeries(key){return D.labs.filter(l=>l.vals[key]!=null&&isFinite(l.va
 function famWeek(){const lw=addDays(weekStart(today()),-7);return wday(today())<=2&&(kraftIn(lw)||minutesIn(lw))?lw:weekStart(today())}
 function famText(ws){const p=prof(),cur=ws===weekStart(today()),end=cur?today():addDays(ws,6),k=kraftIn(ws),m=minutesIn(ws),recs=D.sessions.filter(x=>weekStart(x.date)===ws).reduce((n,x)=>n+((x.recs||[]).length),0),st=streak();
  const L=['📅 Wochenrückblick von '+(p.name||'mir')+' ('+dShort(ws)+'–'+dShort(end)+(cur?', bisher':'')+')'];
- L.push('💪 Krafttraining: '+k+'×'+(k>=(p.goalS||2)?' ✅':''));{const tg=D.sessions.filter(x=>weekStart(x.date)===ws&&x.together).length;if(tg)L.push('👫 '+(tg===1?'1-mal':tg+'-mal')+' zusammen trainiert');}if(m)L.push('🚶 Bewegung: '+fmt(m,0)+' Minuten');{const km=kmIn(ws,'jog');if(km)L.push('🏃 Laufen: '+fmt(km,km<20?1:0)+' km');}if(recs)L.push('🏆 '+(recs===1?'1 neuer Rekord':recs+' neue Rekorde'));
+ L.push('💪 Krafttraining: '+k+'×'+(k>=(p.goalS||2)?' ✅':''));{const tg=D.sessions.filter(x=>weekStart(x.date)===ws&&x.together).length;if(tg)L.push('👫 '+(tg===1?'1-mal':tg+'-mal')+' zusammen trainiert');}if(m)L.push('🚶 Bewegung: '+fmt(m,0)+' Minuten');{const km=kmIn(ws,'jog');if(km)L.push('🏃 Laufen: '+fmt(km,km<20?1:0)+' km');}if(alcOn()&&D.set.alc.fam){const A=alcWeek(ws);if(A.known)L.push('🍷 Alkoholfrei: '+(cur?A.free+(A.free===1?' Tag':' Tage')+' bisher':A.free+' von 7 Tagen'));}if(recs)L.push('🏆 '+(recs===1?'1 neuer Rekord':recs+' neue Rekorde'));
  const P=yearPace();if(P.started)L.push('🎯 Jahresziel '+P.y+': '+P.n+' von '+P.g);if(st>1)L.push('🔥 '+st+' Wochen in Folge');
  L.push('Wie war eure Woche?');return L.join('\n')}
 const waLink=t=>'whatsapp://send?text='+encodeURIComponent(t);
@@ -1068,6 +1122,59 @@ function importTransfer(o){if(D.A)return{err:'Bitte erst das laufende Training b
  const start=parseD(o.date).setHours(18,0,0,0),logs=o.sets.map((x,i)=>Object.assign({i,ts:start+i*60000},x,x.reps!=null?{rir:2}:{rate:'ok'})),recs={};
  for(const ex of new Set(o.sets.map(x=>x.ex))){const prev=bestBefore(ex,sid);let best=null;for(const x of o.sets)if(x.ex===ex){const v=score(ex,x);if(v!=null&&(best==null||v>best))best=v}if(prev!=null&&best!=null&&best>prev)recs[ex]=1}
  D.A={id:sid,type:o.type,date:o.date,start,studio:EQ().id,steps:[],i:0,logs,recs,pt:{name:o.from,imported:true,logs:[]}};const r=finishSession(start+40*60000);return r?{ok:r}:{err:'Das ließ sich nicht übernehmen.'}}
+
+/* ---------- Alkoholfreie Tage ---------- */
+const alcOn=()=>!!(D.set.alc&&D.set.alc.on);
+const alcGoal=()=>(D.set.alc&&D.set.alc.goal)||5;
+function alcWeek(ws){const t=today();let free=0,known=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(d>t)break;const v=D.alc[d];if(v===1||v===0){known++;if(v===1)free++}}return{free,known}}
+function alcStreak(){const t=today();let d=D.alc[t]===1?t:addDays(t,-1),n=0;while(D.alc[d]===1){n++;d=addDays(d,-1)}return n}
+function alcBest(){const ds=Object.keys(D.alc).filter(d=>D.alc[d]===1).sort();let best=0,cur=0,prev=null;for(const d of ds){cur=prev&&addDays(prev,1)===d?cur+1:1;best=Math.max(best,cur);prev=d}return best}
+const alcTotal=()=>Object.values(D.alc).filter(v=>v===1).length;
+function alcWeekMetEver(){const ws=new Set(Object.keys(D.alc).map(weekStart));for(const w of ws)if(alcWeek(w).free>=alcGoal())return true;return false}
+function alcAsk(){if(!alcOn())return null;const t=today(),y=addDays(t,-1),since=D.set.alc.since||t;if(D.alc[t]==null&&NOW().getHours()>=20)return t;if(D.alc[y]==null&&y>=since)return y;return null}
+
+/* ---------- Supplements ---------- */
+const suppOn=()=>!!(D.set.supps&&D.set.supps.on&&Array.isArray(D.set.supps.items)&&D.set.supps.items.length);
+const suppFor=d=>suppOn()?D.set.supps.items.filter(i=>!i.from||i.from<=d):[];
+const suppTaken=(d,id)=>!!(D.suppLog[d]&&D.suppLog[d][id]);
+function suppDay(d){const it=suppFor(d);if(!it.length)return null;const n=it.filter(i=>suppTaken(d,i.id)).length;return{n,of:it.length,full:n===it.length}}
+function suppStreak(){if(!suppOn())return 0;const t=today(),since=D.set.supps.since||t,T=suppDay(t);let d=T&&T.full?t:addDays(t,-1),n=0;while(d>=since){const x=suppDay(d);if(!x||!x.full)break;n++;d=addDays(d,-1)}return n}
+function suppBest(){if(!suppOn())return 0;const t=today();let d=D.set.supps.since||t,best=0,cur=0,g=0;while(d<=t&&g++<4000){const x=suppDay(d);if(x&&x.full){cur++;if(cur>best)best=cur}else if(d!==t)cur=0;d=addDays(d,1)}return best}
+function suppDue(){if(!suppOn())return[];const h=NOW().getHours(),t=today();return suppFor(t).filter(i=>!suppTaken(t,i.id)&&h>=SUPP_SLOTS[i.slot][1])}
+function suppMissedYesterday(){if(!suppOn()||NOW().getHours()>=12)return[];const y=addDays(today(),-1);if(y<(D.set.supps.since||today()))return[];return suppFor(y).filter(i=>!suppTaken(y,i.id))}
+function suppDays(n){const t=today(),r=[];for(let i=n-1;i>=0;i--){const d=addDays(t,-i);r.push({d,x:d>=(D.set.supps.since||t)?suppDay(d):null})}return r}
+
+/* ---------- Eigene Ziele ---------- */
+const dnum=d=>Math.round(Date.parse(d+'T12:00:00Z')/864e5);
+function lastBody(k){let b=null;for(const e of D.body)if(e[k]!=null&&isFinite(e[k])&&(!b||e.date>=b.date))b=e;return b}
+function bpAvg(days){const from=addDays(today(),-((days||7)-1)),L=D.bp.filter(b=>b.date>=from&&b.sys>0&&b.dia>0);if(!L.length)return null;return{sys:Math.round(L.reduce((t,b)=>t+b.sys,0)/L.length),dia:Math.round(L.reduce((t,b)=>t+b.dia,0)/L.length),n:L.length}}
+function liftBest(ex,unit){let m=null;for(const s of D.sessions)for(const x of(s.sets||[]))if(x.ex===ex&&!x.warm){const v=unit==='s'?x.sec:x.w;if(v>0&&(m==null||v>m))m=v}return m}
+function runBest(dist){let m=null;for(const a of D.acts)if(a.kind==='jog'&&!a.est&&a.km>=dist&&a.min>0){const t=a.min*dist/a.km;if(m==null||t<m)m=t}return m==null?null:Math.round(m*10)/10}
+const kmMonth=()=>{const mo=today().slice(0,7);return Math.round(D.acts.filter(a=>a.kind==='jog'&&a.km>0&&String(a.date).startsWith(mo)).reduce((t,a)=>t+a.km,0)*10)/10};
+function goalCur(g){switch(g.type){case'weight':{const b=lastBody('kg');return b?b.kg:null}case'waist':{const b=lastBody('waist');return b?b.waist:null}case'bp':{const a=bpAvg(7);return a?a.sys:null}case'lift':return liftBest(g.ex,g.unit);case'runkm':return kmMonth();case'run10':return runBest(g.dist||10);case'count':return g.n||0}return null}
+const goalLower=g=>g.type==='weight'?g.target<g.start:(g.type==='waist'||g.type==='bp'||g.type==='run10');
+function goalProg(g){const cur=goalCur(g),lo=goalLower(g);let p=0,left=null;
+ if(cur!=null){if(g.type==='runkm'||g.type==='count'){p=g.target>0?cur/g.target:0;left=g.target-cur}
+  else{const s=g.start!=null?g.start:cur,span=lo?s-g.target:g.target-s,got=lo?s-cur:cur-s;p=span>0?got/span:((lo?cur<=g.target:cur>=g.target)?1:0);left=lo?cur-g.target:g.target-cur}
+  if(g.type==='bp'){const a=bpAvg(7);p=a&&a.sys<=g.target&&a.dia<=(g.dia||90)?1:Math.min(p,.95)}}
+ p=Math.max(0,Math.min(1,p));return{cur,p,left:left==null?null:Math.max(0,Math.round(left*10)/10),reached:cur!=null&&p>=1}}
+function goalTitle(g){const u=g.unit==='s'?' Sek.':' kg';switch(g.type){case'weight':return'Zielgewicht '+fmt(g.target,1)+' kg';case'waist':return'Bauchumfang '+fmt(g.target,0)+' cm';case'bp':return'Blutdruck unter '+g.target+'/'+(g.dia||90);case'lift':return(EX[g.ex]?EX[g.ex].name:'Übung')+' '+fmt(g.target,1)+u;case'runkm':return fmt(g.target,0)+' km Laufen im Monat';case'run10':return fmt(g.dist||10,1)+' km in '+fmtMin(g.target);case'count':return g.title||'Mein Ziel'}return''}
+const fmtMin=m=>{const h=Math.floor(m/60),mm=Math.round(m-h*60);return h?h+':'+String(mm).padStart(2,'0')+' Std.':mm+' Min.'};
+function goalFmt(g,v){if(v==null)return'–';switch(g.type){case'weight':return fmt(v,1)+' kg';case'waist':return fmt(v,1)+' cm';case'bp':{const a=bpAvg(7);return a?a.sys+'/'+a.dia:'–'}case'lift':return fmt(v,1)+(g.unit==='s'?' Sek.':' kg');case'runkm':return fmt(v,1)+' km';case'run10':return fmtMin(v);case'count':return fmt(v,0)+(g.target>1?' von '+g.target:'')}return String(v)}
+function goalTrend(g){if(g.type!=='weight'&&g.type!=='waist')return null;const k=g.type==='weight'?'kg':'waist',from=addDays(today(),-42),L=D.body.filter(b=>b[k]!=null&&isFinite(b[k])&&b.date>=from&&b.date>=(g.created||'0'));if(L.length<2)return null;const xs=L.map(b=>dnum(b.date)),ys=L.map(b=>b[k]);if(Math.max(...xs)-Math.min(...xs)<10)return null;const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}return sxx?sxy/sxx*7:null}
+function goalMsg(g){const P=goalProg(g),T=GOAL_TIPS[g.type]||GOAL_TIPS.count,tip=T[(dnum(today())+String(g.id).length)%T.length];
+ if(g.type==='runkm'){if(P.reached)return'Monatsziel geschafft – stark! 🏆';const t=today(),end=addDays(addMonths(t.slice(0,7)+'-01',1),-1),dl=dnum(end)-dnum(t)+1;return'Noch '+fmt(P.left,1)+' km in '+dl+(dl===1?' Tag':' Tagen')+'. '+tip}
+ if(P.reached)return'Geschafft – herzlichen Glückwunsch! 🏆';
+ if(P.cur==null)return{weight:'Trag dein Gewicht ein, dann rechnet die App mit.',waist:'Miss deinen Bauchumfang und trag ihn ein.',bp:'Miss diese Woche ein paar Mal Blutdruck, dann siehst du deinen Schnitt.',lift:'Sobald du die Übung trainierst, zählt die App mit.',run10:'Trag einen Lauf mit Strecke und Zeit ein, dann siehst du deine Bestzeit.'}[g.type]||tip;
+ const tr=goalTrend(g),lo=goalLower(g);
+ if(tr!=null&&Math.abs(tr)>=0.05&&(lo?tr<0:tr>0)){const w=P.left/Math.abs(tr),eta=addDays(today(),Math.round(w*7)),d=new Date(eta+'T12:00:00');return'Du bist auf gutem Weg: '+fmt(Math.abs(tr),1)+(g.type==='weight'?' kg':' cm')+' pro Woche. So erreichst du dein Ziel etwa im '+MONTHS[d.getMonth()]+(d.getFullYear()!==NOW().getFullYear()?' '+d.getFullYear():'')+'.'}
+ if(g.due&&g.due>=today()){const wk=Math.max(1,Math.round((dnum(g.due)-dnum(today()))/7));if(g.type==='weight'||g.type==='waist'){const u=g.type==='weight'?' kg':' cm',pw=P.left/wk;if(g.type==='weight'&&pw>0.75)return'Noch '+fmt(P.left,1)+' kg in '+wk+' Wochen – das ist sportlich. Gesund ist etwa ein halbes Kilo pro Woche; nimm dir ruhig mehr Zeit.';return'Noch '+fmt(P.left,1)+u+' in '+wk+(wk===1?' Woche':' Wochen')+(pw>=0.05?' – das sind nur '+fmt(pw,1)+u+' pro Woche. Gut machbar!':'.')}return'Noch '+wk+(wk===1?' Woche':' Wochen')+' (bis '+dShort(g.due)+'). '+tip}
+ if(P.p>=.75)return'Fast geschafft – der Endspurt läuft! '+tip;if(P.p>=.5)return'Mehr als die Hälfte ist geschafft. '+tip;return tip}
+function goalCheck(){let msg=null;const mo=today().slice(0,7);for(const g of D.goals){if(g.done&&g.type!=='runkm')continue;const P=goalProg(g);if(g.type==='runkm'){g.months=g.months||{};if(P.reached&&!g.months[mo]){g.months[mo]=1;msg='🏆 Monatsziel geschafft: '+goalTitle(g)+'!'}continue}
+ if(P.reached){g.done=today();msg='🏆 Ziel erreicht: '+goalTitle(g)+'!';continue}
+ g.ms=g.ms||[];for(const m of[.25,.5,.75])if(P.p>=m&&!g.ms.includes(m)){g.ms.push(m);msg=m===.5?'🎯 Halbzeit! '+goalTitle(g):m===.75?'🎯 Drei Viertel geschafft – Endspurt: '+goalTitle(g):'🎯 Ein Viertel geschafft: '+goalTitle(g)}}
+ return msg}
+const goalsOpen=()=>D.goals.filter(g=>!g.done||g.type==='runkm');
 
 /* ---------- Oberfläche: Grundlagen ---------- */
 const $=s=>document.querySelector(s);
@@ -1332,9 +1439,9 @@ function viewHeute(){const p=prof(),t=today(),ws=weekStart(t),k=kraftIn(ws),m=mi
  {const ls=lastStrength(),gap=ls?daysBetween(ls,t):0;if(!D.A&&!BB&&ls&&gap>=10&&!trainedOn(t))h+=`<div class="card hi"><h3>👋 Schön, dass du wieder da bist!</h3><p class="sub">${gap>28?'Nach '+gap+' Tagen Pause startet die App bewusst etwas leichter – in zwei, drei Trainings bist du wieder auf deinem Stand.':'Nach '+gap+' Tagen Pause zählt vor allem eins: wieder anfangen. Fühlt es sich schwerer an als sonst, sag es der App nach dem Satz – sie passt die Gewichte an.'}</p></div>`}
  if(!D.A&&!BB){const type=nextType(),mins=estMin(type),done=trainedOn(t);
   if(done)h+=`<div class="card ok"><h3>✓ Heute schon trainiert</h3><p class="sub">Stark! Heute zählt Erholung – ein Spaziergang ist perfekt.${nd?' Nächstes Training: '+esc(dLong(nd)):''}</p></div>`;
-  else if(nd===t)h+=`<div class="card hi"><h3>Heute ist Trainingstag!</h3><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div>`;
+  else if(nd===t)h+=`<div class="card hi"><h3>${/-12-2[456]$/.test(t)?'Frohe Weihnachten! 🎄':'Heute ist Trainingstag!'}</h3><p class="sub">${/-12-2[456]$/.test(t)?'Training ist heute freiwillig – starte, wann immer du Lust hast. ':''}${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div>`;
   else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button></div>`}
- h+=medCards()+sxCard();
+ h+=medCards()+sxCard()+suppCard()+alcCard()+offerCard();
  if(!strengthCount()&&!D.A)h+=`<div class="card hi"><h3>Dein erstes Training</h3><ul class="cues"><li>Wasser, Handtuch und bequeme Schuhe mitnehmen.</li><li>${/body expert/i.test(EQ().name)?'Frag Jason, ob er dir beim ersten Mal Beinpresse, Brustpresse und Latzug einstellt.':'Frag beim ersten Mal einen Trainer, ob er dir die Geräte einstellt.'} Die Einstellung kannst du in der App notieren.</li><li>Die App führt dich durch alles: Übung für Übung, mit Animation.</li><li>Die ersten Male ganz bewusst leicht – du lernst erst die Bewegungen.</li></ul></div>`;
  {const lw=addDays(ws,-7),lk=kraftIn(lw),lm=minutesIn(lw);if(wday(t)<=1&&firstTrain()&&firstTrain()<ws&&(lk||lm))h+=`<div class="card"><h3>Deine letzte Woche</h3><p>${lk} ${lk===1?'Krafttraining':'Krafttrainings'} · ${fmt(lm,0)} Minuten Bewegung${D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)?' · '+D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)+' Rekorde 🏆':''}</p><p class="sub">${weekMet(lw)?'Wochenziel geschafft – weiter so! 💪':D.pause[lw]?'Pausenwoche – gut, dass du dich erholt hast.':'Neue Woche, neue Chance. Ein Training zählt schon.'}</p>${famButtons(lw)}</div>`}
  h+=`<div class="card week"><div class="rings">${ring(k,p.goalS||2,'Kraft','diese Woche','acc')}${ring(m,p.goalM||150,'Minuten','Bewegung','acc2')}${bpPlusOn()?ring(bpIn(ws),bpPhase().goal,'Wandsitzen','Blutdruck-Plus','acc3'):''}</div>`;
@@ -1342,7 +1449,7 @@ function viewHeute(){const p=prof(),t=today(),ws=weekStart(t),k=kraftIn(ws),m=mi
  h+=`<p class="streak">${st>0?`🔥 <b>${st} ${st===1?'Woche':'Wochen'}</b> in Folge Wochenziel`:strengthCount()?'Schaff diese Woche dein Wochenziel – dann startet deine Serie.':'Dein erstes Training wartet. Los geht’s!'}</p>`;
  let showPB=false;{const mw=missedWeeks(),keep=mw.length?streakIf(mw):0;if(mw.length&&keep>=2&&D.set.pauseAsk!==mw[0]){showPB=true;h+=`<div class="pausebox"><p>🌴 <b>Urlaub oder krank gewesen?</b> ${mw.length>1?'Markier die letzten '+mw.length+' Wochen':'Markier die letzte Woche'} als Pause – dann bleibt deine Serie von ${keep} Wochen erhalten.</p><button class="btn sec sm" data-act="pause-past">Als Pause markieren</button><button class="link" data-act="pause-no">Nein, passt so</button></div>`}}
  if(k<(p.goalS||2)&&wday(t)>=4&&strengthCount()&&!D.pause[ws]&&!showPB)h+=`<button class="link" data-act="pause" data-arg="${ws}">Krank oder im Urlaub? Woche als Pause markieren</button>`;if(D.pause[ws])h+=`<p class="sub tiny">Diese Woche ist als Pause markiert – deine Serie bleibt erhalten. <button class="link" data-act="unpause" data-arg="${ws}">rückgängig</button></p>`;
- h+=yearRow()+'</div>';
+ h+=suppLine()+alcLine()+yearRow()+'</div>';h+=goalsCard();
  if(bpPlusOn()&&!D.A&&!BB&&D.set.bpSkip!==ws){const ph=bpPhase(),n=bpIn(ws);if(!bpSessions().length&&!D.seenBpPlus&&D.set.bpPlus==null)h+=`<div class="card hi"><h3>❤️ Neu für dich: Blutdruck-Plus</h3><p class="sub">Wandsitzen hat in Studien den Blutdruck am stärksten gesenkt – stärker als jedes andere Training. 4 Runden à 2 Minuten, etwa 15 Minuten, geht auch zu Hause an einer Wand. Am Anfang 3-mal pro Woche, nach 4 Wochen reicht einmal.</p><button class="btn pri" data-act="bp-try">Gleich ausprobieren</button><button class="link" data-act="bp-skip">Diese Woche noch nicht</button></div>`;
   else if(n<ph.goal)h+=`<div class="card"><h3>❤️ Blutdruck-Plus</h3><p class="sub">Wandsitzen: ${n} von ${ph.goal} diese Woche${ph.phase==='aufbau'?' · Aufbau, Woche '+ph.week+' von 4':' · jetzt reicht einmal pro Woche'}. Dauer etwa 15 Minuten, geht auch zu Hause.</p><button class="btn sec" data-act="pre" data-arg="BP">Wandsitzen starten</button><button class="link" data-act="bp-skip">Diese Woche auslassen</button></div>`}
  if(!D.A)h+=careCards();
@@ -1374,7 +1481,7 @@ function viewTrainChoose(){const rec=nextType(),sel=FORM.type&&PLANS[FORM.type]&
 
 /* ---------- Fortschritt ---------- */
 function exProgress(ex){const h=exHist(ex);if(!h.length)return null;const sc=x=>{const v=x.sets.map(s=>score(ex,s)).filter(v=>v!=null);return v.length?Math.max(...v):null};const a=sc(h[0]),b=sc(h[h.length-1]);return{n:h.length,a,b,pct:a&&b&&a>0?Math.round((b/a-1)*100):null,last:h[h.length-1]}}
-function viewProgress(){const n=strengthCount(),rc=recCount(),mv=movedAll();let h=`<div class="stats"><div><b>${n}</b><span>Trainings</span></div><div><b>${bestStreak()}</b><span>beste Serie</span></div><div><b>${rc}</b><span>Rekorde</span></div><div><b>${mv>=1000?fmt(mv/1000,1)+' t':fmt(mv,0)+' kg'}</b><span>bewegt</span></div></div><div class="card">${yearRow()}</div>`;
+function viewProgress(){const n=strengthCount(),rc=recCount(),mv=movedAll();let h=(goalsOpen().length?goalsCard():`<button class="btn sec" data-act="sub" data-arg="ziele">🎯 Eigenes Ziel setzen</button>`)+`<div class="stats"><div><b>${n}</b><span>Trainings</span></div><div><b>${bestStreak()}</b><span>beste Serie</span></div><div><b>${rc}</b><span>Rekorde</span></div><div><b>${mv>=1000?fmt(mv/1000,1)+' t':fmt(mv,0)+' kg'}</b><span>bewegt</span></div></div><div class="card">${yearRow()}</div>`;
  const exs=[...new Set(D.sessions.flatMap(s=>s.sets.filter(x=>!x.warm).map(x=>x.ex)))].filter(ex=>EX[ex]&&EX[ex].kind!=='bal');
  h+=`<div class="card"><h3>Kraft</h3>`;if(!exs.length)h+=`<p class="sub">Nach deinem ersten Training siehst du hier, wie du stärker wirst.</p>`;
  else h+=exs.map(ex=>{const p=exProgress(ex),l=p.last.sets[0],e=EX[ex],cur=e.kind==='hold'?secT(Math.max(...p.last.sets.map(s=>s.sec||0))):e.kind==='bw'?Math.max(...p.last.sets.map(s=>s.reps||0))+' Wdh.':e.kind==='carry'?kgT(l.w)+' je Hand':kgT(l.w)+' × '+l.reps;
@@ -1389,7 +1496,7 @@ function testSummary(){const a=D.tests[0],b=D.tests[D.tests.length-1],row=(lab,f
 
 /* ---------- Körper ---------- */
 function bpForm(pre){return`<div class="bpf"><input id="${pre}sys" inputmode="numeric" placeholder="oben" aria-label="Oberer Wert"><span>/</span><input id="${pre}dia" inputmode="numeric" placeholder="unten" aria-label="Unterer Wert"><input id="${pre}pul" inputmode="numeric" placeholder="Puls" aria-label="Puls (freiwillig)"><button class="btn pri sm" data-act="bp-add" data-arg="${pre}">Speichern</button></div>`}
-function bpAvg(days){const cut=addDays(today(),-(days-1)),x=D.bp.filter(b=>b.date>=cut);if(!x.length)return null;return{sys:Math.round(x.reduce((t,b)=>t+b.sys,0)/x.length),dia:Math.round(x.reduce((t,b)=>t+b.dia,0)/x.length),n:x.length}}
+
 function viewBody(){const B=D.body.slice().sort((a,b)=>a.date<b.date?-1:1),last=B[B.length-1];let h=healthTeaser()+`<div class="card"><h3>Gewicht</h3>`;
  h+=`<div class="inrow"><input id="bkg" inputmode="decimal" placeholder="kg" aria-label="Gewicht in kg"><input id="bwaist" inputmode="decimal" placeholder="Bauch cm" aria-label="Bauchumfang in cm (freiwillig)"><button class="btn pri sm" data-act="body-add">Speichern</button></div><p class="sub tiny">Einmal pro Woche, morgens nach dem Aufstehen. Bauchumfang (freiwillig) in Höhe des Bauchnabels messen.</p>`;
  if(last){const ago=B.filter(b=>b.date<=addDays(last.date,-21)).pop(),d=ago&&last.kg!=null&&ago.kg!=null?last.kg-ago.kg:null;h+=`<p><b>${fmt(last.kg,1)} kg</b> am ${esc(dShort(last.date))}${d!=null?` · <span class="sub">${d>0?'+':''}${fmt(d,1)} kg seit ${esc(dShort(ago.date))}</span>`:''}</p>`;
@@ -1406,7 +1513,7 @@ function viewBody(){const B=D.body.slice().sort((a,b)=>a.date<b.date?-1:1),last=
  else h+=`<button class="btn ghost" data-act="showbp">Blutdruck-Tagebuch einschalten</button>`;return h}
 
 /* ---------- Mehr ---------- */
-function viewMore(){const items=[['wissen','📖','Wissen','Kurze Kapitel, Schritt für Schritt'],['plan','🗓️','Mein Plan','Trainingstage, Ziele, Pausen'],['gesund','🩺','Gesundheit & Vorsorge','Arzttermine, Blutwerte, Tabletten'],['studio','🏋️','Mein Studio','Hanteln, Geräte, Übungen tauschen'],['erinnerung','⏰','Erinnerungen','Kalender und App-Symbol'],['anzeige','🔊','Ansagen und Anzeige','Stimme, Ton, Schriftgröße'],['profil','👤','Profil','Name, Gesundheit, Trainingspartner'],...(D.set.partner?[['uebernehmen','👫','Training übernehmen','Sätze, die '+D.set.partner+' für dich eingetragen hat']]:[]),['sicherung','💾','Datensicherung',D.bkAt?'Zuletzt am '+dFull(D.bkAt):'Noch nie gesichert'],['hilfe','🛟','Hilfe und Sicherheit','Installation, Notfall, Arzt'],['ueber','🎁','Über die App','']];
+function viewMore(){const items=[['wissen','📖','Wissen','Kurze Kapitel, Schritt für Schritt'],['plan','🗓️','Mein Plan','Trainingstage, Ziele, Pausen'],['gesund','🩺','Gesundheit & Vorsorge','Arzttermine, Blutwerte, Tabletten'],['ziele','🎯','Meine Ziele',goalsOpen().length?goalsOpen().length+(goalsOpen().length===1?' Ziel':' Ziele')+' in Arbeit':'Eigene Ziele setzen'],['supps','✨','Supplements',suppOn()?'Serie: '+suppStreak()+' Tage':'Abhaken und Serie aufbauen'],['alkohol','🍷','Alkoholfreie Tage',alcOn()?(()=>{const A=alcWeek(weekStart(today()));return'Diese Woche '+alcStat(A)})():'Challenge'+(D.set.partner?' mit '+D.set.partner:'')],['studio','🏋️','Mein Studio','Hanteln, Geräte, Übungen tauschen'],['erinnerung','⏰','Erinnerungen','Kalender und App-Symbol'],['anzeige','🔊','Ansagen und Anzeige','Stimme, Ton, Schriftgröße'],['profil','👤','Profil','Name, Gesundheit, Trainingspartner'],...(D.set.partner?[['uebernehmen','👫','Training übernehmen','Sätze, die '+D.set.partner+' für dich eingetragen hat']]:[]),['sicherung','💾','Datensicherung',D.bkAt?'Zuletzt am '+dFull(D.bkAt):'Noch nie gesichert'],['hilfe','🛟','Hilfe und Sicherheit','Installation, Notfall, Arzt'],['ueber','🎁','Über die App','']];
  return`<div class="card list">${items.map(([k,i,t,s])=>`<button class="row" data-act="sub" data-arg="${k}"><span class="ic">${i}</span><b>${esc(t)}</b>${s?`<span class="sub">${esc(s)}</span>`:''}</button>`).join('')}</div>`}
 
 /* ---------- Unterseiten ---------- */
@@ -1423,7 +1530,7 @@ function subView(){const v=V.view,a=V.arg;
  if(v==='sicherung')return['Datensicherung',viewBackup()];if(v==='hilfe')return['Hilfe und Sicherheit',viewHelp()];if(v==='ueber')return['Über die App',viewAbout()];
  if(v==='exd')return[EX[a]?EX[a].name:'Übung',viewExDetail(a)];if(v==='exh')return[EX[a]?EX[a].name:'Übung',viewExHist(a)];if(v==='sess')return['Training',viewSess(a)];
  if(v==='test')return['Fitnesstest',viewTest()];if(v==='acts')return['Bewegung',viewActs()];if(v==='bodylist')return['Gewicht',viewBodyList()];if(v==='bplist')return['Blutdruck',viewBpList()];if(v==='photo')return['Foto',viewPhoto(a)];
- if(v==='jahresziel')return['Jahresziel',viewYear()];if(v==='gesund')return['Gesundheit & Vorsorge',viewGesund()];if(v==='lab'){const d=labDefs().find(x=>x.key===a);return[d?d.name:'Blutwert',viewLab(a)]}if(v==='dehnen')return['Dehnen',viewStretchLib()];if(v==='dehnenlauf')return['Dehnen',viewStretchRun()];if(v==='uebernehmen')return['Training übernehmen',viewImport()];if(v==='familie')return['Wochenrückblick',famCard()];
+ if(v==='jahresziel')return['Jahresziel',viewYear()];if(v==='alkohol')return['Alkoholfreie Tage',viewAlc()];if(v==='supps')return['Supplements',viewSupps()];if(v==='ziele')return['Meine Ziele',viewGoals()];if(v==='zielneu')return[a&&a.startsWith('e:')?'Ziel ändern':a?'Neues Ziel':'Neues Ziel',viewGoalNew(a)];if(v==='gesund')return['Gesundheit & Vorsorge',viewGesund()];if(v==='lab'){const d=labDefs().find(x=>x.key===a);return[d?d.name:'Blutwert',viewLab(a)]}if(v==='dehnen')return['Dehnen',viewStretchLib()];if(v==='dehnenlauf')return['Dehnen',viewStretchRun()];if(v==='uebernehmen')return['Training übernehmen',viewImport()];if(v==='familie')return['Wochenrückblick',famCard()];
  return['',`<div class="card"><p>Seite nicht gefunden.</p></div>`]}
 function viewLessons(){const L=lessons();return`<div class="card list">${L.map(l=>l.open?`<button class="row" data-act="lesson" data-arg="${l.id}"><b>${D.read[l.id]?'✓ ':''}${esc(l.t)}</b><span class="sub">${esc(l.sum)}</span></button>`:`<div class="row static locked"><b>🔒 ${esc(l.t)}</b><span class="sub">Nach dem ${l.at}. Training</span></div>`).join('')}</div>`}
 function viewLesson(id){const L=lessons(),i=L.findIndex(l=>l.id===id),l=L[i];if(!l||!l.open)return'<div class="card"><p>Dieses Kapitel ist noch gesperrt.</p></div>';
@@ -1437,7 +1544,7 @@ function viewSess(id){const s=D.sessions.find(x=>x.id===id);if(!s)return'<div cl
  return`<div class="card"><h2>${esc(PLANS[s.type]?PLANS[s.type].name:s.type)}</h2><p class="sub">${esc(dLong(s.date))} · ${hm(s.start)}–${hm(s.end)} Uhr · ${Math.max(1,Math.round((s.end-s.start)/60000))} Min.${s.weak?' · nicht 100 % fit':''}</p><ul class="hist">${Object.keys(by).map(ex=>`<li><b>${esc(EX[ex]?EX[ex].name:ex)}${(s.recs||[]).includes(ex)?' 🏆':''}</b><span>${by[ex].map(x=>ex==='balance'?(x.ok?'geschafft':'fast'):x.sec!=null?(x.w?kgT(x.w)+' · ':'')+secT(x.sec):(x.w!=null&&hasW(ex)?kgT(x.w)+' × ':'')+x.reps+(x.rir!=null?' (R '+(x.rir>=5?'5+':x.rir)+')':'')).join(' · ')}</span></li>`).join('')}</ul></div><button class="btn ghost danger" data-act="sess-del-ask" data-arg="${id}">Training löschen</button>`}
 function viewActs(){const A=D.acts.slice().sort((a,b)=>a.date<b.date?1:-1),K=D.kurse.slice().sort((a,b)=>a.date<b.date?1:-1);return`<button class="btn sec" data-act="act-form">Bewegung eintragen</button>${K.length?`<div class="card"><h3>${esc((D.set.kurs&&D.set.kurs.name)||'Kurs')}</h3><ul class="hist">${K.slice(0,60).map(k=>`<li><b>${esc(dLong(k.date))}</b><span>${esc(k.name||'Kurs')}</span><button class="del" data-act="kurs-del" data-arg="${k.id}" aria-label="Löschen">✕</button></li>`).join('')}</ul></div>`:''}<div class="card">${A.length?`<ul class="hist">${A.slice(0,100).map(a=>`<li><b>${esc(dLong(a.date))} · ${esc(OUTDOOR[a.kind]||a.kind)}</b><span>${a.min} Min.${a.km?' · '+fmt(a.km,1)+' km':''}</span><button class="del" data-act="act-del" data-arg="${a.id}" aria-label="Löschen">✕</button></li>`).join('')}</ul>`:'<p class="sub">Noch keine Einträge.</p>'}</div>`}
 function viewBodyList(){const B=D.body.slice().sort((a,b)=>a.date<b.date?1:-1);return`<div class="card"><ul class="hist">${B.map(b=>`<li><b>${esc(dFull(b.date))}</b><span>${b.kg?fmt(b.kg,1)+' kg':''}${b.waist?' · Bauch '+fmt(b.waist,1)+' cm':''}</span><button class="del" data-act="body-del" data-arg="${b.id}" aria-label="Löschen">✕</button></li>`).join('')||'<li class="sub">Noch keine Einträge.</li>'}</ul></div>`}
-function viewBpList(){const X=D.bp.slice().sort((a,b)=>b.ts-a.ts);return`<div class="card"><ul class="hist">${X.map(b=>`<li><b>${esc(dShort(b.date))} ${hm(b.ts)}</b><span>${b.sys}/${b.dia}${b.pulse?' · Puls '+b.pulse:''}</span><button class="del" data-act="bp-del" data-arg="${b.id}" aria-label="Löschen">✕</button></li>`).join('')||'<li class="sub">Noch keine Messungen.</li>'}</ul></div>`}
+function viewBpList(){const X=D.bp.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));return`<div class="card"><ul class="hist">${X.map(b=>`<li><b>${esc(dShort(b.date))} ${hm(b.ts)}</b><span>${b.sys}/${b.dia}${b.pulse?' · Puls '+b.pulse:''}</span><button class="del" data-act="bp-del" data-arg="${b.id}" aria-label="Löschen">✕</button></li>`).join('')||'<li class="sub">Noch keine Messungen.</li>'}</ul></div>`}
 function viewPhoto(id){const p=D.photos.find(x=>x.id===id);if(!p)return'<div class="card"><p>Foto nicht gefunden.</p></div>';return`<div class="card"><img class="full" data-pid="${p.id}" alt="Foto vom ${esc(dFull(p.date))}"><p class="sub">${esc(dFull(p.date))} · ${p.pose==='seite'?'von der Seite':'von vorn'}</p></div><button class="btn ghost danger" data-act="photo-del-ask" data-arg="${id}">Foto löschen</button>`}
 
 function viewPlan(){const p=prof();let h=`<div class="card"><h3>Trainingstage</h3><p class="sub tiny">Am besten mit mindestens einem Tag Pause dazwischen.</p><div class="chips">${WD.map((d,i)=>`<button class="chip" data-act="pday" data-arg="${i}" aria-pressed="${(p.days||[]).includes(i)}">${d}</button>`).join('')}</div>
@@ -1461,6 +1568,7 @@ function viewSwaps(){let h='';for(const t of['A','B']){h+=`<div class="card"><h3
 function viewRemind(){const p=prof(),days=(p.days||[]).slice().sort(),hhmm=(p.time||'18:00').replace(':','');let h=`<div class="card"><h3>Trainingstermine im Kalender</h3><p>Tippe auf einen Tag. Dein iPhone zeigt den Termin an – dann auf <b>Hinzufügen</b> tippen. Er wiederholt sich jede Woche und erinnert dich eine Stunde vorher.</p>`;
  h+=days.length?days.map(d=>`<a class="btn sec" href="${KAL}kraft-${DAYCODE[d]}-${hhmm}.ics" target="_blank" rel="noopener">${esc(WDL[d])}, ${esc(p.time)} Uhr eintragen</a>`).join(''):'<p class="sub">Lege zuerst unter Mein Plan deine Trainingstage fest.</p>';
  h+=`<p class="sub tiny">Uhrzeit geändert? Den alten Termin im Kalender löschen und den neuen hier eintragen.</p></div><div class="card"><h3>Wiegen</h3><a class="btn sec" href="${KAL}waage-${DAYCODE[D.set.weighDay||0]}.ics" target="_blank" rel="noopener">Jeden ${esc(WDL[D.set.weighDay||0])} um 8 Uhr erinnern</a></div>`;
+ if(medsOn()&&D.set.meds.times)h+=`<div class="card"><h3>💊 ${esc(D.set.meds.name||'Tabletten')}</h3>${D.set.meds.slots.map(s=>D.set.meds.times[s]?`<a class="btn sec" href="${KAL}tabletten-${D.set.meds.times[s].replace(':','')}.ics" target="_blank" rel="noopener">Täglich ${esc(D.set.meds.times[s])} Uhr erinnern</a>`:'').join('')}</div>`;
  if('setAppBadge' in navigator)h+=`<div class="card">${toggle('badge',D.set.badge,'Zahl am App-Symbol','Zeigt, wie viele Krafttrainings diese Woche noch offen sind. Dein iPhone fragt einmal nach Mitteilungen – die App schickt aber keine.')}</div>`;return h}
 function viewDisplay(){return`<div class="card">${toggle('voice',D.set.voice,'Sprachansagen','Sagt Gewicht, Wiederholungen und Pausen an – am besten mit Kopfhörern')}${D.set.voice?'<button class="link" data-act="voicetest">Probe hören</button>':''}${toggle('sound',D.set.sound,'Signalton','Kurzer Ton, wenn die Pause oder eine Halteübung vorbei ist')}${D.set.sound?'<button class="link" data-act="soundtest">Ton testen</button>':''}${toggle('big',D.set.big,'Große Schrift','')}<h3>Farben</h3>${chipsSel('theme',[['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],D.set.theme||'auto')}<p class="sub tiny">Ist das iPhone stumm geschaltet, sind auch Ton und Ansagen stumm.</p></div>`}
 function viewProfile(){const p=prof(),j=p.joints||{};return`<div class="card form"><label>Name<input id="pfname" value="${esc(p.name||'')}" autocomplete="off"></label><label>Trainingspartner (für „Bescheid geben“)<input id="pfpartner" value="${esc(D.set.partner||'')}" autocomplete="off"></label><label>Geburtsjahr<input id="pfby" inputmode="numeric" value="${esc(p.by||'')}"></label><label>Geburtstag (TT.MM.)<input id="pfbday" inputmode="numeric" value="${p.bday?esc(p.bday.slice(3)+'.'+p.bday.slice(0,2)+'.'):''}" placeholder="TT.MM."></label><button class="btn pri" data-act="pf-save">Speichern</button></div>
@@ -1514,7 +1622,7 @@ function obFinish(){const o=OB;D.prof={bday:parseBday(o.bday),name:o.name.trim()
 
 /* ---------- Aktionen ---------- */
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
-function celebrate(ids){if(ids&&ids.length){const i=badgeInfo(ids[0]);toast(i[1]+' Neues Abzeichen: '+i[2])}}
+function celebrate(ids){if(ids&&ids.length){const i=badgeInfo(ids[0]);toast(i[1]+' Neues Abzeichen: '+i[2])}const g=D.goals&&D.goals.length?goalCheck():null;if(g){evalBadges();save();setTimeout(()=>{toast(g);if(!D.A)render()},ids&&ids.length?3000:1600)}}
 function bpBlockHtml(B,inSheet){const t=B.sys+'/'+B.dia;return`<h2>${B.kind==='stop'?'Heute kein Training':'Heute lieber kein Krafttraining'}</h2><p>Dein Blutdruck heute: <b>${esc(t)}</b>. ${B.kind==='stop'?'Das ist sehr hoch. Ruh dich aus und miss nach 5 Minuten noch einmal. Bleibt er so hoch, ruf heute noch deinen Arzt an.':'Das ist für Krafttraining und Wandsitzen heute zu hoch – ein ruhiger Spaziergang tut dir gut.'}</p><p class="sub">Nach 5 Minuten Ruhe im Sitzen nochmal messen: Ist der neue Wert unter 160/100, kannst du wie geplant trainieren.</p>${B.kind==='stop'?'<p class="note">Bei Brustschmerz, Atemnot, Sehstörungen, Lähmung oder Sprachstörungen sofort den Notruf 112 wählen.</p>':''}<button class="btn pri" data-act="bp-form">Nochmal messen</button>${inSheet?'<button class="btn ghost" data-act="sclose">Schließen</button>':''}`}
 function bpWarn(kind,sys,dia,inSession){const t=sys+'/'+dia;
  if(kind==='stop')sheet(`<h2>Sehr hoher Blutdruck</h2><p>Dein Wert (${esc(t)}) ist sehr hoch. ${inSession?'Bitte heute nicht trainieren. ':''}Setz dich hin, ruh dich 5 Minuten aus und miss noch einmal. Bleibt er so hoch, ruf heute noch deinen Arzt an.</p><p class="note">Bei Brustschmerz, Atemnot, Sehstörungen, Lähmung oder Sprachstörungen sofort den Notruf 112 wählen.</p><a class="btn danger" href="tel:112">112 anrufen</a><button class="btn sec" data-act="sclose">Verstanden</button>`);
@@ -1840,7 +1948,159 @@ qrun:km=>{const k=Number(km);if(!(k>0))return;const min=Math.round(k*runPace());
 'imp-go':()=>{const P=FORM.imp;if(!P)return;const r=importTransfer(P);if(r.err){toast(r.err);return}FORM.imp=null;SUM={sid:r.ok.s.id,badges:r.ok.badges,les:[]};SHEET=null;V={tab:'training',view:'summary',arg:r.ok.s.id};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}}
 });
 
-const APPV='0aec492ce0';
+/* ---------- Alkoholfreie Tage ---------- */
+const WD2=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const alcStat=A=>A.free>=alcGoal()?A.free+(A.free===1?' Tag':' Tage')+' ✓':A.free+' von '+alcGoal();
+function alcOffer(){const t=today();if(alcOn()||D.set.alc!=null||/-12-2[456]$/.test(t)||strengthCount()<1)return'';return`<div class="card hi"><h3>🍷 ${/-(12-(2[7-9]|3[01])|01-)/.test(t)?'Neujahrs-Challenge':'Challenge'}: alkoholfreie Tage</h3><p class="sub">${D.set.partner?esc(D.set.partner)+' und du wollt':'Du willst'} weniger trinken? Sammelt alkoholfreie Tage – jeder in seiner App, und am Wochenende vergleicht ihr. Jeder Tag ohne Alkohol ist gut für Blutdruck, Schlaf und Muskeln.</p><button class="btn pri" data-act="alc-on">Mitmachen</button><button class="link" data-act="alc-no">Nein danke</button></div>`}
+function alcCard(){if(D.A)return'';const t=today();
+ if(!alcOn())return'';
+ const ask=alcAsk();if(!ask)return'';const A=alcWeek(weekStart(t)),st=alcStreak();
+ return`<div class="card"><h3>🍷 ${ask===t?'Heute':'Gestern'} alkoholfrei?</h3><p class="sub">Diese Woche ${A.free>=alcGoal()?A.free+' alkoholfreie Tage – Ziel geschafft':A.free+' von '+alcGoal()+' alkoholfreien Tagen'}${st>=2?' · 🍃 '+st+' Tage am Stück':''}</p><div class="row2"><button class="btn pri" data-act="alc-set" data-arg="${ask}:1">✓ Alkoholfrei</button><button class="btn sec" data-act="alc-set" data-arg="${ask}:0">Mit Alkohol</button></div></div>`}
+function alcLine(){if(!alcOn())return'';const A=alcWeek(weekStart(today())),st=alcStreak();return`<button class="link alcl" data-act="sub" data-arg="alkohol">🍷 Alkoholfrei diese Woche: ${alcStat(A)}${st>=2?' · '+st+' Tage am Stück':''}</button>`}
+function alcMsg(){const ws=weekStart(today()),A=alcWeek(ws),st=alcStreak(),nm=D.set.partner;return`🍷 Alkoholfrei-Challenge: Diese Woche habe ich schon ${A.free>=alcGoal()?A.free+' alkoholfreie Tage geschafft – mein Ziel waren '+alcGoal():A.free+' von '+alcGoal()+' alkoholfreien Tagen geschafft'}${st>=2?' – '+st+' Tage am Stück':''}. ${nm?'Und du, '+nm+'?':'Und du?'} 💪`}
+function viewAlc(){const t=today(),ws=weekStart(t);if(!alcOn())return`<div class="card hero"><div class="emoji">🍷</div><h2>Alkoholfreie Tage</h2><p>Sammle Tage ohne Alkohol – mit Wochenziel, Serie und kleiner Challenge mit ${esc(D.set.partner||'deinem Partner')}.</p><button class="btn pri" data-act="alc-on">Challenge starten</button></div><button class="btn sec" data-act="lesson" data-arg="alkohol">Warum das so viel bringt</button>`;
+ const A=alcWeek(ws),st=alcStreak(),mon=t.slice(0,7),mf=Object.keys(D.alc).filter(d=>d.startsWith(mon)&&D.alc[d]===1).length,done=A.free>=alcGoal();
+ let h=`<div class="card hero"><div class="emoji">${done?'🥂':'🍃'}</div><p class="bign">${A.free}<small> ${done?(A.free===1?'Tag':'Tage'):'von '+alcGoal()}</small></p><p>${done?'Wochenziel von '+alcGoal()+' Tagen geschafft – stark!':'alkoholfreie Tage diese Woche'}</p><div class="alcdays">${WD2.map((w,i)=>{const d=addDays(ws,i),v=D.alc[d],fut=d>t;return`<button class="alcd ${v===1?'y':v===0?'n':''}" data-act="alc-day" data-arg="${d}" ${fut?'disabled':''} aria-label="${esc(dLong(d))}: ${v===1?'alkoholfrei':v===0?'mit Alkohol':'noch offen'}"><small>${w}</small><b>${v===1?'✓':v===0?'·':''}</b></button>`}).join('')}</div><p class="sub tiny">Tippe auf einen Tag, um ihn einzutragen oder zu ändern.</p></div>`;
+ h+=`<div class="stats"><div><b>${st}</b><span>Tage am Stück</span></div><div><b>${alcBest()}</b><span>längste Serie</span></div><div><b>${mf}</b><span>diesen Monat</span></div><div><b>${alcTotal()}</b><span>insgesamt</span></div></div>`;
+ {const lw=addDays(ws,-7),L=alcWeek(lw);if(L.known||(D.set.alc.since||t)<ws)h+=`<div class="card"><p>Letzte Woche: <b>${L.free} von 7</b> Tagen alkoholfrei${L.free>=alcGoal()?' – Ziel geschafft ✓':''}.${L.known<7?' Fehlende Tage kannst du hier nachtragen.':''}</p><div class="alcdays sm">${WD2.map((w,i)=>{const d=addDays(lw,i),v=D.alc[d];return`<button class="alcd ${v===1?'y':v===0?'n':''}" data-act="alc-day" data-arg="${d}" aria-label="${esc(dLong(d))}"><small>${w}</small><b>${v===1?'✓':v===0?'·':''}</b></button>`}).join('')}</div></div>`}
+ h+=`<div class="card"><h3>👫 Challenge${D.set.partner?' mit '+esc(D.set.partner):''}</h3><p class="sub">Wer schafft diese Woche mehr alkoholfreie Tage? Schick deinen Stand – gemeinsam fällt es viel leichter.</p><a class="btn wa" href="${esc(waLink(alcMsg()))}">📲 Meinen Stand schicken</a><button class="link" data-act="alc-share">Andere App oder kopieren</button></div>`;
+ h+=`<div class="card"><h3>Wochenziel</h3>${chipsSel('alc-goal',ALC_GOALS.map(v=>[v,v===7?'Jeden Tag':v+' Tage']),alcGoal())}${toggle('alc-fam',!!D.set.alc.fam,'Im Familien-Wochenrückblick zeigen','Dann steht dein Wochenstand in der Nachricht an die Familie')}<button class="btn ghost" data-act="lesson" data-arg="alkohol">Warum das so viel bringt</button><button class="link" data-act="alc-off">Challenge beenden</button></div>`;
+ return h}
+Object.assign(ACT,{
+'alc-on':()=>{const o=D.set.alc||{};D.set.alc={on:true,goal:o.goal||5,fam:!!o.fam,since:o.since||addDays(today(),-1)};save();go('mehr','alkohol');toast('🍷 Challenge gestartet – viel Erfolg!')},
+'alc-no':()=>{D.set.alc={on:false};save();render()},
+'alc-off':()=>{if(D.set.alc)D.set.alc.on=false;save();back()},
+'alc-set':a=>{const[d,v]=a.split(':');if(!isDate(d)||d>today())return;D.alc[d]=v==='1'?1:0;const b=evalBadges();save();render();if(v==='1'){const st=alcStreak();toast(st>=2?'🍃 Stark – '+st+' Tage am Stück!':'🍃 Stark – jeder Tag zählt!')}else toast('Danke für die Ehrlichkeit – morgen ist ein neuer Tag.');celebrate(b)},
+'alc-day':d=>{if(!isDate(d)||d>today())return;const v=D.alc[d];if(v==null)D.alc[d]=1;else if(v===1)D.alc[d]=0;else delete D.alc[d];const b=evalBadges();save();render();celebrate(b)},
+'alc-goal':v=>{D.set.alc.goal=Number(v);save();render()},
+'alc-fam':()=>{D.set.alc.fam=!D.set.alc.fam;save();render()},
+'alc-share':()=>shareText(alcMsg(),'Alkoholfrei-Challenge')
+});
+
+/* ---------- Supplements ---------- */
+const SUPP_TIMES={f:'08:00',m:'12:30',a:'19:00',n:'22:00'};
+const suppIc=i=>esc(i.ic||'💊');
+function suppNeedsDoc(){if(!suppOn())return false;const om=D.set.supps.items.some(i=>/omega|fisch|krill/i.test(i.name));const lab=D.labs.some(l=>(l.key==='ldl'&&l.v>160)||(l.key==='chol'&&l.v>240)||(l.key==='tg'&&l.v>200));return om&&!!D.prof&&((D.prof.bp&&D.prof.bp!=='nein')||lab)}
+function suppGroups(list){const G={};for(const i of list)(G[i.slot]=G[i.slot]||[]).push(i);return Object.keys(SUPP_SLOTS).filter(s=>G[s]).map(s=>({s,items:G[s]}))}
+function suppCard(){if(D.A||!suppOn())return'';const due=suppDue(),miss=suppMissedYesterday(),st=suppStreak(),h=NOW().getHours(),y=addDays(today(),-1);
+ if(due.length){const G=suppGroups(due),save=h>=20&&st>=2;
+  return`<div class="card${save?' hi':''}"><h3>${save?'🔥 Rette deine Serie: '+st+' Tage':'✨ Supplements'}</h3>${!save&&st>=2?`<p class="sub">🔥 ${st} Tage am Stück – dranbleiben!</p>`:''}${G.map(g=>`<div class="sgrp"><p class="sub"><b>${esc(SUPP_SLOTS[g.s][2])}:</b> ${g.items.map(i=>suppIc(i)+' '+esc(i.name)).join(' · ')}${g.items.some(i=>i.food)?' <span class="tiny">· mit Essen</span>':''}</p><button class="btn pri" data-act="supp-slot" data-arg="${g.s}">✓ ${g.items.length>1?'Alle genommen':esc(g.items[0].name)+' genommen'}</button>${g.items.length>1?`<div class="quick">${g.items.map(i=>`<button class="chip" data-act="supp-take" data-arg="${today()}|${i.id}">✓ nur ${esc(i.name)}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`}
+ if(miss.length&&D.set.supps.missAsk!==y)return`<div class="card"><h3>✨ Gestern vergessen abzuhaken?</h3><p class="sub">${st?'Deine Serie: '+st+' Tage. ':''}Wenn du sie gestern genommen hast, trag es hier nach.</p><div class="quick">${miss.map(i=>`<button class="chip" data-act="supp-take" data-arg="${y}|${i.id}">✓ ${esc(i.name)} gestern genommen</button>`).join('')}</div><button class="link" data-act="supp-nomiss">Nein, gestern nicht genommen</button></div>`;
+ return''}
+function suppLine(){if(!suppOn())return'';const T=suppDay(today()),st=suppStreak();return`<button class="link alcl" data-act="sub" data-arg="supps">✨ Supplements: ${T&&T.full?'heute alles ✓':'heute '+(T?T.n:0)+' von '+(T?T.of:0)}${st>=2?' · 🔥 '+st+' Tage am Stück':''}</button>`}
+function suppMsg(){const st=suppStreak(),nm=D.set.partner;return`✨ Supplement-Challenge: Ich habe meine Supplements jetzt ${st} ${st===1?'Tag':'Tage'} am Stück genommen${suppBest()>st?' (Rekord: '+suppBest()+')':''}. ${nm?'Schaffst du mehr, '+nm+'?':'Schaffst du mehr?'} 💪`}
+function viewSupps(){const t=today();
+ if(!suppOn()){const sel=FORM.sp||(FORM.sp={pick:{}});return`<div class="card hero"><div class="emoji">✨</div><h2>Supplements abhaken</h2><p>Die App erinnert dich auf der Startseite, du hakst kurz ab – und deine Serie wächst jeden Tag. ${D.set.partner?'Wer von euch hält länger durch?':''}</p></div>
+  <div class="card"><h3>Was nimmst du?</h3><p class="sub">Antippen zum Auswählen – eigene kannst du danach jederzeit hinzufügen.</p><div class="quick">${SUPP_PRE.map(p=>`<button class="chip" data-act="sp-pick" data-arg="${p.k}" aria-pressed="${!!sel.pick[p.k]}">${p.ic} ${esc(p.name)} · ${esc(SUPP_SLOTS[p.slot][2])}</button>`).join('')}</div><button class="btn pri" data-act="supp-start">Los geht’s</button><button class="link" data-act="supp-add">Eigenes Supplement anlegen</button></div>
+  <button class="btn ghost" data-act="lesson" data-arg="supps">Supplements richtig nehmen</button>`}
+ const S=D.set.supps,st=suppStreak(),best=suppBest(),T=suppDay(t),all=suppFor(t),y=addDays(t,-1),Y=y>=(S.since||t)?suppDay(y):null;
+ let h=`<div class="card hero"><div class="emoji">${st>=7?'🔥':'✨'}</div><p class="bign">${st}<small> ${st===1?'Tag':'Tage'} am Stück</small></p><p>${T&&T.full?'Heute alles genommen – stark!':st?'Heute noch '+(T.of-T.n)+' offen – deine Serie wartet.':'Hake heute alles ab, dann startet deine Serie.'}</p>
+  <div class="sdots">${suppDays(14).map(o=>`<span class="sdot ${o.x?(o.x.full?'y':o.x.n?'p':'n'):'o'}" title="${esc(dShort(o.d))}"></span>`).join('')}</div><p class="sub tiny">Die letzten 14 Tage · grün = alles genommen</p></div>`;
+ h+=`<div class="card"><h3>Heute</h3>${suppGroups(all).map(g=>`<p class="q">${esc(SUPP_SLOTS[g.s][2])}${g.items.some(i=>i.food)?' <span class="sub tiny">· mit Essen (etwas Fett)</span>':''}</p><div class="quick">${g.items.map(i=>`<button class="chip" data-act="supp-take" data-arg="${t}|${i.id}" aria-pressed="${suppTaken(t,i.id)}">${suppTaken(t,i.id)?'✓ ':suppIc(i)+' '}${esc(i.name)}</button>`).join('')}</div>`).join('')}
+  ${Y&&!Y.full?`<p class="q">Gestern nachtragen</p><div class="quick">${suppFor(y).map(i=>`<button class="chip" data-act="supp-take" data-arg="${y}|${i.id}" aria-pressed="${suppTaken(y,i.id)}">${suppTaken(y,i.id)?'✓ ':''}${esc(i.name)}</button>`).join('')}</div>`:''}</div>`;
+ h+=`<div class="stats s3"><div><b>${st}</b><span>Serie</span></div><div><b>${best}</b><span>Rekord</span></div><div><b>${Object.keys(D.suppLog).filter(d=>{const x=suppDay(d);return x&&x.full}).length}</b><span>Tage komplett</span></div></div>`;
+ if(suppNeedsDoc())h+=`<div class="card warn"><h3>Wichtig für dich</h3><p class="sub">Mit ${D.prof.bp&&D.prof.bp!=='nein'?'Bluthochdruck':'erhöhten Blutfetten'} sprich die Omega-3-Menge bitte kurz mit deinem Arzt ab – hoch dosiert kann sie das Herz aus dem Takt bringen und Blutverdünner verstärken.</p><button class="link" data-act="lesson" data-arg="supps">Mehr dazu</button></div>`;
+ h+=`<div class="card"><h3>👫 Challenge${D.set.partner?' mit '+esc(D.set.partner):''}</h3><p class="sub">Wer hält die längere Serie? Schick deinen Stand – das motiviert beide.</p><a class="btn wa" href="${esc(waLink(suppMsg()))}">📲 Meine Serie schicken</a><button class="link" data-act="supp-share">Andere App oder kopieren</button></div>`;
+ h+=`<div class="card list"><h3>Meine Supplements</h3>${S.items.map(i=>`<button class="row" data-act="supp-edit" data-arg="${i.id}"><b>${suppIc(i)} ${esc(i.name)}</b><span class="sub">${esc(SUPP_SLOTS[i.slot][0])}${i.food?' · mit Essen':''}</span></button>`).join('')}<button class="btn sec" data-act="supp-add">+ Supplement hinzufügen</button></div>`;
+ const used=[...new Set(S.items.map(i=>i.slot))],tm=S.times||{};
+ h+=`<div class="card"><h3>⏰ Erinnerung im Kalender</h3><p class="sub">Einmal antippen und im Kalender sichern – dann klingelt das iPhone jeden Tag.</p>${used.map(s=>`<a class="btn ghost" href="${KAL}supps-${(tm[s]||SUPP_TIMES[s]).replace(':','')}.ics" target="_blank" rel="noopener">${esc(SUPP_SLOTS[s][2])}: täglich ${tm[s]||SUPP_TIMES[s]} Uhr</a>`).join('')}<button class="link" data-act="supp-times">Uhrzeiten ändern</button></div>`;
+ h+=`<button class="btn ghost" data-act="lesson" data-arg="supps">Supplements richtig nehmen</button><button class="link" data-act="supp-off">Supplements ausschalten</button>`;
+ return h}
+function suppSheet(id){const it=id&&suppOn()?D.set.supps.items.find(i=>i.id===id):null,F=FORM.si={id:it?it.id:null,ic:it?it.ic:'💊',slot:it?it.slot:'f',food:it?!!it.food:false};
+ sheet(`<h2>${it?'Supplement ändern':'Neues Supplement'}</h2><label class="form">Name<input id="spName" value="${esc(it?it.name:'')}" placeholder="z. B. Vitamin B12" maxlength="30" autocomplete="off"></label><p class="q">Symbol</p>${chipsSel('si-ic',SUPP_ICONS.map(e=>[e,e]),F.ic)}<p class="q">Wann nimmst du es?</p>${chipsSel('si-slot',Object.keys(SUPP_SLOTS).map(s=>[s,SUPP_SLOTS[s][2]]),F.slot)}${toggle('si-food',F.food,'Mit Essen nehmen','Für Vitamin D, Omega-3 und andere fettlösliche: zu einer Mahlzeit mit etwas Fett')}<button class="btn pri" data-act="si-save">Speichern</button>${it?'<button class="btn ghost" data-act="si-del">Entfernen</button>':'<button class="btn ghost" data-act="sclose">Abbrechen</button>'}<p class="sub tiny">Nimm Supplements so, wie es auf der Packung steht oder dein Arzt empfiehlt.</p>`)}
+function suppTimesSheet(){const S=D.set.supps,tm=S.times||{},used=[...new Set(S.items.map(i=>i.slot))];
+ sheet(`<h2>⏰ Uhrzeiten</h2>${used.map(s=>`<label class="form">${esc(SUPP_SLOTS[s][2])}<select id="spt-${s}">${MED_TIMES.filter(x=>x>=pad(SUPP_SLOTS[s][1])+':00').map(x=>`<option ${x===(tm[s]||SUPP_TIMES[s])?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}<button class="btn pri" data-act="spt-save">Speichern</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`)}
+function suppTake(d,id,force){if(!isDate(d)||d>today())return;const L=D.suppLog[d]=Object.assign({},D.suppLog[d]||{});if(L[id]&&!force)delete L[id];else L[id]=Date.now();if(!Object.keys(L).length)delete D.suppLog[d]}
+function afterSupp(d){const b=evalBadges();save();render();const x=suppDay(d);if(x&&x.full){const st=suppStreak();toast(d===today()?(st>=2?'🔥 '+st+' Tage am Stück – weiter so!':'✓ Alles genommen – deine Serie startet!'):'✓ Nachgetragen');celebrate(b)}else toast('✓ Abgehakt');if(!(x&&x.full))celebrate(b)}
+
+/* ---------- Eigene Ziele ---------- */
+function goGoals(){while(HIST.length&&/^ziel/.test(HIST[HIST.length-1].view||''))HIST.pop();go(V.tab,'ziele',null,true)}
+function goalBar(p){return`<div class="ybar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}"><span style="width:${Math.max(2,Math.round(p*100))}%"></span></div>`}
+function goalBox(g,full,noMsg){const P=goalProg(g),T=GOAL_TYPES[g.type],m=noMsg?'':goalMsg(g),cnt=g.type==='count';
+ return`<div class="gbox${P.reached?' done':''}"><div class="gt"><b>${T.ic} ${esc(goalTitle(g))}</b>${P.cur!=null&&!cnt?`<em>${esc(goalFmt(g,P.cur))}</em>`:cnt&&g.target>1?`<em>${g.n||0} / ${g.target}</em>`:''}</div>${cnt&&g.target<=1?'':goalBar(P.p)}${m?`<p class="sub">${esc(m)}</p>`:''}${full?`<div class="gact">${cnt&&!P.reached?`<button class="btn sec" data-act="goal-plus" data-arg="${g.id}">${g.target>1?'+1':'✓ Geschafft'}</button>`:''}${P.cur==null&&g.type==='weight'?'<button class="btn sec" data-act="kg-form">Gewicht eintragen</button>':''}${P.cur==null&&g.type==='waist'?'<button class="btn sec" data-act="tab" data-arg="koerper">Bauch messen</button>':''}<button class="link" data-act="goal-edit" data-arg="${g.id}">${g.due?'Bis '+esc(dShort(g.due))+' · ':''}Ändern</button></div>`:''}</div>`}
+function goalsCard(){if(D.A)return'';const G=goalsOpen();if(!G.length)return'';const R=D.goals.filter(g=>g.done&&g.type!=='runkm'&&daysBetween(g.done,today())<=3);
+ return`<div class="card"><h3>🎯 Meine Ziele</h3>${R.map(g=>`<p class="ok">🏆 Geschafft: ${esc(goalTitle(g))}</p>`).join('')}${G.slice(0,2).map((g,i)=>goalBox(g,false,i>0)).join('')}<button class="link" data-act="sub" data-arg="ziele">${G.length>2?'Alle '+G.length+' Ziele ansehen':'Ziele ansehen und ändern'}</button></div>`}
+function viewGoals(){const G=goalsOpen(),R=D.goals.filter(g=>g.done&&g.type!=='runkm');let h='';
+ if(!G.length&&!R.length)h+=`<div class="card hero"><div class="emoji">🎯</div><h2>Deine eigenen Ziele</h2><p>Ein klares Ziel motiviert enorm. Die App rechnet mit, zeigt deinen Fortschritt und feiert jeden Meilenstein mit dir.</p></div>`;
+ h+=G.map(g=>`<div class="card">${goalBox(g,true)}</div>`).join('');
+ h+=`<button class="btn pri" data-act="sub" data-arg="zielneu">+ Neues Ziel setzen</button>`;
+ h+=`<div class="card list"><h3>Läuft schon</h3><button class="row" data-act="sub" data-arg="jahresziel"><b>🎯 Jahresziel ${yearPace().y}</b><span class="sub">${yearPace().g} Krafttrainings</span></button><button class="row" data-act="sub" data-arg="alkohol"><b>🍷 Alkoholfreie Tage</b><span class="sub">${alcOn()?'Diese Woche '+alcStat(alcWeek(weekStart(today()))):'Challenge starten'}</span></button><button class="row" data-act="sub" data-arg="supps"><b>✨ Supplements</b><span class="sub">${suppOn()?'Serie: '+suppStreak()+' Tage':'Abhaken und Serie aufbauen'}</span></button></div>`;
+ if(R.length)h+=`<div class="card"><h3>🏆 Geschafft</h3>${R.map(g=>`<p>✓ <b>${esc(goalTitle(g))}</b> <span class="sub">am ${esc(dShort(g.done))}</span></p>`).join('')}</div>`;
+ if(G.length||R.length)h+=`<div class="card"><h3>👫 Challenge-Stand teilen</h3><p class="sub">Alles auf einen Blick für ${esc(D.set.partner||'deinen Partner')}: Training, Challenges und Ziele.</p><a class="btn wa" href="${esc(waLink(duelText()))}">📲 Meinen Stand schicken</a></div>`;
+ return h}
+function goalOrder(){const p=prof(),o=['weight','waist','lift','count'];if(p.outdoor==='jog')o.unshift('run10','runkm');if(p.bp&&p.bp!=='nein')o.unshift('bp');else o.push('bp');if(p.outdoor!=='jog')o.push('runkm','run10');return[...new Set(o)]}
+const DUE_OPT=[['','Ohne Datum'],['1','In 1 Monat'],['3','In 3 Monaten'],['6','In 6 Monaten'],['y','Bis Jahresende']];
+const dueFrom=v=>v==='y'?NOW().getFullYear()+'-12-31':v?addMonths(today(),Number(v)):null;
+function viewGoalNew(arg){
+ if(!arg)return`<p class="sub">Was möchtest du erreichen?</p><div class="card list">${goalOrder().map(k=>`<button class="row" data-act="goal-type" data-arg="${k}"><b>${GOAL_TYPES[k].ic} ${esc(GOAL_TYPES[k].t)}</b><span class="sub">${esc(GOAL_TYPES[k].d)}</span></button>`).join('')}</div>`;
+ const ed=arg.startsWith('e:')?D.goals.find(g=>g.id===arg.slice(2)):null,type=ed?ed.type:arg,T=GOAL_TYPES[type];if(!T)return'';
+ const F=FORM.goal&&FORM.goal.key===arg?FORM.goal:(FORM.goal={key:arg,due:ed&&ed.due?'keep':'',ex:ed?ed.ex:'legpress',dist:ed?ed.dist||10:10,unit:ed?ed.unit:'kg'});
+ let f='';const tv=ed?ed.target:'';
+ if(type==='weight'){const b=lastBody('kg');f=`<p class="sub">${b?'Zuletzt: '+fmt(b.kg,1)+' kg ('+esc(dShort(b.date))+')':'Noch kein Gewicht eingetragen.'}</p>${b?'':'<label class="form">Dein Gewicht heute (kg)<input id="gNow" inputmode="decimal" placeholder="z. B. 74,5"></label>'}<label class="form">Zielgewicht (kg)<input id="gT" inputmode="decimal" value="${tv!==''?esc(fmt(tv,1)):''}" placeholder="z. B. 70"></label><p class="sub tiny">Gesund und dauerhaft: etwa ein halbes Kilo pro Woche. Wenn du Muskeln aufbaust, sinkt die Waage langsamer – miss dann auch den Bauchumfang.</p>`}
+ else if(type==='waist'){const b=lastBody('waist');f=`<p class="sub">${b?'Zuletzt: '+fmt(b.waist,1)+' cm':'Noch kein Bauchumfang eingetragen.'}</p>${b?'':'<label class="form">Bauchumfang heute (cm)<input id="gNow" inputmode="decimal" placeholder="z. B. 92"></label>'}<label class="form">Ziel (cm)<input id="gT" inputmode="decimal" value="${tv!==''?esc(fmt(tv,1)):''}" placeholder="z. B. ${prof().sex==='f'?'80':'94'}"></label><p class="sub tiny">Messen auf Höhe des Bauchnabels, morgens, ausgeatmet. Als günstig gelten unter ${prof().sex==='f'?'80':'94'} cm.</p>`}
+ else if(type==='bp'){const a=bpAvg(7),cur=ed?ed.target+'/'+(ed.dia||90):'135/85';f=`<p class="sub">${a?'Dein Schnitt der letzten 7 Tage: '+a.sys+'/'+a.dia:'Miss ein paar Mal pro Woche, dann rechnet die App deinen Schnitt.'}</p><p class="q">Ziel im Wochenschnitt unter</p>${chipsSel('g-bp',[['130/80','130/80'],['135/85','135/85'],['140/90','140/90']],F.bp||cur)}<p class="sub tiny">Welcher Wert für dich richtig ist, sagt dein Arzt.</p>`}
+ else if(type==='lift'){const L=Object.keys(EX).filter(k=>EX[k].kind==='mach'||EX[k].kind==='db'||EX[k].kind==='hold'||EX[k].kind==='carry'),u=EX[F.ex]&&EX[F.ex].kind==='hold'?'s':'kg',b=liftBest(F.ex,u);F.unit=u;f=`<label class="form">Übung<select id="gEx">${L.map(k=>`<option value="${k}" ${k===F.ex?'selected':''}>${esc(EX[k].name)}</option>`).join('')}</select></label><button class="link" data-act="goal-ex">Übung übernehmen</button><p class="sub">${b?'Deine Bestleistung: '+fmt(b,1)+(u==='s'?' Sek.':' kg'):'Noch nicht trainiert.'}</p><label class="form">Ziel (${u==='s'?'Sekunden':'kg'})<input id="gT" inputmode="decimal" value="${tv!==''?esc(fmt(tv,1)):''}" placeholder="${b?fmt(Math.round(b*1.25),0):''}"></label>`}
+ else if(type==='runkm')f=`<p class="sub">Diesen Monat: ${fmt(kmMonth(),1)} km</p><label class="form">Ziel pro Monat (km)<input id="gT" inputmode="decimal" value="${tv!==''?esc(fmt(tv,0)):''}" placeholder="z. B. 80"></label>`;
+ else if(type==='run10'){const b=runBest(F.dist);f=`<p class="q">Strecke</p>${chipsSel('g-dist',[[5,'5 km'],[10,'10 km'],[21.1,'Halbmarathon']],F.dist)}<p class="sub">${b?'Deine Bestzeit: '+fmtMin(b):'Trag Läufe mit Strecke und Zeit ein, dann kennt die App deine Bestzeit.'}</p><label class="form">Zielzeit (Minuten)<input id="gT" inputmode="decimal" value="${tv!==''?esc(fmt(tv,0)):''}" placeholder="z. B. 55"></label>`}
+ else f=`<label class="form">Was ist dein Ziel?<input id="gTitle" value="${esc(ed?ed.title||'':'')}" placeholder="z. B. 20-mal Yoga, 10 km wandern, Treppe ohne Pause" maxlength="50" autocomplete="off"></label><label class="form">Wie oft? (1 = einmal schaffen)<input id="gT" inputmode="numeric" value="${tv!==''?tv:'1'}"></label>`;
+ const dueSel=F.due==='keep'?'keep':F.due;
+ return`<div class="card"><h3>${T.ic} ${esc(T.t)}</h3>${f}${type==='runkm'?'':`<p class="q">Bis wann?</p>${chipsSel('g-due',(ed&&ed.due?[['keep','Bis '+dShort(ed.due)]]:[]).concat(DUE_OPT),dueSel)}`}<button class="btn pri" data-act="goal-save">${ed?'Speichern':'Ziel setzen'}</button>${ed?'<button class="btn ghost" data-act="goal-del">Ziel löschen</button>':''}</div>`}
+function duelText(){const p=prof(),ws=weekStart(today()),L=['👫 Mein Stand diese Woche:','💪 Krafttraining: '+(kraftIn(ws)>=(p.goalS||2)?kraftIn(ws)+'× ✓ Wochenziel geschafft':kraftIn(ws)+' von '+(p.goalS||2))];
+ if(alcOn())L.push('🍷 Alkoholfrei: '+alcStat(alcWeek(ws)));if(suppOn())L.push('✨ Supplements: '+suppStreak()+' Tage am Stück');
+ for(const g of goalsOpen().slice(0,3)){const P=goalProg(g);L.push('🎯 '+goalTitle(g)+(P.cur!=null&&g.type!=='count'?': jetzt '+goalFmt(g,P.cur):g.type==='count'&&g.target>1?': '+(g.n||0)+' von '+g.target:'')+(P.p>=.05?' ('+Math.round(P.p*100)+' %)':''))}
+ L.push(D.set.partner?'Und du, '+D.set.partner+'? 😉':'Und du? 😉');return L.join('\n')}
+
+/* ---------- ein Angebot auf einmal ---------- */
+function offerCard(){if(D.A)return'';const t=today();if(/-12-2[456]$/.test(t))return'';if(D.prof&&D.prof.bp==='ja'&&D.set.meds==null&&!D.set.medAsk&&strengthCount()>=2)return'';
+ if(D.set.supps==null&&D.created&&D.created<t)return`<div class="card hi"><h3>✨ Supplements abhaken</h3><p class="sub">Nimmst du Omega-3, Vitamin D oder Magnesium? Die App erinnert dich, du hakst ab – und deine Serie wächst jeden Tag.${D.set.partner?' Wer von euch hält länger durch?':''}</p><button class="btn pri" data-act="sub" data-arg="supps">Einrichten</button><button class="link" data-act="supp-no">Nehme ich nicht</button></div>`;
+ const a=alcOffer();if(a)return a;
+ if(!D.goals.length&&!D.set.goalAsk&&strengthCount()>=2)return`<div class="card hi"><h3>🎯 Setz dir ein eigenes Ziel</h3><p class="sub">${prof().outdoor==='jog'?'10 km schneller laufen, ':''}ein paar Kilo weniger, ${prof().bp&&prof().bp!=='nein'?'ein besserer Blutdruck, ':''}mehr Kraft – die App rechnet mit und feiert jeden Meilenstein.</p><button class="btn pri" data-act="sub" data-arg="zielneu">Ziel setzen</button><button class="link" data-act="goal-no">Später</button></div>`;
+ return''}
+
+Object.assign(ACT,{
+'sp-pick':k=>{const F=FORM.sp||(FORM.sp={pick:{}});F.pick[k]=!F.pick[k];render()},
+'supp-start':()=>{const F=FORM.sp||{pick:{}},items=SUPP_PRE.filter(p=>F.pick[p.k]).map(p=>({id:'sp'+uid(),name:p.name,ic:p.ic,slot:p.slot,food:p.food,from:today()}));if(!items.length){toast('Tippe erst an, was du nimmst – oder leg ein eigenes an.');return}const o=D.set.supps||{};D.set.supps={on:true,items,since:o.since||today(),times:o.times||{}};FORM.sp=null;save();render();toast('✨ Los geht’s – hake heute alles ab!')},
+'supp-no':()=>{D.set.supps={on:false,items:[]};save();render()},
+'supp-off':()=>{if(D.set.supps)D.set.supps.on=false;save();back()},
+'supp-add':()=>suppSheet(null),'supp-edit':id=>suppSheet(id),
+'si-ic':v=>{FORM.si.ic=v;document.querySelectorAll('[data-act=si-ic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
+'si-slot':v=>{FORM.si.slot=v;document.querySelectorAll('[data-act=si-slot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
+'si-food':()=>{FORM.si.food=!FORM.si.food;const b=document.querySelector('[data-act=si-food]');if(b)b.setAttribute('aria-pressed',String(FORM.si.food))},
+'si-save':()=>{const F=FORM.si,n=val('spName').trim().slice(0,30);if(!n){toast('Bitte einen Namen eingeben.');return}if(!suppOn()){const o=D.set.supps||{};D.set.supps={on:true,items:[],since:o.since||today(),times:o.times||{}}}const L=D.set.supps.items;if(F.id){const i=L.find(x=>x.id===F.id);if(i)Object.assign(i,{name:n,ic:F.ic,slot:F.slot,food:F.food})}else L.push({id:'sp'+uid(),name:n,ic:F.ic,slot:F.slot,food:F.food,from:today()});save();SHEET=null;if(V.view!=='supps')go('mehr','supps');else render();toast('✓ Gespeichert: '+n)},
+'si-del':()=>{const F=FORM.si;D.set.supps.items=D.set.supps.items.filter(i=>i.id!==F.id);if(!D.set.supps.items.length)D.set.supps.on=false;save();SHEET=null;render();toast('Entfernt.')},
+'supp-times':()=>suppTimesSheet(),
+'spt-save':()=>{const S=D.set.supps;S.times=S.times||{};for(const s of Object.keys(SUPP_SLOTS)){const v=val('spt-'+s);if(v)S.times[s]=v}save();SHEET=null;render();toast('✓ Uhrzeiten gespeichert')},
+'supp-slot':s=>{const t=today();for(const i of suppDue().filter(i=>i.slot===s))suppTake(t,i.id,true);afterSupp(t)},
+'supp-take':a=>{const[d,id]=String(a).split('|');suppTake(d,id);afterSupp(d)},
+'supp-nomiss':()=>{D.set.supps.missAsk=addDays(today(),-1);save();render()},
+'supp-share':()=>shareText(suppMsg(),'Supplement-Challenge'),
+'goal-no':()=>{D.set.goalAsk=today();save();render()},
+'goal-type':k=>{FORM.goal=null;go(V.tab,'zielneu',k)},
+'goal-edit':id=>{FORM.goal=null;go(V.tab,'zielneu','e:'+id)},
+'goal-due':v=>{FORM.goal.due=v;document.querySelectorAll('[data-act=g-due]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
+'g-due':v=>ACT['goal-due'](v),
+'g-bp':v=>{FORM.goal.bp=v;document.querySelectorAll('[data-act=g-bp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
+'g-dist':v=>{FORM.goal.dist=Number(v);render()},
+'goal-ex':()=>{FORM.goal.ex=val('gEx')||FORM.goal.ex;render()},
+'goal-save':()=>{const F=FORM.goal,arg=F.key,ed=arg.startsWith('e:')?D.goals.find(g=>g.id===arg.slice(2)):null,type=ed?ed.type:arg,g=ed?Object.assign({},ed):{id:'g'+uid(),type,created:today()};
+ let tv=num(val('gT'));
+ if(type==='bp'){const[s,d]=(F.bp||(ed?ed.target+'/'+(ed.dia||90):'135/85')).split('/').map(Number);g.target=s;g.dia=d;const a=bpAvg(7);if(!ed)g.start=a?a.sys:null}
+ else if(type==='count'){const ti=val('gTitle').trim().slice(0,50);if(!ti){toast('Bitte beschreibe kurz dein Ziel.');return}tv=Math.round(tv);if(!(tv>=1&&tv<=1000)){toast('Bitte eine Zahl zwischen 1 und 1000.');return}g.title=ti;g.target=tv;g.n=g.n||0}
+ else{if(!(tv>0)){toast('Bitte einen Zielwert eingeben.');return}
+  if(type==='weight'||type==='waist'){const k=type==='weight'?'kg':'waist',lim=type==='weight'?[35,250]:[50,180];if(tv<lim[0]||tv>lim[1]){toast('Bitte einen realistischen Wert eingeben.');return}let b=lastBody(k);const nw=num(val('gNow'));if(!b&&nw>=lim[0]&&nw<=lim[1]){const e={id:uid(),date:today()};e[k]=Math.round(nw*10)/10;D.body.push(e);b=e}if(!b){toast(type==='weight'?'Bitte trag auch dein aktuelles Gewicht ein.':'Bitte trag auch deinen aktuellen Bauchumfang ein.');return}if(Math.abs(b[k]-tv)<0.3){toast('Das hast du ja schon erreicht – nimm dir ein neues Ziel vor.');return}if(!ed||ed.target!==tv)g.start=b[k];g.target=Math.round(tv*10)/10}
+  else if(type==='lift'){const ex=val('gEx')||F.ex;g.ex=ex;g.unit=EX[ex]&&EX[ex].kind==='hold'?'s':'kg';g.target=tv;if(!ed||ed.ex!==ex)g.start=liftBest(ex,g.unit)||0}
+  else if(type==='run10'){g.dist=F.dist||10;g.target=tv;if(!ed)g.start=runBest(g.dist)}
+  else g.target=tv}
+ if(type!=='runkm'){if(F.due!=='keep')g.due=dueFrom(F.due)}
+ if(ed){g.ms=[];delete g.done;Object.assign(ed,g)}else D.goals.push(g);const msg=goalCheck(),b=evalBadges();save();FORM.goal=null;goGoals();
+ if(type==='weight'&&g.due){const wk=Math.max(1,(dnum(g.due)-dnum(today()))/7),need=Math.abs((lastBody('kg')||{kg:g.target}).kg-g.target)/wk;if(need>0.75){toast('🎯 Ziel gesetzt – Tipp: Das Datum ist sportlich. Gesund ist etwa ½ kg pro Woche.');return}}
+ toast(msg||'🎯 Ziel gesetzt – du schaffst das!');celebrate(b)},
+'goal-del':()=>{const F=FORM.goal,id=F&&F.key.startsWith('e:')?F.key.slice(2):null;if(!id)return;sheet(`<h2>Ziel löschen?</h2><p>${esc(goalTitle(D.goals.find(g=>g.id===id)||{}))}</p><button class="btn pri" data-act="goal-del-ok" data-arg="${id}">Ja, löschen</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`)},
+'goal-del-ok':id=>{D.goals=D.goals.filter(g=>g.id!==id);save();SHEET=null;FORM.goal=null;goGoals();toast('Ziel gelöscht.')},
+'goal-plus':id=>{const g=D.goals.find(x=>x.id===id);if(!g)return;g.n=(g.n||0)+1;const msg=goalCheck(),b=evalBadges();save();render();toast(msg||('✓ '+g.n+(g.target>1?' von '+g.target:'')+' – weiter so!'));celebrate(b)}
+});
+
+const APPV='59d66519f6';
 init();
 </script>
 <script>
