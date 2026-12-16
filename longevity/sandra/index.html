@@ -213,6 +213,7 @@ p.ok{color:#2e7d4f;font-weight:700}
 .filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .qs{list-style:none;padding:0;margin:6px 0 10px}.qs li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.qchk{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid var(--acc);background:var(--card);color:var(--acc);font:inherit;font-size:1.1em;cursor:pointer}
 .labf.ref label{display:flex;justify-content:space-between;align-items:center;gap:8px}.rr{display:flex;gap:6px}.rr input{width:5.2em}
+.nudge{text-align:center}.nudge .emoji{font-size:2.6em;line-height:1.1}.nudge h2{margin:4px 0 10px}.nudge p{text-align:left}.nudge .sub.tiny{text-align:center;margin:0}
 
 :root{--acc:#a8456a;--soft:#f6e6ec;--acc3:#6f58b0;--onacc:#ffffff}
 [data-dark="1"]{--acc:#e58aa5;--soft:#3a2029;--acc3:#a993e6;--onacc:#2a0c16}
@@ -933,7 +934,7 @@ const LS='longevity-v1'+(CFG.id?'-'+CFG.id:'');
 const newStudio=(name,db)=>({id:'st'+uid(),name:name||'Mein Studio',db:(db||DB_DEFAULT).slice(),mach:{legpress:true,chestpress:true,latpull:true},step:{legpress:5,chestpress:5,latpull:5}});
 const blank=()=>({v:1,created:today(),prof:null,studios:[Object.assign(newStudio(CFG.studio||'Mein Studio'),{id:'st1'})],studio:'st1',kurse:[],
  set:{voice:false,sound:true,big:false,theme:'auto',rest:null,extra:false,ehrgeiz:false,badge:false,bpPlus:null,partner:'',weighDay:0,showBp:null,yearGoal:null,stretch:null,careIntro:null},
- ex:{},swap:{},sessions:[],acts:[],body:[],bp:[],tests:[],photos:[],read:{},badges:{},pause:{},labs:[],labX:[],care:{},medLog:{},stretchLog:[],pmem:{},alc:{},suppLog:{},goals:[],fit:[],aches:[],acheLog:[],docs:[],labRef:{},docQs:[],A:null,bkAt:null,wsStage:2,seenUnlockB:false});
+ ex:{},swap:{},sessions:[],acts:[],body:[],bp:[],tests:[],photos:[],read:{},badges:{},pause:{},labs:[],labX:[],care:{},medLog:{},stretchLog:[],pmem:{},alc:{},suppLog:{},goals:[],fit:[],aches:[],acheLog:[],docs:[],labRef:{},docQs:[],seen:{},A:null,bkAt:null,wsStage:2,seenUnlockB:false});
 let D=blank(),STORE_ERR=false;
 function normalize(j){const b=blank(),o=Object.assign(b,j||{});
  if(j&&j.eq&&!Array.isArray(j.studios))o.studios=[Object.assign(newStudio('Mein Studio'),{id:'st1'},j.eq)];delete o.eq;
@@ -943,7 +944,7 @@ function normalize(j){const b=blank(),o=Object.assign(b,j||{});
  if(!o.studios.length)o.studios=blank().studios;if(!o.studios.some(x=>x.id===o.studio))o.studio=o.studios[0].id;
  o.set=Object.assign(blank().set,(j&&j.set)||{});
  for(const k of['sessions','acts','body','bp','tests','photos','kurse','labs','labX','stretchLog'])if(!Array.isArray(o[k]))o[k]=[];o.kurse=o.kurse.filter(k=>k&&isDate(k.date));
- for(const k of['ex','swap','read','badges','pause','care','medLog','pmem','alc','suppLog','labRef'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
+ for(const k of['ex','swap','read','badges','pause','care','medLog','pmem','alc','suppLog','labRef','seen'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
  if(o.set&&o.set.meds&&(typeof o.set.meds!=='object'||!Array.isArray(o.set.meds.slots)))o.set.meds=null;
  if(!Array.isArray(o.aches))o.aches=[];o.aches=o.aches.filter(a=>a&&a.id&&ACHE_REG[a.reg]);if(!Array.isArray(o.acheLog))o.acheLog=[];o.acheLog=o.acheLog.filter(l=>l&&isDate(l.date)&&[0,1,2].includes(l.v));if(!Array.isArray(o.docs))o.docs=[];o.docs=o.docs.filter(d=>d&&d.id&&isDate(d.date)&&Array.isArray(d.files));if(!Array.isArray(o.docQs))o.docQs=[];o.docQs=o.docQs.filter(q=>q&&q.id&&typeof q.t==='string');
  if(Array.isArray(o.knee)&&o.knee.length||(o.set&&o.set.kneeEase)){let k=o.aches.find(a=>a.reg==='knie');if(!k){k={id:'jknee',reg:'knie',side:'',since:today(),active:true,auto:true};o.aches.push(k)}for(const e of(o.knee||[]))if(e&&isDate(e.date)&&[0,1,2].includes(e.v))o.acheLog.push({date:e.date,id:k.id,ctx:e.ctx||'train',v:e.v});if(o.set&&o.set.kneeEase)k.ease=o.set.kneeEase}delete o.knee;if(o.set)delete o.set.kneeEase;if(!Array.isArray(o.fit))o.fit=[];o.fit=o.fit.filter(f=>f&&isDate(f.date)&&(f.vo2>0||f.rhr>0));if(!Array.isArray(o.goals))o.goals=[];o.goals=o.goals.filter(g=>g&&typeof g==='object'&&GOAL_TYPES[g.type]&&isFinite(g.target));for(const d in o.suppLog)if(!isDate(d)||!o.suppLog[d]||typeof o.suppLog[d]!=='object')delete o.suppLog[d];if(o.set&&o.set.supps&&(typeof o.set.supps!=='object'||!Array.isArray(o.set.supps.items)))o.set.supps=null;
@@ -1573,7 +1574,7 @@ function render(){applyTheme();const main=$('#main'),nav=$('#nav'),hd=$('#hd');i
  $('#ttl').textContent=title;$('#back').hidden=!(V.view||HIST.length)||inSess;
  main.innerHTML=(STORE_ERR?'<div class="card warn">Der Speicher ist voll – neue Einträge werden gerade nicht gesichert. Bitte Daten sichern und alte Fotos löschen.</div>':'')+body;
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.arg===V.tab)));
- renderSheet();renderRest();a3mount();fillPhotos();document.body.classList.toggle('insess',inSess)}
+ renderSheet();renderRest();a3mount();fillPhotos();document.body.classList.toggle('insess',inSess);if(D.prof){D.seen=D.seen||{};D.seen[V.view||V.tab]=today()}nudgeMaybe()}
 function forgotten(){return D.A&&Date.now()-lastAct(D.A)>3*3600e3}
 function needInstall(){return IOS&&!standalone()&&!D.prof&&!sessionStorage.getItem('lv-browser')}
 
@@ -2522,7 +2523,42 @@ Object.assign(ACT,{
 'care-next':v=>{const id=FORM.cf&&FORM.cf.id;if(!id)return;if(v==='book'){careBookSheet(id);return}const c=D.care[id]=Object.assign({},D.care[id]||{});c.next=addMonths(today(),Number(v));delete c.booked;save();SHEET=null;render();toast('✓ Die App erinnert dich rechtzeitig vor der Kontrolle.')}
 });
 
-const APPV='ca0edda4d0';
+/* ---------- Freundliche Hinweise auf Funktionen, die noch nicht (oder länger nicht) genutzt wurden ---------- */
+const daysUsed=()=>D.created?daysBetween(D.created,today()):0;
+const seenAt=k=>(D.seen&&D.seen[k])||null;
+const longAgo=(k,n)=>{const s=seenAt(k);return!s||daysBetween(s,today())>=n};
+const NUDGES=[
+ {id:'remind',ic:'⏰',t:'Erinnerung im Kalender',b:'Trag deine Trainingstage einmal in den iPhone-Kalender ein – dann erinnert dich dein Handy rechtzeitig, auch wenn die App zu ist.',btn:'Erinnerungen einrichten',act:'sub',arg:'erinnerung',when:()=>!seenAt('erinnerung')&&daysUsed()>=5},
+ {id:'progress',ic:'📈',t:'Schau mal, wie stark du geworden bist',b:'Unter „Fortschritt“ siehst du deine Rekorde, wie die Gewichte gestiegen sind und alles, was du seit dem Start geschafft hast.',btn:'Fortschritt ansehen',act:'tab',arg:'fortschritt',when:()=>strengthCount()>=4&&longAgo('fortschritt',21)},
+ {id:'height',ic:'📏',t:'Dein BMI',b:'Trag einmal deine Größe ein – dann zeigt dir die App, wo dein Gewicht steht und welcher Bereich für dein Alter gut ist.',btn:'Größe eintragen',act:'tab',arg:'koerper',when:()=>!heightCm()&&daysUsed()>=10},
+ {id:'fam',ic:'👨‍👩‍👧',t:'Wochenrückblick für die Familie',b:'Mit einem Tipp schickst du deinen Wochenstand in den Familienchat – ein bisschen Lob aus der Familie gibt’s gratis dazu.',btn:'Rückblick ansehen',act:'sub',arg:'familie',when:()=>daysUsed()>=10&&wday(today())<=1&&longAgo('familie',28)},
+ {id:'labs',ic:'🧪',t:'Blutwerte im Blick',b:'Trag die Werte von deinem letzten Laborbefund ein – über die Jahre siehst du, wie sich Cholesterin & Co. entwickeln.',btn:'Werte eintragen',act:'lab-form',when:()=>!D.labs.length&&daysUsed()>=14},
+ {id:'docs',ic:'📄',t:'Befunde immer dabei',b:'Fotografier dein letztes Blutbild oder einen Arztbrief ab – dann hast du alles bei jedem Arzttermin auf dem iPhone.',btn:'Befund ablegen',act:'doc-add',when:()=>!D.docs.length&&daysUsed()>=18},
+ {id:'qs',ic:'📝',t:'Fragen für den Arzttermin',b:'Du hast bald einen Termin. Notier Fragen, sobald sie dir einfallen – beim Termin hast du dann alles beisammen.',btn:'Frage notieren',act:'qs-open',when:()=>!docQsOpen().length&&!!nextAppt()&&daysBetween(today(),nextAppt().due)<=14},
+ {id:'voice',ic:'🔊',t:'Ansagen beim Training',b:'Die App kann dir Übung, Sätze und Pausen ansagen – praktisch mit Kopfhörern, dann musst du nicht ständig aufs Handy schauen.',btn:'Ansagen ansehen',act:'sub',arg:'anzeige',when:()=>!D.set.voice&&strengthCount()>=3&&longAgo('anzeige',60)},
+ {id:'together',ic:'👫',t:'Zusammen trainieren',b:'Trainiert ihr mal gemeinsam? Wähl beim Start „Mit {p}“ – dann trägst du die Sätze für beide ein und schickst sie per WhatsApp rüber.',btn:'Training starten',act:'pre',arg:()=>nextType(),when:()=>!!D.set.partner&&strengthCount()>=4&&!D.sessions.some(s=>s.together)},
+ {id:'stretch',ic:'🧘',t:'5 Minuten dehnen',b:'Nach einem Spaziergang oder einfach zwischendurch: fünf kurze Dehnübungen halten Hüfte und Beine beweglich – die App zählt mit.',btn:'Jetzt dehnen',act:'sx-go',when:()=>!stretchOn()&&!(D.stretchLog||[]).length&&daysUsed()>=21},
+ {id:'aches',ic:'🩹',t:'Zwickt mal etwas?',b:'Trag Beschwerden ein – zum Beispiel Rücken, Knie oder Ferse. Die App fragt nach dem Training nach und lässt belastende Übungen weg.',btn:'Beschwerde eintragen',act:'ache-new',when:()=>!acheAll().length&&daysUsed()>=28},
+ {id:'goals',ic:'🎯',t:'Ein eigenes Ziel?',b:'Ein klares Ziel motiviert enorm – die App macht dir einen Plan dazu und feiert jeden Meilenstein mit dir.',btn:'Ziel setzen',act:'sub',arg:'zielneu',when:()=>!D.goals.length&&!!D.set.goalAsk&&daysBetween(D.set.goalAsk,today())>=30},
+ {id:'photo',ic:'📸',t:'Vorher-Nachher-Foto',b:'Ein Foto pro Monat zeigt Veränderungen, die die Waage nicht sieht. Es bleibt nur auf deinem iPhone.',btn:'Zum Körper-Bereich',act:'tab',arg:'koerper',when:()=>!D.photos.length&&daysUsed()>=30},
+ {id:'wissen',ic:'📖',t:'Neues Wissen wartet',b:'Kurze Kapitel – über Eiweiß, Schlaf, Blutdruck und mehr. Jedes dauert nur zwei, drei Minuten.',btn:'Wissen öffnen',act:'sub',arg:'wissen',when:()=>lessons().filter(l=>l.open&&!D.read[l.id]).length>=3&&longAgo('wissen',21)&&daysUsed()>=14},
+ {id:'month',ic:'📅',t:'Dein Monatsrückblick',b:'Wie lief dein letzter Monat? Training, Bewegung und deine Werte – alles auf einen Blick, im Vergleich zum Vormonat.',btn:'Rückblick ansehen',act:'sub',arg:()=>'monat:'+prevMonth(monthOf(today())),when:()=>daysUsed()>=35&&Number(today().slice(8))>=8&&longAgo('monat',40)}];
+const NUDGE_GAP=3,NUDGE_REPEAT=30;
+function nudgePick(){if(!D.prof||D.A)return null;const t=today(),N=D.set.nudge||{},H=N.hist||{};if(/-12-2[456]$/.test(t)||daysUsed()<3)return null;if(N.last&&daysBetween(N.last,t)<NUDGE_GAP)return null;
+ const L=NUDGES.filter(n=>{const h=H[n.id]||{};if(h.off)return false;if(h.last&&daysBetween(h.last,t)<NUDGE_REPEAT)return false;try{return n.when()}catch(e){return false}});
+ L.sort((a,b)=>((H[a.id]||{}).n||0)-((H[b.id]||{}).n||0));return L[0]||null}
+function nudgeShow(n){const N=D.set.nudge=D.set.nudge||{},H=N.hist=N.hist||{},h=H[n.id]=H[n.id]||{};N.last=today();h.last=today();h.n=(h.n||0)+1;save();
+ const b=esc(n.b.replace('{p}',D.set.partner||'deinem Partner'));
+ sheet(`<div class="nudge"><div class="emoji">${n.ic}</div><p class="sub tiny">Schon entdeckt?</p><h2>${esc(n.t)}</h2><p>${b}</p><button class="btn pri" data-act="nudge-go" data-arg="${n.id}">${esc(n.btn)}</button><button class="btn ghost" data-act="sclose">Später</button>${h.n>=2?`<button class="link" data-act="nudge-off" data-arg="${n.id}">Nicht mehr erinnern</button>`:''}</div>`)}
+let NUDGE_CHECKED=false;
+function nudgeMaybe(){if(NUDGE_CHECKED||SHEET||D.A||V.tab!=='heute'||V.view)return;NUDGE_CHECKED=true;if(navigator.webdriver&&!window.__nudgeTest)return;if(!D.set.tour)return;
+ try{if(offerCard()||monthCardOn()||tourCard())return}catch(e){return}const n=nudgePick();if(n)setTimeout(()=>{if(!SHEET&&!D.A&&V.tab==='heute'&&!V.view)nudgeShow(n)},1200)}
+Object.assign(ACT,{
+'nudge-go':id=>{const n=NUDGES.find(x=>x.id===id);SHEET=null;renderSheet();if(!n)return;const arg=typeof n.arg==='function'?n.arg():n.arg;if(n.act==='sub'){go(V.tab,arg.split(':')[0],arg.includes(':')?arg.slice(arg.indexOf(':')+1):null)}else if(ACT[n.act])ACT[n.act](arg)},
+'nudge-off':id=>{const N=D.set.nudge=D.set.nudge||{},H=N.hist=N.hist||{};H[id]=Object.assign(H[id]||{},{off:true});save();SHEET=null;render();toast('Alles klar – dazu kommt kein Hinweis mehr.')}
+});
+
+const APPV='0485c31029';
 init();
 </script>
 <script>
