@@ -1427,7 +1427,7 @@ function subView(){const v=V.view,a=V.arg;
  return['',`<div class="card"><p>Seite nicht gefunden.</p></div>`]}
 function viewLessons(){const L=lessons();return`<div class="card list">${L.map(l=>l.open?`<button class="row" data-act="lesson" data-arg="${l.id}"><b>${D.read[l.id]?'✓ ':''}${esc(l.t)}</b><span class="sub">${esc(l.sum)}</span></button>`:`<div class="row static locked"><b>🔒 ${esc(l.t)}</b><span class="sub">Nach dem ${l.at}. Training</span></div>`).join('')}</div>`}
 function viewLesson(id){const L=lessons(),i=L.findIndex(l=>l.id===id),l=L[i];if(!l||!l.open)return'<div class="card"><p>Dieses Kapitel ist noch gesperrt.</p></div>';
- const nx=L.slice(i+1).find(x=>x.open);return`<article class="card lesson"><h2>${esc(l.t)}</h2><p class="lead">${esc(l.sum)}</p>${l.body.map(p=>`<p>${esc(p)}</p>`).join('')}${l.src?`<p class="sub tiny">Quelle: ${esc(l.src)}</p>`:''}</article>${nx?`<button class="btn sec" data-act="lesson" data-arg="${nx.id}">Weiter: ${esc(nx.t)}</button>`:''}<button class="btn ghost" data-act="sub" data-arg="wissen">Alle Kapitel</button>`}
+ const nx=L.slice(i+1).find(x=>x.open);return`<article class="card lesson"><h2>${esc(l.t)}</h2><p class="lead">${esc(l.sum)}</p>${l.body.map(p=>`<p>${esc(p)}</p>`).join('')}${l.id==='eiweiss'?protNote():''}${l.src?`<p class="sub tiny">Quelle: ${esc(l.src)}</p>`:''}</article>${nx?`<button class="btn sec" data-act="lesson" data-arg="${nx.id}">Weiter: ${esc(nx.t)}</button>`:''}<button class="btn ghost" data-act="sub" data-arg="wissen">Alle Kapitel</button>`}
 function viewExDetail(ex){const e=EX[ex];if(!e)return'';const note=mem(ex).note;return`<div class="card">${a3host(ex)}<p class="sub">${esc(e.muscles)}${e.why?'. '+esc(e.why):''}</p><h3>So geht's</h3><p>${esc(e.setup)}</p><ul class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><h3>Häufige Fehler</h3><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="breath">🫁 ${esc(e.breath)}</p>${e.first?`<p class="sub">${esc(e.first)}</p>`:''}${e.harder?`<p class="sub">${esc(e.harder)}</p>`:''}${note?`<p class="note">⚙︎ Deine Einstellung: <b>${esc(note)}</b></p>`:''}<button class="link" data-act="note" data-arg="${ex}">${note?'Einstellung ändern':'Einstellung am Gerät notieren'}</button></div>`}
 function viewExHist(ex){const e=EX[ex],h=exHist(ex);if(!e||!h.length)return'<div class="card"><p class="sub">Noch keine Einträge.</p></div>';
  const pts=h.map(x=>{const v=x.sets.map(s=>score(ex,s)).filter(v=>v!=null);return v.length?{x:x.date,y:Math.round(Math.max(...v)*10)/10}:null}).filter(Boolean);
@@ -1485,6 +1485,8 @@ function viewTest(){const T=FORM.test||(FORM.test={i:0,pushV:(D.tests.length?D.t
 function testNum(k,v,label,step){return`<div class="stp"><span class="lab">${esc(label)}</span><div class="ctl"><button class="sb" data-act="tn" data-arg="${k}:-${step||1}" aria-label="weniger">−</button><button class="val" data-act="tn-edit" data-arg="${k}">${v!=null?esc(fmt(v,1)):'–'}</button><button class="sb" data-act="tn" data-arg="${k}:${step||1}" aria-label="mehr">+</button></div></div>`}
 setInterval(()=>{const T=FORM.test;if(!T||!T.run||V.view!=='test')return;const el=(Date.now()-T.run.start)/1000,b=$('#ttm');
  if(T.run.side==='chair'){if(el>=30){T.run=null;beep(2);render();return}if(b)b.textContent=mmss(30-el)}else{if(el>=60){T['ols'+T.run.side]=60;T.run=null;beep(2);render();return}if(b)b.textContent=mmss(el)}},250);
+
+function protNote(){const B=D.body.filter(b=>b.kg>0).sort((a,b)=>a.date<b.date?-1:1),kg=B.length?B[B.length-1].kg:null;if(!kg)return'<p class="note">Trag unter Körper dein Gewicht ein – dann steht hier, wie viel Eiweiß für dich passt.</p>';const lo=Math.round(kg*1.2/5)*5,hi=Math.round(kg*1.6/5)*5;return`<p class="note">Für dich bei ${fmt(kg,1)} kg: etwa <b>${lo} bis ${hi} g Eiweiß am Tag</b> – also rund ${Math.round(lo/3/5)*5} bis ${Math.round(hi/3/5)*5} g pro Mahlzeit.</p>`}
 
 /* ---------- Installation und Einrichtung ---------- */
 function viewInstall(){return`<div class="ob"><div class="card hero"><div class="emoji">🎁</div><h2>Willkommen!</h2><p>Damit alles sicher auf deinem iPhone gespeichert bleibt und die App auch ohne Internet funktioniert, lege sie zuerst auf den Home-Bildschirm. Das dauert eine Minute.</p></div>
@@ -1838,7 +1840,7 @@ qrun:km=>{const k=Number(km);if(!(k>0))return;const min=Math.round(k*runPace());
 'imp-go':()=>{const P=FORM.imp;if(!P)return;const r=importTransfer(P);if(r.err){toast(r.err);return}FORM.imp=null;SUM={sid:r.ok.s.id,badges:r.ok.badges,les:[]};SHEET=null;V={tab:'training',view:'summary',arg:r.ok.s.id};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}}
 });
 
-const APPV='10ea0dc1e0';
+const APPV='0aec492ce0';
 init();
 </script>
 <script>
