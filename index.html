@@ -91,6 +91,35 @@ details.grip{margin-top:10px;background:var(--bg);border-radius:12px;padding:10p
 select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .sugg{border:2px solid var(--acc)}
 .sugg h3{font-size:22px;margin-bottom:4px}
+
+/* Größere Schrift beim Training – zum schnellen Draufschauen zwischen den Sätzen */
+body.ses main{font-size:18px;line-height:1.45}
+body.ses .card.step .kind{font-size:17px}
+body.ses .exname{font-size:37px;line-height:1.1}
+body.ses .card.step .sub,body.ses .card.step .last{font-size:17px}
+body.ses .note,body.ses .prep{font-size:17px}
+body.ses .weight{font-size:68px}
+body.ses .plates{font-size:20px;font-weight:600;color:var(--ink)}
+body.ses .target{font-size:24px}
+body.ses .target[style]{font-size:21px!important}
+body.ses .lbl{font-size:16px}
+body.ses details.grip{font-size:17px}
+body.ses details.grip summary,body.ses details.tips summary{font-size:18px}
+body.ses details.tips{font-size:18px}
+body.ses details.tips li{margin:8px 0}
+body.ses .chip{font-size:18px;min-height:50px}
+body.ses .chips.reps .chip{font-size:22px;min-width:56px;min-height:54px}
+body.ses .ctrl input{font-size:30px}
+body.ses .go{font-size:22px;min-height:62px}
+body.ses .linkbtn{font-size:16px}
+body.ses .r{font-size:15px}
+body.ses .rest .nxh{font-size:18px}
+body.ses .rest .nws{font-size:21px}
+body.ses .rest .pl{font-size:20px}
+body.ses .rest .tile span{font-size:16px}
+body.ses .rest .rp{font-size:16px}
+body.ses .rest .prp{font-size:17px}
+body.ses .rest .goal{font-size:20px}
 </style>
 <main id="view"><div class="card"><h2>Lädt …</h2><p class="sub">Dein Trainingsplan wird geöffnet.</p></div></main>
 
@@ -269,7 +298,7 @@ const STUDIO_SET={'McFit':{fly:'Sitzhöhe Stufe 7 · Gewicht in 5-kg-Schritten',
 const MG=st=>/^McFit /.test(st||'')?'McFit':st;
 const studioSet=ex=>{const st=A?A.studio:P.studio;return(STUDIO_SET[st]||{})[ex]||(STUDIO_SET[MG(st)]||{})[ex]||''};
 function studioNote(){const m=STUDIO_SUB[P.studio];if(!m)return'';return`<div class="note" style="margin:0 0 12px">${Object.keys(m).map(k=>esc(String(P.studio).replace('McFit ','In ')+': '+m[k].why)).join('<br>')}</div>`}
-const PL=[25,20,15,10,5,2.5,1.25];
+const PL=[20,15,10,5,2.5,1.25]; /* 25er-Scheiben gibt es im Studio nicht: 25 = 20 + 5 */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
@@ -816,7 +845,10 @@ SUM={title:SESS[A.type].title,min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!
 /* ---------- Ansagen ---------- */
 let primed=false;
 const useTts=()=>!!(tts&&P.cvoice),voiceOK=()=>useTts()||('speechSynthesis' in window);
-function sayLocal(t){try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;s.cancel();s.speak(u)}catch(e){}}
+/* Ansagen und Töne sollen Musik/Podcasts (Spotify usw.) nicht anhalten, sondern sich darüber legen (iOS 16.4+: Audio Session API) */
+function mixAudio(){try{const a=navigator.audioSession;if(a&&a.type!=='ambient')a.type='ambient'}catch(e){}}
+mixAudio();
+function sayLocal(t){mixAudio();try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;s.cancel();s.speak(u)}catch(e){}}
 let ttsBad=false;window.addEventListener&&window.addEventListener('online',()=>{ttsBad=false;if(db&&pend.length)flush()});
 function say(t){if(!P.voice)return;if(useTts()&&!ttsBad&&navigator.onLine!==false){let done=false;const wd=setTimeout(()=>{if(!done)ttsBad=true},10000);try{Promise.resolve(tts.speak(t,{language:'de'})).then(()=>{done=true;clearTimeout(wd)},()=>{done=true;clearTimeout(wd);ttsBad=true;sayLocal(t)})}catch(e){ttsBad=true;sayLocal(t)}return}sayLocal(t)}
 function prime(){if(primed)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;window.speechSynthesis.speak(u)}catch(e){}}
@@ -825,7 +857,7 @@ function repsSpoken(st){const e=EX[st.ex],p=A&&A.plan[st.ex];if(st.kind==='warm'
 
 /* ---------- Pausentimer ---------- */
 let actx=null,osc=null,tickT=null,beeped=false,said10=false;
-function beepAt(sec){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();if(osc){try{osc.stop()}catch(e){}}const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+Math.max(0,sec);o.frequency.value=880;g.gain.setValueAtTime(0.0001,actx.currentTime);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(actx.destination);o.start();o.stop(t+0.8);osc=o}catch(e){}}
+function beepAt(sec){mixAudio();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();if(osc){try{osc.stop()}catch(e){}}const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+Math.max(0,sec);o.frequency.value=880;g.gain.setValueAtTime(0.0001,actx.currentTime);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(actx.destination);o.start();o.stop(t+0.8);osc=o}catch(e){}}
 function stopBeep(){if(osc){try{osc.stop()}catch(e){}osc=null}}
 function startRest(sec,lab){A.rest={end:Date.now()+sec*1000,lab:lab||null};beeped=false;said10=sec<=10;if(!P.voice||!voiceOK())beepAt(sec);showRest()}
 function stepPlan(s,last){const u=EX[s.ex]&&EX[s.ex].uni;return(s.kind==='warm'?45:s.kind==='probe'?75:(u?105:60))+(last?0:(s.rest||0))}
@@ -967,7 +999,7 @@ return`<div class="card lvl"><div class="kind">${up?'Neue Stufe erreicht!':'Dein
 <div class="pbar"><i style="width:${pct}%"></i></div>${full?`<div class="lvsteps">${LV.map(l=>`<span class="${l.n<=L.n?'on':''}">${l.n}</span>`).join('')}</div>${levelChart(ser)}<p class="sub" style="margin:8px 0 0">Der Kraftindex vergleicht jede Übung mit deinem ersten Training dort. Die Stufen messen deine Kraft. Wie muskulös du aussiehst, hängt zusätzlich vom Körperfett ab.</p>
 <p style="margin:10px 0 0">${bc?`<b>Im Vergleich mit anderen:</b> Bankdrücken geschätzt ${esc(fmt(Math.round(bc.e)))} kg = ${esc(fmt(Math.round(bc.r*100)/100))} × Körpergewicht → <b>${esc(bc.cls)}</b>.${bc.nx?` Nächste Klasse „${esc(bc.nx.t)}“: noch ${bc.nx.kg} kg.`:''} <span class="sub">(Grob geschätzt aus dem Negativbankdrücken und auf flaches Bankdrücken umgerechnet, Klassen nach Strength-Level-Tabellen)</span>`:'<span class="sub">Für den Vergleich mit anderen: Körpergewicht unter „Gewicht“ eintragen und einmal Negativbankdrücken mit Langhantel machen.</span>'}</p>`:''}</div>`}
 /* ---------- Ansichten ---------- */
-function render(){try{const tp=document.querySelector('header.top');if(tp&&tp.classList)tp.classList.toggle('compact',!!A&&P.tab==='train')}catch(e){}try{const bk=document.querySelector('#back');if(bk)bk.hidden=!canBack()}catch(e){}
+function render(){try{document.body.classList.toggle('ses',!!A&&P.tab==='train')}catch(e){}try{const tp=document.querySelector('header.top');if(tp&&tp.classList)tp.classList.toggle('compact',!!A&&P.tab==='train')}catch(e){}try{const bk=document.querySelector('#back');if(bk)bk.hidden=!canBack()}catch(e){}
 document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===P.tab?'page':'false'));
 const v=$('#view');
 const fa=document.activeElement,fk=fa&&fa.id==='tTalk'?[fa.selectionStart,fa.selectionEnd]:null;
@@ -1113,7 +1145,7 @@ ${P.studio===TRAVEL?travelCard():''}
 <button class="go" style="margin-top:12px" data-act="start" data-v="${sel}">${SESS[sel].title} ${P.studio===TRAVEL?'unterwegs':'in '+esc(P.studio)} starten</button>${estMin(sel)?`<p class="sub" style="text-align:center;margin:8px 0 0">Wenn du jetzt startest, bist du gegen ${clockT(Date.now()+estMin(sel)*60000)} fertig.</p>`:''}
 <details class="opt" data-k="opts" ${DO.opts?'open':''}><summary><span>Optionen: <span class="sub">${(sel==='B'?'Negativbank '+(P.neg==='mp'?'Multipresse':'Langhantel')+' · ':'')+({p:'Bauchmaschine liegend',m:'Bauchmaschine Steck',c:'Kabel-Crunch'}[P.ab2||'p'])+(P.ss===true?' · Bauch/Rücken im Wechsel':'')}</span></span></summary>${sel==='B'?`<div class="lbl">Negativbankdrücken</div><div class="chips"><button class="chip" data-act="neg" data-v="lh" aria-pressed="${P.neg==='lh'}">Langhantel</button><button class="chip" data-act="neg" data-v="mp" aria-pressed="${P.neg==='mp'}">Multipresse</button></div><p class="sub" style="margin-top:6px">Multipresse, wenn eine Negativbank hineinpasst: Mit den Sicherheitsstoppern kannst du dort bis kurz vors Versagen gehen. Sonst Langhantel, dann immer mit 2 Wiederholungen Reserve.</p>`:''}<div class="lbl">Bauchübung</div><div class="chips"><button class="chip" data-act="abs" data-v="p" aria-pressed="${(P.ab2||'p')==='p'}">Bauchmaschine liegend (Scheiben)</button><button class="chip" data-act="abs" data-v="m" aria-pressed="${P.ab2==='m'}">Bauchmaschine (Steckgewichte)</button><button class="chip" data-act="abs" data-v="c" aria-pressed="${P.ab2==='c'}">Kabel-Crunch</button></div><p class="sub" style="margin-top:6px">Liegend mit Scheiben: einfache Haltung, Rücken gestützt und nach oben offen, weil du immer Scheiben dazulegen kannst. Bleib bei einer Maschine, damit die Gewichte vergleichbar sind. Die anderen nur, wenn sie besetzt ist.</p><div class="lbl">Bauch und unterer Rücken im Wechsel</div><div class="chips"><button class="chip" data-act="ss" data-v="1" aria-pressed="${P.ss===true}">An</button><button class="chip" data-act="ss" data-v="0" aria-pressed="${P.ss!==true}">Aus</button></div><p class="sub" style="margin-top:6px">Nur einschalten, wenn die Bauchmaschine und der Rückenstrecker nah beieinanderstehen. Dann sparst du etwa 2 Minuten.</p></details>
 <div class="lbl">Dein Plan heute <span style="font-weight:500">· Übung antippen für die 3D-Ansicht</span></div><ul class="plan">${list.map(it=>{const e=EX[it.ex],p=nextPlan(it.ex,P.studio,null);return`<li><span><button class="pl3" data-act="a3pre" data-v="${esc(it.ex)}" aria-expanded="${PV===it.ex}">${esc(e.name)}</button></span><span>${it.sets} × ${e.range[0]}–${p.top}<br>${p.probe?'Gewicht testen':esc(wText(it.ex,p.w))}</span></li>`+(PV===it.ex?`<li class="a3li">${a3host(it.ex)}</li>`:'')}).join('')}</ul></div>
-${levelCard(false)}${weekCard()}${PWA?backupCard():offCard()}<div class="card"><h2>Ansagen auf Kopfhörer</h2><p class="sub">${voiceOK()?`Zehn Sekunden vor Pausenende und am Ende sagt die App an, was als Nächstes kommt${useTts()?' (Claude-Stimme)':' (iPhone-Stimme)'}. Teste es einmal mit Musik auf den AirPods.`:'Auf diesem Gerät sind keine Ansagen möglich.'}</p>${voiceOK()?`<ul class="sub" style="margin:8px 0 0;padding-left:18px">${PWA?'':'<li>App schon zu Hause im WLAN öffnen und offen lassen. Ohne Netz lässt sie sich unterwegs eventuell nicht neu laden. Komplett offline läuft die Offline-App vom Home-Bildschirm.</li>'}<li>Musik über das Kontrollzentrum oder die AirPods steuern, nicht in die Musik-App wechseln. Sonst pausiert die App, und die Ansagen bleiben aus.</li><li>${PWA?'Die App hält den Bildschirm im Training wach, wenn dein iPhone das kann. Falls er doch ausgeht: automatische Sperre auf 5 Minuten stellen.':'Automatische Sperre auf 5 Minuten stellen.'}</li></ul>`:''}${voiceOK()?`<div class="row" style="margin-top:10px"><button class="chip" data-act="voice" data-v="1" aria-pressed="${!!P.voice}">An</button><button class="chip" data-act="voice" data-v="0" aria-pressed="${!P.voice}">Aus</button><button class="ghost" data-act="voice-test">Test-Ansage</button></div>`:''}${tts&&P.voice?`<div class="lbl">Stimme</div><div class="chips"><button class="chip" data-act="cvoice" data-v="0" aria-pressed="${!P.cvoice}">iPhone-Stimme</button><button class="chip" data-act="cvoice" data-v="1" aria-pressed="${!!P.cvoice}">Claude-Stimme</button></div><p class="sub" style="margin:6px 0 0">${P.cvoice?'Die Claude-Stimme kann dein Claude-Nutzungslimit belasten.':'Die iPhone-Stimme verbraucht nichts von deinem Claude-Nutzungslimit.'}</p>`:''}</div>
+${levelCard(false)}${weekCard()}${PWA?backupCard():offCard()}<div class="card"><h2>Ansagen auf Kopfhörer</h2><p class="sub">${voiceOK()?`Zehn Sekunden vor Pausenende und am Ende sagt die App an, was als Nächstes kommt${useTts()?' (Claude-Stimme)':' (iPhone-Stimme)'}. Teste es einmal mit Musik auf den AirPods.`:'Auf diesem Gerät sind keine Ansagen möglich.'}</p>${voiceOK()?`<ul class="sub" style="margin:8px 0 0;padding-left:18px">${PWA?'':'<li>App schon zu Hause im WLAN öffnen und offen lassen. Ohne Netz lässt sie sich unterwegs eventuell nicht neu laden. Komplett offline läuft die Offline-App vom Home-Bildschirm.</li>'}<li>Musik über das Kontrollzentrum oder die AirPods steuern, nicht in die Musik-App wechseln. Sonst pausiert die App, und die Ansagen bleiben aus.</li><li>${PWA?'Die App hält den Bildschirm im Training wach, wenn dein iPhone das kann. Falls er doch ausgeht: automatische Sperre auf 5 Minuten stellen.':'Automatische Sperre auf 5 Minuten stellen.'}</li></ul>`:''}${voiceOK()?`<div class="row" style="margin-top:10px"><button class="chip" data-act="voice" data-v="1" aria-pressed="${!!P.voice}">An</button><button class="chip" data-act="voice" data-v="0" aria-pressed="${!P.voice}">Aus</button><button class="ghost" data-act="voice-test">Test-Ansage</button></div>${P.voice?'<p class="sub" style="margin:8px 0 0">Musik und Podcasts laufen bei Ansagen weiter. Ist das iPhone auf lautlos gestellt, bleiben die Ansagen stumm.</p>':''}`:''}${tts&&P.voice?`<div class="lbl">Stimme</div><div class="chips"><button class="chip" data-act="cvoice" data-v="0" aria-pressed="${!P.cvoice}">iPhone-Stimme</button><button class="chip" data-act="cvoice" data-v="1" aria-pressed="${!!P.cvoice}">Claude-Stimme</button></div><p class="sub" style="margin:6px 0 0">${P.cvoice?'Die Claude-Stimme kann dein Claude-Nutzungslimit belasten.':'Die iPhone-Stimme verbraucht nichts von deinem Claude-Nutzungslimit.'}</p>`:''}</div>
 <div class="card"><h2>Am Trainingstag</h2><ul class="plan"><li><span>13–15 Uhr</span><span>Hauptgericht: Hack, Tomaten, Gemüse, Mozzarella light, Bulgur-Quinoa</span></li><li><span>Nachmittag oder Abend</span><span>Apfel und Bananen als Snack</span></li><li><span>Nach dem Training</span><span>Harzer Käse</span></li></ul><p class="sub" style="margin:8px 0 0">Harzer hat viel Eiweiß und kaum Fett, aber viel Salz (ca. 4 g pro 100 g). An dem Tag das Hauptgericht deshalb sparsam salzen.</p><details class="opt" data-k="food" ${DO.food?'open':''}><summary><span>Andere Gerichte zur Abwechslung</span></summary><ul class="sub" style="margin:0;padding-left:18px;line-height:1.45"><li><b>Hähnchen-Gyros-Pfanne mit Tzatziki:</b> 350 g Hähnchenbrust, Paprika, Zwiebel, Gyros-Gewürz ohne Salz. Tzatziki aus 250 g Magerquark, Gurke, Knoblauch. Dazu 100 g Bulgur. Ca. 1.000 kcal, 120 g Eiweiß</li><li><b>Chili mit Putenhack:</b> 300 g Putenhack, 1 Dose Kidneybohnen, 1 Dose Tomaten, Paprika, Zwiebel, 80 g Reis. Ca. 1.000 kcal, 95 g Eiweiß</li><li><b>Puten-Curry mit Skyr statt Sahne:</b> 400 g Putenbrust, 400 g Gemüse, Currypulver, zum Schluss 150 g Skyr unterrühren (nicht mehr kochen). Dazu 90 g Basmati. Ca. 950 kcal, 120 g Eiweiß</li><li><b>Linsen-Bolognese:</b> 125 g rote Linsen, 1 Dose Tomaten, Karotte, Zucchini, Zwiebel, 100 g Vollkornnudeln, Mozzarella light obendrauf. Ca. 1.150 kcal, 75 g Eiweiß. Viele Ballaststoffe, gut an Lauftagen</li><li><b>Eierpfanne leicht:</b> 3 Eier plus 300 g Eiklar (Flasche aus dem Kühlregal), Spinat und Tomaten, ½ Avocado, Mozzarella light. Ca. 750 kcal, 80 g Eiweiß. Schmeckt wie deine Eierpfanne, aber mit viel weniger Cholesterin und gesättigtem Fett</li></ul><p class="sub" style="margin:8px 0 0">Zum Vergleich: dein Hackgericht mit Mozzarella und Bulgur-Quinoa hat ca. 1.300 kcal und 130 g Eiweiß. Alle Gerichte ohne Öl in der beschichteten Pfanne, Gewürze ohne Salz.</p></details><p class="sub" style="margin-bottom:0">Tipp: Stell am iPhone die automatische Sperre fürs Training auf 5 Minuten (Einstellungen → Anzeige &amp; Helligkeit). Bei gesperrtem Bildschirm laufen weder Timer-Anzeige noch Ansagen.</p></div>`;
 return h}
 
