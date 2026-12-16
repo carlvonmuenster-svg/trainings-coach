@@ -1530,11 +1530,11 @@ qact:a=>{const[k,m]=a.split(':');D.acts.push({id:uid(),date:today(),kind:k,min:N
 /* Körper */
 'kg-form':()=>{sheet(`<h2>⚖︎ Gewicht</h2><p class="sub">Am besten morgens nach dem Aufstehen, immer unter gleichen Bedingungen.</p><div class="inrow"><input id="qkg" inputmode="decimal" placeholder="z. B. 68,5" aria-label="Gewicht in kg"><span>kg</span><button class="btn pri sm" data-act="qkg">Speichern</button></div><button class="btn ghost" data-act="sclose">Abbrechen</button>`);setTimeout(()=>{const i=$('#qkg');if(i)i.focus()},60)},
 'bp-form':()=>sheet(`<h2>❤️ Blutdruck</h2><p class="sub">Im Sitzen nach 5 Minuten Ruhe messen.</p>${bpForm('q')}<button class="btn ghost" data-act="sclose">Abbrechen</button>`),
-qkg:()=>{const k=num(val('qkg'));if(!(k>=30&&k<=250)){toast('Bitte das Gewicht in kg eingeben, z. B. 68,5.');return}D.body.push({id:uid(),date:today(),kg:Math.round(k*10)/10});const b=evalBadges();save();SHEET=null;render();toast('Gewicht gespeichert.');celebrate(b)},
+qkg:()=>{const k=num(val('qkg'));if(!(k>=30&&k<=250)){toast('Bitte das Gewicht in kg eingeben, z. B. 68,5.');return}D.body.push({id:uid(),date:today(),kg:Math.round(k*10)/10});const b=evalBadges();save();SHEET=null;render();toast('✓ Gewicht gespeichert: '+fmt(Math.round(k*10)/10,1)+' kg');celebrate(b)},
 'body-add':()=>{const k=num(val('bkg')),w=num(val('bwaist'));const okK=k>=30&&k<=250,okW=w>=40&&w<=200;if(!okK&&!okW){toast('Bitte Gewicht (kg) oder Bauchumfang (cm) eingeben.');return}if(val('bkg')&&!okK){toast('Bitte das Gewicht prüfen.');return}if(val('bwaist')&&!okW){toast('Bitte den Bauchumfang in cm prüfen.');return}
- const e={id:uid(),date:today()};if(okK)e.kg=Math.round(k*10)/10;if(okW)e.waist=Math.round(w*10)/10;D.body.push(e);const b=evalBadges();save();render();toast('Gespeichert.');celebrate(b)},
+ const e={id:uid(),date:today()};if(okK)e.kg=Math.round(k*10)/10;if(okW)e.waist=Math.round(w*10)/10;D.body.push(e);const b=evalBadges();save();render();toast('✓ Gespeichert: '+[e.kg!=null?fmt(e.kg,1)+' kg':'',e.waist!=null?'Bauch '+fmt(e.waist,1)+' cm':''].filter(Boolean).join(' · '));celebrate(b)},
 'body-del':id=>{D.body=D.body.filter(x=>x.id!==id);save();render()},
-'bp-add':pre=>{const v=readBp(pre);if(v===false)return;if(!v){toast('Bitte beide Werte eingeben, z. B. 128 / 82.');return}addBp(v);SHEET=null;render();const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high')bpWarn(k,v.sys,v.dia,false);else toast('Gespeichert.')},
+'bp-add':pre=>{const v=readBp(pre);if(v===false)return;if(!v){toast('Bitte beide Werte eingeben, z. B. 128 / 82.');return}addBp(v);SHEET=null;render();const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high')bpWarn(k,v.sys,v.dia,false);else toast('✓ Blutdruck gespeichert: '+v.sys+'/'+v.dia)},
 'bp-del':id=>{D.bp=D.bp.filter(x=>x.id!==id);save();render()},
 'bp-share':()=>{const X=D.bp.slice().sort((a,b)=>a.ts-b.ts).filter(b=>b.date>=addDays(today(),-30)),a=bpAvg(7),a30=bpAvg(30);
  const t='Blutdruck-Tagebuch '+(prof().name||'')+'\n'+X.map(b=>dShort(b.date)+' '+hm(b.ts)+'  '+b.sys+'/'+b.dia+(b.pulse?'  Puls '+b.pulse:'')).join('\n')+(a?'\n\nDurchschnitt 7 Tage: '+a.sys+'/'+a.dia:'')+(a30?'\nDurchschnitt 30 Tage: '+a30.sys+'/'+a30.dia:'');shareText(t,'Blutdruck')},
@@ -1558,11 +1558,11 @@ mach:m=>{EQ().mach[m]=!EQ().mach[m];save();render()},mstep:a=>{const[m,v]=a.spli
 'studio-new':()=>{FORM.st='std';sheet(stNewHtml())},
 'st-tpl':v=>{FORM.st=v;document.querySelectorAll('[data-act=st-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
 'st-create':()=>{const n=val('stNew').trim();if(!n){toast('Bitte einen Namen eingeben, z. B. McFit Berlin.');return}const db=FORM.st==='mcfit'?DB_MCFIT:FORM.st==='copy'?EQ().db:DB_DEFAULT;const st=newStudio(n.slice(0,40),db);if(FORM.st==='copy'){st.mach=Object.assign({},EQ().mach);st.step=Object.assign({},EQ().step)}D.studios.push(st);ACT['studio-set'](st.id);go(V.tab,'studio');toast('Studio angelegt – stell jetzt kurz die Hanteln ein.')},
-'st-rename':()=>{const n=val('stName').trim();if(!n){toast('Bitte einen Namen eingeben.');return}EQ().name=n.slice(0,40);save();render();toast('Gespeichert.')},
+'st-rename':()=>{const n=val('stName').trim();if(!n){toast('Bitte einen Namen eingeben.');return}EQ().name=n.slice(0,40);save();render();toast('✓ Gespeichert.')},
 'st-del-ask':()=>confirmBox('Studio löschen?','„'+EQ().name+'“ wird gelöscht. Deine Trainings bleiben erhalten.','Löschen','st-del',null,true),
 'st-del':()=>{if(D.studios.length<=1)return;const id=EQ().id;D.studios=D.studios.filter(x=>x.id!==id);D.studio=D.studios[0].id;save();SHEET=null;render();toast('Studio gelöscht.')},
 pkurs:()=>{const K=D.set.kurs||{};D.set.kurs={on:!K.on,name:K.name||'Kraftzirkel'};save();render()},
-'kurs-name':()=>{const n=val('kName').trim();D.set.kurs.name=(n||'Kraftzirkel').slice(0,30);save();render();toast('Gespeichert.')},
+'kurs-name':()=>{const n=val('kName').trim();D.set.kurs.name=(n||'Kraftzirkel').slice(0,30);save();render();toast('✓ Gespeichert.')},
 'kurs-add':()=>{D.kurse.push({id:uid(),date:today(),name:(D.set.kurs&&D.set.kurs.name)||'Kurs'});const b=evalBadges();save();updateBadge();render();toast('Eingetragen – zählt fürs Wochenziel Kraft 💪');celebrate(b)},
 'kurs-form':()=>sheet(`<h2>${esc((D.set.kurs&&D.set.kurs.name)||'Kurs')} eintragen</h2><label class="form">Datum<input id="kDate" type="date" value="${today()}" max="${today()}"></label><button class="btn pri" data-act="kurs-save">Speichern</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`),
 'kurs-save':()=>{const d=val('kDate');if(!isDate(d)||d>today()){toast('Bitte ein gültiges Datum wählen.');return}D.kurse.push({id:uid(),date:d,name:(D.set.kurs&&D.set.kurs.name)||'Kurs'});const b=evalBadges();save();updateBadge();SHEET=null;render();toast('Eingetragen.');celebrate(b)},
@@ -1572,7 +1572,7 @@ swap:a=>{const[sl,x]=a.split(':');if(x===sl)delete D.swap[sl];else D.swap[sl]=x;
 badge:async()=>{if(D.set.badge){D.set.badge=false;save();updateBadge();render();return}try{const r=await Notification.requestPermission();if(r==='granted'){D.set.badge=true;save();updateBadge();render()}else toast('Ohne Erlaubnis kann die Zahl am Symbol leider nicht erscheinen.')}catch(e){toast('Das geht auf diesem Gerät leider nicht.')}},
 voice:()=>{D.set.voice=!D.set.voice;save();render();if(D.set.voice)say('Ansagen sind an.')},sound:()=>{D.set.sound=!D.set.sound;save();render()},big:()=>{D.set.big=!D.set.big;save();render()},theme:v=>{D.set.theme=v;save();render()},
 voicetest:()=>say('So klingen die Ansagen. Viel Spaß beim Training!'),soundtest:()=>beep(2),
-'pf-save':()=>{const n=val('pfname').trim();if(!n){toast('Bitte einen Namen eingeben.');return}D.prof.name=n.slice(0,30);D.prof.bday=parseBday(val('pfbday'));D.set.partner=val('pfpartner').trim().slice(0,30);const by=Math.round(num(val('pfby')));D.prof.by=by>=1920&&by<=2010?by:null;save();render();toast('Gespeichert.')},
+'pf-save':()=>{const n=val('pfname').trim();if(!n){toast('Bitte einen Namen eingeben.');return}D.prof.name=n.slice(0,30);D.prof.bday=parseBday(val('pfbday'));D.set.partner=val('pfpartner').trim().slice(0,30);const by=Math.round(num(val('pfby')));D.prof.by=by>=1920&&by<=2010?by:null;save();render();toast('✓ Gespeichert.')},
 pfsex:v=>{D.prof.sex=v;save();render()},pfout:v=>{D.prof.outdoor=v;save();render()},pfbp:v=>{D.prof.bp=v;save();render()},
 pfjoint:k=>{const j=D.prof.joints=D.prof.joints||{};j[k]=!j[k];save();render()},
 'reset-ask':()=>confirmBox('Alle Daten löschen?','Trainings, Gewicht, Fotos und Einstellungen werden von diesem iPhone gelöscht. Das lässt sich nicht rückgängig machen – außer mit einer Sicherung.','Alles löschen','reset',null,true),
@@ -1677,11 +1677,11 @@ pstretch:()=>{D.set.stretch=!stretchOn();save();render()},
 'care-edit':id=>careSheet(id),
 'care-m':v=>{FORM.care.months=Number(v);document.querySelectorAll('[data-act=care-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
 'care-save':()=>{const F=FORM.care;if(!F)return;const l=val('cLast'),n=val('cNext');if(l&&(!isDate(l)||l>today())){toast('Bitte ein Datum in der Vergangenheit wählen.');return}if(n&&!isDate(n)){toast('Bitte ein gültiges Datum wählen.');return}
- const c=D.care[F.id]=Object.assign({},D.care[F.id]||{});c.months=F.months;if(l)c.last=l;else delete c.last;if(n){c.next=n;c.booked=n>=today()}else{delete c.next;delete c.booked}delete c.snooze;const b=evalBadges();save();SHEET=null;render();toast('Gespeichert.');celebrate(b)},
+ const c=D.care[F.id]=Object.assign({},D.care[F.id]||{});c.months=F.months;if(l)c.last=l;else delete c.last;if(n){c.next=n;c.booked=n>=today()}else{delete c.next;delete c.booked}delete c.snooze;const b=evalBadges();save();SHEET=null;render();toast('✓ Gespeichert.');celebrate(b)},
 'care-done':a=>{const[id,d]=a.split(':');const c=D.care[id]=Object.assign({},D.care[id]||{});c.last=isDate(d)&&d<=today()?d:today();delete c.next;delete c.booked;delete c.snooze;const b=evalBadges();save();SHEET=null;render();toast('Erledigt – die App erinnert dich beim nächsten Mal. ✓');celebrate(b)},
 'care-snooze':a=>{const[id,n]=a.split(':');const c=D.care[id]=Object.assign({},D.care[id]||{});c.snooze=addDays(today(),Math.max(1,Number(n)||14));save();render()},
 'care-book':id=>careBookSheet(id),
-'care-book-save':id=>{const d=val('cBook');if(!isDate(d)||d<today()){toast('Bitte ein Datum ab heute wählen.');return}const c=D.care[id]=Object.assign({},D.care[id]||{});c.next=d;c.booked=true;delete c.snooze;save();SHEET=null;render();toast('Termin gespeichert.')},
+'care-book-save':id=>{const d=val('cBook');if(!isDate(d)||d<today()){toast('Bitte ein Datum ab heute wählen.');return}const c=D.care[id]=Object.assign({},D.care[id]||{});c.next=d;c.booked=true;delete c.snooze;save();SHEET=null;render();toast('✓ Termin gespeichert.')},
 'care-off':id=>{const c=D.care[id]=Object.assign({},D.care[id]||{});c.off=true;save();SHEET=null;render();toast('Aus der Liste genommen.')},
 'care-new':()=>sheet(`<h2>Eigene Vorsorge</h2><label class="form">Name<input id="cnName" placeholder="z. B. Impfungen prüfen" maxlength="40" autocomplete="off"></label><p class="q">Wie oft?</p>${chipsSel('care-nm',[[6,'alle 6 Monate'],[12,'jährlich'],[24,'alle 2 Jahre'],[60,'alle 5 Jahre'],[120,'alle 10 Jahre']],FORM.cnm||12)}<button class="btn pri" data-act="care-new-save">Hinzufügen</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`),
 'care-nm':v=>{FORM.cnm=Number(v);document.querySelectorAll('[data-act=care-nm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===v)))},
@@ -1690,7 +1690,7 @@ pstretch:()=>{D.set.stretch=!stretchOn();save();render()},
 'lab-save':()=>{const d=val('lDate');if(!isDate(d)||d>today()){toast('Bitte ein gültiges Datum wählen.');return}const vals={};let bad=null;
  for(const x of labDefs()){const raw=val('lv_'+x.key);if(!raw)continue;const v=num(raw);if(!(v>0&&v<100000)){bad=x.name;break}vals[x.key]=Math.round(v*100)/100}
  if(bad){toast('Bitte den Wert für „'+bad+'“ prüfen.');return}if(!Object.keys(vals).length){toast('Bitte mindestens einen Wert eintragen.');return}
- D.labs.push({id:uid(),date:d,vals});const c=D.care.blut=Object.assign({},D.care.blut||{});if(!c.last||c.last<d){c.last=d;if(c.booked&&c.next&&c.next<=d){delete c.next;delete c.booked}}const b=evalBadges();save();SHEET=null;render();toast('Laborwerte gespeichert.');celebrate(b)},
+ D.labs.push({id:uid(),date:d,vals});const c=D.care.blut=Object.assign({},D.care.blut||{});if(!c.last||c.last<d){c.last=d;if(c.booked&&c.next&&c.next<=d){delete c.next;delete c.booked}}const b=evalBadges();save();SHEET=null;render();toast('✓ Laborwerte gespeichert.');celebrate(b)},
 'lab-del':a=>{const[id,key]=a.split(':');const l=D.labs.find(x=>x.id===id);if(!l)return;delete l.vals[key];if(!Object.keys(l.vals).length)D.labs=D.labs.filter(x=>x.id!==id);save();render()},
 'labx-new':()=>sheet(`<h2>Eigener Wert</h2><label class="form">Name<input id="lxName" placeholder="z. B. Lipoprotein (a)" maxlength="40" autocomplete="off"></label><label class="form">Einheit<input id="lxUnit" placeholder="z. B. mg/dl" maxlength="15" autocomplete="off"></label><button class="btn pri" data-act="labx-save">Hinzufügen</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`),
 'labx-save':()=>{const n=val('lxName').trim();if(!n){toast('Bitte einen Namen eingeben.');return}D.labX.push({key:'x'+uid(),name:n.slice(0,40),unit:val('lxUnit').trim().slice(0,15)});save();sheet(labFormHtml())},
@@ -1698,7 +1698,7 @@ pstretch:()=>{D.set.stretch=!stretchOn();save();render()},
 'lab-share':()=>{const defs=labDefs(),dates=[...new Set(D.labs.map(l=>l.date))].sort();const t='Laborwerte '+(prof().name||'')+'\n'+defs.filter(d=>labSeries(d.key).length).map(d=>d.name+' ('+d.unit+'): '+labSeries(d.key).map(p=>dFull(p.x)+' '+fmt(p.y,1)).join(' · ')).join('\n');if(dates.length)shareText(t,'Laborwerte')}
 });
 
-const APPV='93cd3342b0';
+const APPV='2722a88468';
 init();
 </script>
 <script>
