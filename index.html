@@ -120,6 +120,27 @@ body.ses .rest .tile span{font-size:16px}
 body.ses .rest .rp{font-size:16px}
 body.ses .rest .prp{font-size:17px}
 body.ses .rest .goal{font-size:20px}
+.setup{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-left:5px solid var(--acc)}
+.setup .sm{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:26px;font-weight:700;line-height:1.15}
+.setup .sr{font-size:15px;color:var(--mute);margin-top:2px}
+.setup .sn{font-size:17px;font-weight:600;margin-top:4px;white-space:pre-wrap}
+body.ses .setup .sm{font-size:30px}body.ses .setup .sr{font-size:17px}body.ses .setup .sn{font-size:19px}
+.rest .nset{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;background:var(--acc);color:var(--onacc);font-size:19px;font-weight:700;line-height:1.3}
+.mutec{margin-top:8px;font-size:14px;min-height:40px;padding:6px 12px;white-space:normal;text-align:left;display:block}.mutec[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.rest .in{position:relative}#restMute{position:absolute;top:0;right:0;min-width:48px;min-height:44px;font-size:20px;padding:0 10px;color:inherit;border-color:rgba(128,128,128,.5)}.rest.mini #restMute{display:none}
+
+.dock{position:fixed;left:0;right:0;z-index:6;bottom:calc(59px + max(env(safe-area-inset-bottom),12px));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12);padding:8px max(12px,env(safe-area-inset-left)) 8px max(12px,env(safe-area-inset-right))}
+.dock>*{max-width:536px;margin-left:auto;margin-right:auto}
+.dock .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}.dock .dw{min-width:0;overflow:hidden;text-overflow:ellipsis}.dock .dw b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:24px;line-height:1.15}.dock .dw small{font-size:14px;color:var(--mute);margin-left:5px}.dock .dt{color:var(--mute);font-size:14px;flex:none}
+.dock .dr{margin-top:6px}.dock .dr.side{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center}
+.dock .dl{font-weight:700;font-size:14px;color:var(--mute)}
+.dock .dchips{display:grid;gap:5px}
+.dock .chip{min-height:46px;min-width:0;padding:0;font-size:20px;border-radius:12px}
+.dock .go{margin-top:8px;min-height:52px;font-size:19px}
+.dock .err{margin-top:4px}
+body.resting .dock{display:none}
+body.ses .dock .chip{font-size:22px}
+body.ses .dock .dh b{font-size:26px}
 </style>
 <main id="view"><div class="card"><h2>Lädt …</h2><p class="sub">Dein Trainingsplan wird geöffnet.</p></div></main>
 
@@ -279,7 +300,7 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .dlg .card{max-width:420px;width:100%;margin:0}
 </style>
-<div class="rest" id="rest" hidden><div class="in">
+<div class="rest" id="rest" hidden><div class="in"><button class="ghost" data-act="smute" id="restMute" aria-label="Ansagen für dieses Training aus" hidden>🔊</button>
 <div class="grab" aria-hidden="true"></div>
 <div class="lab" id="restLab">Pause</div>
 <div class="t" id="restT">0:00</div><div class="isl" id="restIsl"></div>
@@ -850,7 +871,7 @@ function mixAudio(){try{const a=navigator.audioSession;if(a&&a.type!=='ambient')
 mixAudio();
 function sayLocal(t){mixAudio();try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;s.cancel();s.speak(u)}catch(e){}}
 let ttsBad=false;window.addEventListener&&window.addEventListener('online',()=>{ttsBad=false;if(db&&pend.length)flush()});
-function say(t){if(!P.voice)return;if(useTts()&&!ttsBad&&navigator.onLine!==false){let done=false;const wd=setTimeout(()=>{if(!done)ttsBad=true},10000);try{Promise.resolve(tts.speak(t,{language:'de'})).then(()=>{done=true;clearTimeout(wd)},()=>{done=true;clearTimeout(wd);ttsBad=true;sayLocal(t)})}catch(e){ttsBad=true;sayLocal(t)}return}sayLocal(t)}
+function say(t){if(!P.voice||(A&&A.mute))return;if(useTts()&&!ttsBad&&navigator.onLine!==false){let done=false;const wd=setTimeout(()=>{if(!done)ttsBad=true},10000);try{Promise.resolve(tts.speak(t,{language:'de'})).then(()=>{done=true;clearTimeout(wd)},()=>{done=true;clearTimeout(wd);ttsBad=true;sayLocal(t)})}catch(e){ttsBad=true;sayLocal(t)}return}sayLocal(t)}
 function prime(){if(primed)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;window.speechSynthesis.speak(u)}catch(e){}}
 const spoken=st=>EX[st.ex].name+'. '+kindLabel(st).replace(' · links + rechts','').replace(' · je Seite','')+'. '+wText(st.ex,stepW(st)).replace(' (2 × 15-kg-Scheibe)',', zwei 15-Kilo-Scheiben').replace(/ kg/g,' Kilo')+(EX[st.ex].uni?'. Erst links, dann rechts':'')+'. '+repsSpoken(st);
 function repsSpoken(st){const e=EX[st.ex],p=A&&A.plan[st.ex];if(st.kind==='warm'){const ws=warmSets(st.rule,st.ex,A.w[st.ex])[st.n-1];return ws.r+' Wiederholungen, ganz locker.'}if(st.kind==='probe')return'Zehn Wiederholungen zum Testen.';return e.range[0]+' bis '+(p&&p.top?p.top:e.range[1])+' Wiederholungen'+(e.uni?' je Seite':'')+(st.rir===0?(st.cal?', bis nichts mehr sauber geht.':'. Vollgas-Satz: bis nichts mehr sauber geht.'):', Reserve '+st.rir+'.')}
@@ -874,7 +895,7 @@ function progInfo(){const st=A.steps[A.idx],exs=[];A.steps.forEach(s=>{if(!exs.i
 A.steps.forEach(s=>{if(!A.done[s.k]&&(!st||s.ex!==st.ex)&&!nxt.includes(s.ex))nxt.push(s.ex)});return{N:Math.min(M,doneEx+1),M,nxt:nxt.slice(0,3),e:etaCalc()}}
 function etaLine(e){return'Übung '+minT(e.ex)+' · gesamt '+minT(e.rem)}
 function progCard(){if(!A.steps[A.idx])return'';const p=progInfo(),pct=Math.round(100*A.steps.filter(s=>A.done[s.k]).length/A.steps.length);
-return`<div class="card prog"><div class="ph"><b>Übung ${p.N} von ${p.M}</b><span id="etaEnd">fertig gegen ${clockT(Date.now()+p.e.rem*1000)}</span></div><div class="pbar"><i style="width:${pct}%"></i></div><div class="pe" id="eta">${esc(etaLine(p.e))}</div><div class="pn">${p.nxt.length?'Danach: '+p.nxt.map(x=>esc(EX[x].name)).join(' → '):'Das ist die letzte Übung.'}</div><button class="chip weakc" data-act="weak" aria-pressed="${!!A.weak}">${A.weak?'Heute nicht 100 % fit: Gewichte werden nicht gesenkt':'Heute nicht 100 % fit? (Muskelkater, wenig Schlaf)'}</button></div>`}
+return`<div class="card prog"><div class="ph"><b>Übung ${p.N} von ${p.M}</b><span id="etaEnd">fertig gegen ${clockT(Date.now()+p.e.rem*1000)}</span></div><div class="pbar"><i style="width:${pct}%"></i></div><div class="pe" id="eta">${esc(etaLine(p.e))}</div><div class="pn">${p.nxt.length?'Danach: '+p.nxt.map(x=>esc(EX[x].name)).join(' → '):'Das ist die letzte Übung.'}</div><button class="chip weakc" data-act="weak" aria-pressed="${!!A.weak}">${A.weak?'Heute nicht 100 % fit: Gewichte werden nicht gesenkt':'Heute nicht 100 % fit? (Muskelkater, wenig Schlaf)'}</button>${P.voice?`<button class="chip mutec" data-act="smute" aria-pressed="${!!A.mute}">${A.mute?'🔇 Ansagen aus – tippen zum Einschalten':'🔊 Ansagen für dieses Training aus'}</button>`:''}</div>`}
 function platesArr(side){let r=+side,out=[];for(const p of PL){while(r>=p-1e-9){out.push(p);r=+(r-p).toFixed(2)}}return out}
 function prepInfo(ex){const e=EX[ex];if(!e||!A||e.type==='bw')return null;const ss=A.steps.filter(s=>s.ex===ex&&!A.done[s.k]);if(!ss.length)return null;
 const ws=[];let probe=false;ss.forEach(s=>{const w=stepW(s);if(s.kind==='probe')probe=true;if(!ws.length||ws[ws.length-1]!==w)ws.push(w)});
@@ -890,15 +911,16 @@ if(st.kind==='warm'){reps=String(warmSets(st.rule,st.ex,A.w[st.ex])[st.n-1].r);r
 else if(st.kind==='probe'){reps='10';rir='?';rirL='Reserve danach einschätzen'}
 else{reps=e.range[0]+'–'+(p&&p.top?p.top:e.range[1]);rir=String(st.rir);rirL=rirLabel(st);
 const l=lastSess(st.ex),ps=l?l.find(x=>x.n===st.n&&x.w===nw):null;goal=goalTxt(st,ps,p)}
-return`<div class="nxh">Als Nächstes: <b>${esc(e.name)}</b> · ${esc(kindLabel(st))}</div><div class="nw${big.length>9?' long':''}">${esc(big)}</div>${suf?`<div class="nws">${esc(suf)}</div>`:''}${(e.type==='plate'||e.type==='bar')&&nw>0?`<div class="pl">Scheiben pro Seite: ${esc(plates(nw))}</div>`:''}${(()=>{const q=prepInfo(st.ex);return q?`<div class="prp">Ganze Übung: ${esc(q.seq)}${q.lay?`<br>${esc(q.lay)}`:''}</div>`:''})()}<div class="tiles"><div class="tile"><b>${esc(reps)}</b><span>Wiederholungen${e.uni?' je Seite':''}</span></div><div class="tile"><b${rir.length>3?' class="sm"':''}>${esc(rir)}</b><span>${esc(rirL)}</span></div></div>${goal?`<div class="goal">${esc(goal)}</div>`:''}${(()=>{const q=progInfo();return`<div class="rp">Übung ${q.N}/${q.M} · noch ${esc(minT(q.e.rem))} · bis ${clockT(Date.now()+q.e.rem*1000)}${q.nxt.length?`<br>Danach: ${q.nxt.map(x=>esc(EX[x].name)).join(' → ')}`:''}</div>`})()}`}
+const prv=A.steps[A.idx-1],q=prv&&prv.ex===st.ex?null:setupParts(st.ex),setH=q&&(q.main||q.note)?`<div class="nset">${q.main?'⚙️ '+esc(q.main):''}${q.main&&q.note?' · ':''}${q.note?'📝 '+esc(q.note):''}</div>`:'';
+return`<div class="nxh">Als Nächstes: <b>${esc(e.name)}</b> · ${esc(kindLabel(st))}</div>${setH}<div class="nw${big.length>9?' long':''}">${esc(big)}</div>${suf?`<div class="nws">${esc(suf)}</div>`:''}${(e.type==='plate'||e.type==='bar')&&nw>0?`<div class="pl">Scheiben pro Seite: ${esc(plates(nw))}</div>`:''}${(()=>{const q=prepInfo(st.ex);return q?`<div class="prp">Ganze Übung: ${esc(q.seq)}${q.lay?`<br>${esc(q.lay)}`:''}</div>`:''})()}<div class="tiles"><div class="tile"><b>${esc(reps)}</b><span>Wiederholungen${e.uni?' je Seite':''}</span></div><div class="tile"><b${rir.length>3?' class="sm"':''}>${esc(rir)}</b><span>${esc(rirL)}</span></div></div>${goal?`<div class="goal">${esc(goal)}</div>`:''}${(()=>{const q=progInfo();return`<div class="rp">Übung ${q.N}/${q.M} · noch ${esc(minT(q.e.rem))} · bis ${clockT(Date.now()+q.e.rem*1000)}${q.nxt.length?`<br>Danach: ${q.nxt.map(x=>esc(EX[x].name)).join(' → ')}`:''}</div>`})()}`}
 function restAct(r,on){try{if(on){r.dataset.act='rest-mini';r.setAttribute('role','button');r.setAttribute('aria-label','Pause groß anzeigen')}else{if(r.dataset)delete r.dataset.act;if(r.removeAttribute){r.removeAttribute('role');r.removeAttribute('aria-label')}}}catch(e){}}
 function restSwipe(){const r=$('#rest');if(!r||r._sw||!r.addEventListener)return;r._sw=1;let y0=null,dy=0;
 r.addEventListener('touchstart',e=>{y0=null;if(!A||!A.rest||A.rest.mini||r.classList.contains('over')||r.scrollTop>2||(e.target.closest&&e.target.closest('button')))return;y0=e.touches[0].clientY;dy=0;r.style.transition='none'},{passive:true});
 r.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;r.style.transform=dy>0?'translateY('+dy+'px)':''},{passive:true});
 const end=()=>{if(y0==null)return;y0=null;r.style.transition='transform .2s';r.style.transform='';if(dy>70&&A&&A.rest&&!A.rest.mini){A.rest.mini=true;swallowUntil=Date.now()+400;saveLocal();showRest()}};
 r.addEventListener('touchend',end,{passive:true});r.addEventListener('touchcancel',end,{passive:true})}
-function showRest(){restSwipe();const r=$('#rest');if(!A||!A.rest){r.hidden=true;r.classList.remove('over');clearInterval(tickT);tickT=null;return}
-r.hidden=false;r.classList.toggle('mini',!!A.rest.mini);restAct(r,!!A.rest.mini);{const s2=A.steps[A.idx];$('#restIsl').textContent=s2?'→ '+EX[s2.ex].name+' · '+wText(s2.ex,stepW(s2)):'Pause'}const nfirst=A.steps[A.idx]&&A.steps.findIndex(s=>s.ex===A.steps[A.idx].ex)===A.idx;$('#restMini').textContent=nfirst?'Nächste Übung ansehen':'Verkleinern';const st=A.steps[A.idx];const nw=st?stepW(st):0,ne=st?EX[st.ex]:null;$('#restNx').innerHTML=(A.rest.rec?recHtml(A.rest.rec):'')+(st?restNext(st,nw):'');
+function showRest(){restSwipe();const r=$('#rest');try{document.body.classList.toggle('resting',!!(A&&A.rest))}catch(e){}setTimeout(fitDock,0);if(!A||!A.rest){r.hidden=true;r.classList.remove('over');clearInterval(tickT);tickT=null;return}
+r.hidden=false;r.classList.toggle('mini',!!A.rest.mini);restAct(r,!!A.rest.mini);{const s2=A.steps[A.idx];$('#restIsl').textContent=s2?'→ '+EX[s2.ex].name+' · '+wText(s2.ex,stepW(s2)):'Pause'}const nfirst=A.steps[A.idx]&&A.steps.findIndex(s=>s.ex===A.steps[A.idx].ex)===A.idx;$('#restMini').textContent=nfirst?'Nächste Übung ansehen':'Verkleinern';{const mb=$('#restMute');if(mb){mb.hidden=!P.voice;mb.textContent=A.mute?'🔇':'🔊';mb.setAttribute('aria-label',A.mute?'Ansagen wieder einschalten':'Ansagen für dieses Training aus');mb.setAttribute('aria-pressed',String(!!A.mute))}}const st=A.steps[A.idx];const nw=st?stepW(st):0,ne=st?EX[st.ex]:null;$('#restNx').innerHTML=(A.rest.rec?recHtml(A.rest.rec):'')+(st?restNext(st,nw):'');
 const prev=A.steps[A.idx-1];$('#restLab').textContent=A.rest.lab||(prev&&st&&prev.ss&&st.ss&&prev.ex!==st.ex?(st.ss.indexOf(st.ex)>0?'Supersatz: direkt weiter':'Supersatz-Pause'):prev&&st&&prev.ex!==st.ex?'Wechsel zur nächsten Übung':'Satzpause');
 tickRest();if(!tickT)tickT=setInterval(tickRest,250)}
 function tickRest(){if(!A||!A.rest)return;const left=(A.rest.end-Date.now())/1000,r=$('#rest');$('#restT').textContent=mmss(left);const gb=$('#restGo');if(gb&&!gb.classList.contains('holding'))gb.textContent=left>0?'Weiter (gedrückt halten)':'Weiter';
@@ -1005,7 +1027,7 @@ const v=$('#view');
 const fa=document.activeElement,fk=fa&&fa.id==='tTalk'?[fa.selectionStart,fa.selectionEnd]:null;
 v.innerHTML=(STORE_ERR?'<div class="err" style="margin:0 0 12px;font-size:16px"><b>Speichern auf dem iPhone ist fehlgeschlagen.</b> Bitte sofort unter „Sicherung“ sichern und Claude Bescheid geben.</div>':'')+(P.tab==='hist'?viewHist():P.tab==='run'?viewRun():P.tab==='bw'?viewBW():P.tab==='rules'?viewRules():A?viewActive():viewStart());
 if(fk){const e=$('#tTalk');if(e){try{e.focus({preventScroll:true});e.setSelectionRange(fk[0],fk[1])}catch(x){}}}
-showRest();clock();a3mount()}
+showRest();clock();a3mount();fitDock()}
 
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 
@@ -1164,15 +1186,18 @@ return`<details class="grp ${all?'done':''} ${cur?'cur':''}" ${cur?'open':''}><s
 return h}
 
 function noteKey(ex,studio){return ex+'__'+(EX[ex].machine?String(studio).replace(/[^A-Za-z0-9]/g,''):'alle')}
+/* Geräte-Einstellung (z. B. Sitzstufe) gut sichtbar: oben in der Übung und in der Pause vor einer neuen Übung */
+function setupParts(ex){const e=EX[ex],set=studioSet(ex)||e.set||'',note=A?noteOf(ex,A.studio):'';const[main,...rest]=set.split(' · ');return{main,rest:rest.join(' · '),note}}
+function setupBox(ex){const q=setupParts(ex);if(!q.main&&!q.note)return'';return`<div class="setup">${q.main?`<div class="sm">⚙️ ${esc(q.main)}</div>`:''}${q.rest?`<div class="sr">${esc(q.rest)}</div>`:''}${q.note?`<div class="sn">📝 ${esc(q.note)}</div>`:''}</div>`}
 function noteOf(ex,studio){const n=S.notes[noteKey(ex,studio)];return n&&!n.deleted&&n.text?n.text:''}
 function noteBox(ex){const k=noteKey(ex,A.studio),t=noteOf(ex,A.studio),where=EX[ex].machine?A.studio:'alle Studios';
 if(NE===k)return`<div class="notebox"><div class="lbl" style="margin-top:0">Notiz für ${esc(where)}</div><textarea id="noteIn" class="field" placeholder="z. B. Sitz Stufe 4, Griff mittig, Gerät steht hinten links">${esc(t)}</textarea><div class="row" style="margin-top:8px"><button class="ghost acc" data-act="note-save">Notiz speichern</button><button class="ghost" data-act="note-cancel">Abbrechen</button></div></div>`;
 return`<div class="notebox">${t?`<div class="sub" style="font-weight:600">Notiz (${esc(where)})</div><div style="white-space:pre-wrap">${esc(t)}</div><button class="ghost" data-act="note-edit" style="margin-top:8px">Notiz ändern</button>`:`<button class="ghost" data-act="note-edit">+ Notiz, z. B. Sitzeinstellung</button>`}</div>`}
 
 function stepCard(st){
-const e=EX[st.ex],p=A.plan[st.ex];let h='';
+const e=EX[st.ex],p=A.plan[st.ex];let h='',dock='';
 if(A.idx===0&&!A.cardio&&!Object.keys(A.done).length)h+=`<div class="card"><div class="kind">Vor dem ersten Satz</div><h2 style="margin:4px 0 6px">6 Minuten locker auf den Stepper</h2><p class="sub" style="margin:0 0 12px">Oder Laufband, ganz locker. Danach geht es direkt mit dem ersten Aufwärmsatz weiter.</p><button class="go" style="margin:0" data-act="cardio" data-v="go">6 Minuten starten</button><button class="linkbtn" data-act="cardio" data-v="skip">Schon erledigt – weiter</button></div>`;
-h+=`<div class="card step"><div class="kind">${esc(kindLabel(st))}${st.cal?' · Kalibrierung':''}</div><h2 class="exname">${esc(e.name)}</h2><div class="sub">${[studioSet(st.ex)||e.set,e.alt].filter(Boolean).map(esc).join(' · ')}</div>`;
+h+=`<div class="card step"><div class="kind">${esc(kindLabel(st))}${st.cal?' · Kalibrierung':''}</div><h2 class="exname">${esc(e.name)}</h2>${setupBox(st.ex)}${e.alt?`<div class="sub">${esc(e.alt)}</div>`:''}`;
 if(e.note)h+=`<div class="note">${esc(e.note)}</div>`;
 const gOpen=DO['g_'+st.ex]!=null?DO['g_'+st.ex]:A.steps.findIndex(s=>s.ex===st.ex)===A.idx;
 const gripH=e.grip?`<details class="grip" data-k="g_${esc(st.ex)}" ${gOpen?'open':''}><summary><b>Griff und Begründung</b></summary><p style="margin:8px 0 0"><b>Griff:</b> ${esc(e.grip)}</p><p class="sub" style="margin:6px 0 0"><b>Warum:</b> ${esc(e.gripWhy)}</p></details>`:'';const gTop=A.steps.findIndex(s=>s.ex===st.ex)===A.idx;if(gTop)h+=gripH;
@@ -1193,15 +1218,20 @@ ${e.uni?`<ol class="sub" style="margin:6px 0 0;padding-left:20px"><li>Links alle
 ${ps&&p.top?(easier(st,ps)?`<div class="target" style="font-size:18px">${esc(goalTxt(st,ps,p))}</div>`:`<div class="target" style="font-size:18px">Ziel: ${ps.reps>=p.top?p.top+' halten':Math.min(ps.reps+1,p.top)+' oder mehr'} <span class="sub">(letztes Mal in diesem Satz: ${esc(ps.reps)})</span></div>`):''}
 ${l?`<div class="last">Letztes Mal (${esc(dShort(l[0].date))}): ${esc(setsText(l))}</div>`:''}
 ${st.n===1?[p.from?`Startgewicht aus ${esc(p.from)} übernommen. Die Geräte können abweichen – pass das Gewicht im ersten Satz an.`:'',p.plateau?'3 Einheiten ohne Fortschritt – Gewicht um etwa 7,5 % gesenkt. Von hier wieder aufbauen.':'',p.up?(p.jump?'Gewicht um '+p.jump+' Stufen erhöht – du hattest letztes Mal an der Obergrenze noch deutlich Reserve.':'Gewicht erhöht – du hast letztes Mal alle Sätze an der Obergrenze geschafft.'):'',p.down?'Gewicht um eine Stufe gesenkt – Satz 1 lag letztes Mal unter dem Bereich.':'',p.hold?'Gewicht bleibt, obwohl Satz 1 knapp unter dem Bereich lag: Die Sprünge an diesem Gerät sind groß. Erst die Wiederholungen steigern.':'',p.ext?`Erweiterter Bereich bis ${p.top}: erst steigern, wenn alle Sätze ${p.top} schaffen.`:''].filter(Boolean).map(t=>`<div class="note">${t}</div>`).join(''):''}
-${wCtrl(st)}${e.uni?rCtrl(e.range[0],p.top,'L','Links')+rCtrl(e.range[0],p.top,'R','Rechts'):rCtrl(e.range[0],p.top)}
-<div class="lbl">Reserve – wie viele saubere Wiederholungen wären noch gegangen?</div><div class="chips">${[0,1,2,3].map(v=>`<button class="chip" data-act="rir" data-v="${v}" aria-pressed="${D.rir===v}">${v===3?'3+':v}</button>`).join('')}</div>
-${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="go" data-act="save">Satz speichern<span id="pz">${pzT(st)}</span></button>`}
+${wCtrl(st)}${e.uni?repsOther(e.range[0],p.top,'L','links')+repsOther(e.range[0],p.top,'R','rechts'):repsOther(e.range[0],p.top)}`;
+dock=`<div class="dock" id="dock"><div class="dh">${(()=>{const wt=wText(st.ex,D.w),m=/^([\d.,]+ kg)(.*)$/.exec(wt);return`<span class="dw"><b>${esc(m?m[1]:wt)}</b>${m&&m[2].trim()?`<small>${esc(m[2].trim())}</small>`:''}</span>`})()}<span class="dt">${e.range[0]}–${p.top} Wdh.${e.uni?' je Seite':''} · Res. ${st.rir}</span></div>${e.uni?dockReps(e.range[0],p.top,'L','L')+dockReps(e.range[0],p.top,'R','R'):dockReps(e.range[0],p.top,'','')}<div class="dr side"><span class="dl">Res.</span><div class="dchips" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0,1,2,3].map(v=>`<button class="chip" data-act="rir" data-v="${v}" aria-pressed="${D.rir===v}">${v===3?'3+':v}</button>`).join('')}</div></div>${msg?`<div class="err">${esc(msg)}</div>`:''}<button class="go" data-act="save">Satz speichern<span id="pz">${pzT(st)}</span></button></div>`}
 h+=prepBox(st.ex)+altBox(st)+(gTop?'':gripH);
 if(A3E.has(st.ex)){const first=A.steps.findIndex(s=>s.ex===st.ex)===A.idx,open=A3O[st.ex]!=null?A3O[st.ex]:first;h+=open?`<div class="lbl" style="margin-top:18px">So geht die Übung</div>`+a3host(st.ex)+`<button class="linkbtn" data-act="a3close" data-v="${esc(st.ex)}">3D-Ansicht ausblenden</button>`:`<button class="ghost a3open" data-act="a3open" data-v="${esc(st.ex)}">Ausführung in 3D ansehen</button>`}
 if(e.tips)h+=`<details class="tips" data-k="t_${esc(st.ex)}" ${DO['t_'+st.ex]?'open':''}><summary>So geht die Übung – Schritt für Schritt</summary><ol>${e.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`;
 h+=noteBox(st.ex);
-return h+'</div>'}
+return h+'</div>'+dock}
 function wCtrl(st){const e=EX[st.ex];if(e.type==='bw')return`<div class="lbl">Gewicht</div><div class="weight" style="font-size:28px">Körpergewicht</div>`;return`<div class="lbl">Gewicht (${esc(wText(st.ex,D.w).replace(/^[\d.,]+ kg ?/,'')||'kg')})</div><div class="ctrl"><button data-act="w-" aria-label="Gewicht weniger">−</button><input id="wIn" inputmode="decimal" value="${esc(fmt(D.w))}" aria-label="Gewicht"><button data-act="w+" aria-label="Gewicht mehr">+</button></div>${e.type==='plate'||e.type==='bar'?`<div class="plates" id="plt">Scheiben pro Seite: ${esc(plates(D.w))}${e.type==='bar'?' · gesamt '+esc(fmt(2*D.w+20))+' kg':''}</div>`:''}`}
+/* Schnell-Eintragen: Wiederholungen, Reserve und Speichern stehen unten fest – nach dem Satz sofort da, ohne Scrollen */
+function dockReps(lo,hi,side,label){const k='reps'+(side||''),cur=D[k],a=Math.max(1,lo-1),b=hi+1,xs=[];for(let i=a;i<=b;i++)xs.push(i);const out=cur!=null&&(cur<a||cur>b);if(out)xs.push(cur);
+return`<div class="dr${side?' side':''}">${side?`<span class="dl">${esc(label)}</span>`:''}<div class="dchips" style="grid-template-columns:repeat(${xs.length},minmax(0,1fr))">${xs.map(v=>`<button class="chip" data-act="reps" data-side="${side||''}" data-v="${v}" aria-pressed="${cur===v}">${v}</button>`).join('')}</div></div>`}
+function repsOther(lo,hi,side,label){const k='reps'+(side||''),cur=D[k],a=Math.max(1,lo-2),b=hi+2,out=cur!=null&&(cur<a||cur>b);
+return`<div class="row" style="margin-top:12px"><span class="sub">Mehr als ${b} oder weniger als ${a} Wiederholungen${label?' ('+esc(label)+')':''}?</span><input id="rIn${side||''}" class="small" inputmode="numeric" value="${out?esc(cur):''}" aria-label="Andere Anzahl Wiederholungen ${label||''}"></div>`}
+function fitDock(){try{const d=$('#dock'),m=document.querySelector('main');document.body.classList.toggle('dockon',!!d);if(m)m.style.paddingBottom=d?(d.offsetHeight+Math.round(document.querySelector('nav').offsetHeight)+24)+'px':''}catch(e){}}
 function rCtrl(lo,hi,side,label){const k='reps'+(side||''),cur=D[k],a=Math.max(1,lo-2),b=hi+2,xs=[];for(let i=a;i<=b;i++)xs.push(i);const out=cur!=null&&(cur<a||cur>b);return`<div class="lbl">${label?'<b style="color:var(--ink)">'+label+'</b> – Wiederholungen':'Wiederholungen – tippe an, wie viele du geschafft hast'}</div><div class="chips reps">${xs.map(v=>`<button class="chip" data-act="reps" data-side="${side||''}" data-v="${v}" aria-pressed="${cur===v}">${v}</button>`).join('')}</div><div class="row" style="margin-top:8px"><span class="sub">Andere Zahl:</span><input id="rIn${side||''}" class="small" inputmode="numeric" value="${out?esc(cur):''}" aria-label="Andere Anzahl Wiederholungen ${label||''}"></div>`}
 
 function viewHist(){
@@ -1284,6 +1314,7 @@ const tb=ev.target.closest('nav button');if(tb){if(tb.dataset.tab!==P.tab)navPus
 const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,v=b.dataset.v;
 if(A&&!WL)wake(true);
 if(act==='weak'){if(A){A.weak=!A.weak;saveLocal();render()}return}
+if(act==='smute'){if(A){A.mute=!A.mute;if(A.mute){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}saveLocal();render();if(A.rest)showRest()}return}
 if(act==='back'){navBack();return}
 if(act==='bwR'){P.bwR=v;saveLocal();render();return}
 if(act==='bw-all'){DO.bwAll=!DO.bwAll;render();return}
