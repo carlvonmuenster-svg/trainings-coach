@@ -805,8 +805,8 @@ if(X.concat(Y).some(s=>s.kind!=='work'))continue;if(steps.indexOf(X[0])!==last-X
 const endRest=Y[Y.length-1].rest,mix=[];for(let k=0;k<Math.max(X.length,Y.length);k++){if(X[k])mix.push(X[k]);if(Y[k])mix.push(Y[k])}
 mix.forEach((s,k)=>{const nx=mix[k+1];s.ss=xe+'+'+ye;s.rest=!nx?endRest:nx.ex===s.ex?EX[s.ex].rest:s.ex===xe?30:75});steps.splice(steps.indexOf(X[0]),mix.length,...mix)}return steps}
 function buildSteps(type){
-const sid=today()+'_'+type,list=sessList(type,P.neg),plan={},w={},steps=[],cb=cbInfo(),dl=isDeload()||cb.light;
-list.forEach((it,i)=>{const e=EX[it.ex],p=nextPlan(it.ex,P.studio,sid);if(cb.f<1&&!p.probe&&p.w>0&&e.inc>0&&e.type!=='held'&&e.type!=='bw'){p.w=Math.max(e.inc,+(Math.round(p.w*cb.f/e.inc)*e.inc).toFixed(2));p.cb=cb.gap}plan[it.ex]=p;w[it.ex]=p.w;const cal=p.first&&!e.noCal&&!dl;
+const sid=today()+'_'+type,/* heute schon fertig trainiert: die Sätze von heute zählen für die Vorschau aufs nächste Mal */xs=S.sessions&&S.sessions[sid]&&!S.sessions[sid].deleted&&!(A&&A.sid===sid)?'':sid,list=sessList(type,P.neg),plan={},w={},steps=[],cb=cbInfo(),dl=isDeload()||cb.light;
+list.forEach((it,i)=>{const e=EX[it.ex],p=nextPlan(it.ex,P.studio,xs);if(cb.f<1&&!p.probe&&p.w>0&&e.inc>0&&e.type!=='held'&&e.type!=='bw'){p.w=Math.max(e.inc,+(Math.round(p.w*cb.f/e.inc)*e.inc).toFixed(2));p.cb=cb.gap}plan[it.ex]=p;w[it.ex]=p.w;const cal=p.first&&!e.noCal&&!dl;
 if(p.probe)steps.push({k:it.ex+'_p',ex:it.ex,kind:'probe',rest:it.ex==='lat'?90:60});
 else if(it.warm){const ws=warmSets(it.warm,it.ex,p.w);ws.forEach((x,j)=>steps.push({k:it.ex+'_w'+(j+1),ex:it.ex,kind:'warm',n:j+1,of:ws.length,rule:it.warm,rest:x.rest}))}
 for(let n=1;n<=it.sets;n++)steps.push({k:it.ex+'_s'+n,ex:it.ex,kind:'work',n,of:it.sets,rir:(cal&&n===it.sets)?0:it.rir[n-1],cal:cal&&n===it.sets,rest:n<it.sets?e.rest:(i<list.length-1?(grpOf(it.ex)===grpOf(list[i+1].ex)?150:90):0)})});
