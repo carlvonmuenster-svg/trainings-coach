@@ -200,6 +200,10 @@ a{color:var(--acc)}
 .chart .ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
 .chart .dt{fill:var(--acc)}
 .chart .gr{stroke:var(--line);stroke-width:1}
+.chart .wl{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4}.chart .band{fill:var(--soft)}.chart .rp{fill:var(--mute)}.chart .rp.r1{fill:var(--acc)}.chart .lb{font-size:10px}
+.leg{margin:0;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.leg span{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--acc)}.leg .k2{border-top:2px dashed var(--mute);margin-left:8px}
+.exh{margin:2px 0 4px;font-size:15px;color:var(--mute)}.exh b{color:var(--ink)}.exh b.up{color:var(--ok)}.exh b.dn{color:var(--acc)}
+.exc{display:grid;gap:2px;margin-top:8px}.exrow{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.7fr) 72px;gap:8px;align-items:center;background:none;border:0;padding:7px 0;border-top:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;min-height:44px}.exrow:first-child{border-top:0}.exrow .n{line-height:1.25;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}.exrow .b{position:relative;height:12px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}.exrow .b i{position:absolute;top:1px;bottom:1px;border-radius:3px}.exrow .b i.p{background:var(--ok)}.exrow .b i.m{background:var(--acc)}.exrow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .bars{display:grid;gap:6px;margin-top:8px}
 .bar{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:14px}
 .bar i{display:block;height:14px;border-radius:7px;background:var(--acc)}
@@ -1339,14 +1343,48 @@ return`<div class="row" style="margin-top:12px"><span class="sub">Mehr als ${b} 
 function fitDock(){try{const d=$('#dock'),m=document.querySelector('main');document.body.classList.toggle('dockon',!!d);if(m)m.style.paddingBottom=d?(d.offsetHeight+Math.round(document.querySelector('nav').offsetHeight)+24)+'px':''}catch(e){}}
 function rCtrl(lo,hi,side,label){const k='reps'+(side||''),cur=D[k],a=Math.max(1,lo-2),b=hi+2,xs=[];for(let i=a;i<=b;i++)xs.push(i);const out=cur!=null&&(cur<a||cur>b);return`<div class="lbl">${label?'<b style="color:var(--ink)">'+label+'</b> – Wiederholungen':'Wiederholungen – tippe an, wie viele du geschafft hast'}</div><div class="chips reps">${xs.map(v=>`<button class="chip" data-act="reps" data-side="${side||''}" data-v="${v}" aria-pressed="${cur===v}">${v}</button>`).join('')}</div><div class="row" style="margin-top:8px"><span class="sub">Andere Zahl:</span><input id="rIn${side||''}" class="small" inputmode="numeric" value="${out?esc(cur):''}" aria-label="Andere Anzahl Wiederholungen ${label||''}"></div>`}
 
+/* ---------- Übungen im Verlauf: geschätzte Kraft, Gewicht und Wiederholungen ----------
+   Geschätzte Kraft = bester Satz eines Trainings nach Epley, mit Reserve: Gewicht × (1 + (Wdh. + Reserve) / 30).
+   Wiederholungen werden bei Obergrenze + 3 gedeckelt, weil die Formel bei vielen Wiederholungen überschätzt
+   (z. B. ein 20er-Kalibriersatz beim Latzug). Langhantel als Gesamtgewicht mit Stange, Maschinen mit Scheiben pro Seite. */
+const exEff=(e,w)=>e.type==='bar'?2*w+20:w;
+const exUnit=e=>e.type==='bar'?'kg gesamt':e.type==='plate'?'kg pro Seite':'kg';
+function exSeries(k){const e=EX[k],sets=liveSets().filter(s=>s.ex===k&&s.kind==='work'&&!s.deload&&s.studio!==TRAVEL);let all=bySession(sets);if(!all.length)return null;
+ if(e.machine){const g0=MG(all[0][0].studio);all=all.filter(g=>MG(g[0].studio)===g0)}
+ const cap=e.range[1]+3,pts=all.slice().reverse().map(g=>{const ws=g.map(x=>x.w),top=Math.max(...ws),at=g.filter(x=>x.w===top);
+  return{x:g[0].date,w:exEff(e,top),reps:at.map(x=>x.reps),y:e.type==='bw'?Math.max(...g.map(x=>x.reps)):Math.max(...g.map(x=>exEff(e,x.w)*(1+Math.min(cap,x.reps+(x.rir!=null?x.rir:0))/30)))}});
+ return{k,e,pts,studio:all[0][0].studio}}
+function exTrend(S0){const p=S0.pts,n=p.length;if(n<2)return{n};const span=daysBetween(p[0].x,p[n-1].x),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const a=n>=4?avg([p[0].y,p[1].y]):p[0].y,b=n>=4?avg([p[n-1].y,p[n-2].y]):p[n-1].y,pct=100*(b/a-1);let wk=null;
+ if(n>=3&&span>=21){const xs=p.map(q=>daysBetween(p[0].x,q.x)/7),ys=p.map(q=>q.y),mx=avg(xs),my=avg(ys);let nu=0,de=0;xs.forEach((x,i)=>{nu+=(x-mx)*(ys[i]-my);de+=(x-mx)**2});if(de>0)wk=100*nu/de/my}
+ return{n,span,pct,wk}}
+function exChart(S0){const p=S0.pts,e=S0.e,bw=e.type==='bw';if(p.length<2)return'<p class="sub">Die Kurven erscheinen ab dem zweiten Training dieser Übung.</p>';
+ const W=320,L=36,R=10,T1=8,H1=bw?0:112,G=bw?14:26,H2=78,B=20,H=T1+H1+G+H2+B,sp=daysBetween(p[0].x,p[p.length-1].x),X=i=>L+(W-L-R)*(sp>0?daysBetween(p[0].x,p[i].x)/sp:i/(p.length-1));
+ const f1=v=>fmt(Math.round(v*10)/10);let h='';
+ if(!bw){const vs=p.flatMap(q=>[q.y,q.w]),mn=Math.min(...vs),mx=Math.max(...vs),pd=(mx-mn)*.12||1,lo=mn-pd,hi=mx+pd,Y=v=>T1+H1*(1-(v-lo)/(hi-lo));
+  let st='';p.forEach((q,i)=>{st+=(i?' '+X(i).toFixed(1)+','+Y(p[i-1].w).toFixed(1)+' ':'')+X(i).toFixed(1)+','+Y(q.w).toFixed(1)});
+  h+=`<line class="gr" x1="${L}" x2="${W-R}" y1="${Y(mx).toFixed(1)}" y2="${Y(mx).toFixed(1)}"/><line class="gr" x1="${L}" x2="${W-R}" y1="${Y(mn).toFixed(1)}" y2="${Y(mn).toFixed(1)}"/><text x="0" y="${(Y(mx)+4).toFixed(1)}">${esc(f1(mx))}</text><text x="0" y="${(Y(mn)+4).toFixed(1)}">${esc(f1(mn))}</text>
+  <polyline class="wl" points="${st}"/><polyline class="ln" points="${p.map((q,i)=>X(i).toFixed(1)+','+Y(q.y).toFixed(1)).join(' ')}"/>${p.map((q,i)=>`<circle class="dt" cx="${X(i).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="3"/>`).join('')}`}
+ const y0=T1+H1+G,rs=p.flatMap(q=>q.reps),lo2=Math.min(e.range[0],...rs)-1,hi2=Math.max(e.range[1],...rs)+1,Y2=v=>y0+H2*(1-(v-lo2)/(hi2-lo2));
+ h+=`<rect class="band" x="${L}" y="${Y2(e.range[1]).toFixed(1)}" width="${W-L-R}" height="${(Y2(e.range[0])-Y2(e.range[1])).toFixed(1)}"/><text x="0" y="${(Y2(e.range[1])+4).toFixed(1)}">${e.range[1]}</text><text x="0" y="${(Y2(e.range[0])+4).toFixed(1)}">${e.range[0]}</text><text x="${L}" y="${(y0-5).toFixed(1)}" class="lb">Wiederholungen je Satz</text>`;
+ p.forEach((q,i)=>{const n=q.reps.length;q.reps.forEach((r,j)=>{h+=`<circle class="rp${j===0?' r1':''}" cx="${(X(i)+(j-(n-1)/2)*5).toFixed(1)}" cy="${Y2(r).toFixed(1)}" r="2.8"/>`})});
+ h+=`<text x="${L}" y="${H-4}">${esc(dShort(p[0].x))}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(dShort(p[p.length-1].x))}</text>`;
+ return`<svg class="chart exch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${esc(e.name)}">${h}</svg>${bw?'':`<p class="leg"><span class="k1"></span>geschätzte Kraft <span class="k2"></span>Arbeitsgewicht (${esc(exUnit(e))})</p>`}<p class="sub" style="margin:2px 0 0">Punkte = Wiederholungen je Satz (Satz 1 rot), Band = Zielbereich. Erreichen die Sätze den oberen Rand, steigt das Gewicht und die Punkte fallen wieder – so soll es aussehen.</p>`}
+function exHead(S0){const p=S0.pts,e=S0.e;if(e.type==='bw'||p.length<2)return'';const T=exTrend(S0),f1=v=>fmt(Math.round(v*10)/10),u=exUnit(e);
+ return`<p class="exh"><b>${esc(f1(p[p.length-1].y))} ${esc(u)}</b> geschätzte Kraft · Start ${esc(f1(p[0].y))} · <b class="${T.pct>=0?'up':'dn'}">${T.pct>=0?'+':'−'}${esc(f1(Math.abs(T.pct)))} %</b> seit ${esc(dShort(p[0].x))}${T.wk!=null?` · ${T.wk>=0?'+':'−'}${esc(f1(Math.abs(T.wk)))} % pro Woche`:''}</p>`}
+function exCompare(list){const rows=list.map(S0=>({S0,T:exTrend(S0)})),ok=rows.filter(r=>r.T.n>=2&&r.S0.e.type!=='bw'),few=rows.filter(r=>!(r.T.n>=2&&r.S0.e.type!=='bw'));if(!ok.length)return'';
+ const val=r=>r.T.wk!=null?r.T.wk:r.T.pct;ok.sort((a,b)=>val(b)-val(a));const anyWk=ok.some(r=>r.T.wk!=null),m=Math.max(4,...ok.map(r=>Math.abs(val(r))));
+ const young=ok.every(r=>r.T.n<4||r.T.span<21);
+ return`<div class="card"><h2>Wo du am schnellsten zulegst</h2><p class="sub">Veränderung deiner geschätzten Kraft je Übung – Gewicht und Wiederholungen zusammen in einer Zahl. ${anyWk?'Ab 3 Wochen Daten: Tempo pro Woche, sonst seit dem ersten Training.':'Seit dem ersten Training; ab 3 Wochen Daten zeigt die App das Tempo pro Woche.'}</p>${young?'<p class="note" style="margin:6px 0">Nach 1–2 Trainings schwanken die Werte noch stark (Kalibrierung, Tagesform, Muskelkater). Aussagekräftig wird der Vergleich nach etwa 3–4 Wochen.</p>':''}
+ <div class="exc">${ok.map(r=>{const v=val(r),w=Math.min(50,50*Math.abs(v)/m);return`<button class="exrow" data-act="hx" data-v="${r.S0.k}"><span class="n">${esc(r.S0.e.name)}</span><span class="b"><i class="${v>=0?'p':'m'}" style="${v>=0?'left:50%':'right:50%'};width:${w.toFixed(1)}%"></i></span><span class="v">${v>=0?'+':'−'}${esc(fmt(Math.round(Math.abs(v)*10)/10))} %${r.T.wk!=null?'/Wo.':''}</span></button>`}).join('')}</div>${few.length?`<p class="sub" style="margin:6px 0 0">Noch kein Vergleich (erst 1 Training${few.some(r=>r.S0.e.type==='bw')?' oder ohne Gewicht':''}): ${esc(few.map(r=>r.S0.e.name).join(', '))}</p>`:''}</div>`}
 function viewHist(){
 const sets=liveSets(),exs=Object.keys(EX).filter(k=>sets.some(s=>s.ex===k&&s.kind==='work'));
 const ses=liveSessions();
 if(!exs.length)return`<div class="card"><h2>Verlauf</h2><p class="sub">Noch keine Einträge. Nach deinem ersten Training siehst du hier jede Übung mit Kraftkurve, Gewicht und Wiederholungen.</p></div>`;
-let h=levelCard(true)+`<div class="card"><h2>Trainings</h2><p class="sub">${ses.length} gespeichert · im Schnitt ${ses.length?Math.round(ses.reduce((a,s)=>a+(s.min||0),0)/ses.length):0} Minuten</p><table><thead><tr><th>Datum</th><th>Einheit</th><th>Studio</th><th>Dauer</th></tr></thead><tbody>${ses.slice(0,8).map(s=>`<tr><td>${esc(dShort(s.date))}</td><td>${esc(s.type)}${s.deload?' · E':''}</td><td>${esc(String(s.studio||'').replace('McFit ',''))}</td><td>${esc(s.min)} min</td></tr>`).join('')}</tbody></table></div><div class="card"><h2>Übungen</h2><p class="sub">Die Kurve zeigt dein geschätztes Maximalgewicht pro Training. Bei Maschinen nur aus dem zuletzt genutzten Studio, weil die Geräte sich unterscheiden.</p>`;
-for(const k of exs){const all=bySession(sets.filter(s=>s.ex===k&&s.kind==='work'));const l=all[0];const ch=EX[k].machine?all.filter(g=>MG(g[0].studio)===MG(l[0].studio)):all;const pts=ch.filter(g=>!g[0].deload).slice().reverse().map(g=>({x:g[0].date,y:EX[k].type==='bw'?Math.max(...g.map(x=>x.reps)):e1rm(g)}));
+let h=levelCard(true)+`<div class="card"><h2>Trainings</h2><p class="sub">${ses.length} gespeichert · im Schnitt ${ses.length?Math.round(ses.reduce((a,s)=>a+(s.min||0),0)/ses.length):0} Minuten</p><table><thead><tr><th>Datum</th><th>Einheit</th><th>Studio</th><th>Dauer</th></tr></thead><tbody>${ses.slice(0,8).map(s=>`<tr><td>${esc(dShort(s.date))}</td><td>${esc(s.type)}${s.deload?' · E':''}</td><td>${esc(String(s.studio||'').replace('McFit ',''))}</td><td>${esc(s.min)} min</td></tr>`).join('')}</tbody></table></div>`+exCompare(exs.map(exSeries).filter(Boolean))+`<div class="card"><h2>Übungen</h2><p class="sub">Tippe eine Übung an: oben deine geschätzte Kraft und das Arbeitsgewicht, unten die Wiederholungen je Satz. Bei Maschinen nur aus dem zuletzt genutzten Studio, weil die Geräte sich unterscheiden.</p>`;
+for(const k of exs){const all=bySession(sets.filter(s=>s.ex===k&&s.kind==='work'));const l=all[0];const S0=exSeries(k);
 const notes=Object.values(S.notes).filter(n=>n&&!n.deleted&&n.ex===k&&n.text);
-h+=`<details class="hist"><summary>${esc(EX[k].name)}<span>${esc(dShort(l[0].date))} · ${esc(setsText(l,'/'))}</span></summary>${chart(pts,'Geschätztes Maximalgewicht in kg'+(EX[k].type==='plate'||EX[k].type==='bar'?' pro Seite':'')+(EX[k].machine?' · '+String(l[0].studio).replace('McFit ',''):''))}
+h+=`<details class="hist" id="hx-${k}"><summary>${esc(EX[k].name)}<span>${esc(dShort(l[0].date))} · ${esc(setsText(l,'/'))}</span></summary>${S0?exHead(S0)+exChart(S0):''}
 <table><thead><tr><th>Datum</th><th>Studio</th><th>Gewicht × Wdh.</th></tr></thead><tbody>${all.slice(0,12).map(g=>`<tr><td>${esc(dShort(g[0].date))}</td><td>${esc(String(g[0].studio||'').replace('McFit ',''))}</td><td>${esc(setsText(g))}${g[g.length-1].rir!=null?' · Res. '+esc(g[g.length-1].rir):''}${g[0].deload?' · Entl.':''}</td></tr>`).join('')}</tbody></table>${notes.map(n=>`<div class="note">Notiz ${esc(n.studio==='alle'?'':'('+n.studio+')')}: ${esc(n.text)}</div>`).join('')}</details>`}
 return h+'</div>'}
 
@@ -1467,6 +1505,7 @@ if(act==='qstart'){const r=quickPlan(QK.T,QK.at,P.gymWay,v);if(r.gym){DO.quick=f
 if(act==='drink'){P.drink=v==='1';saveLocal();render();return}
 if(act==='kg-set'){const[n,by]=String(v).split('|'),L=LV.find(l=>l.n===+n),ser=kraftSeries();if(L&&ser.length&&/^\d{4}-\d\d-\d\d$/.test(by)){P.kgoal={n:L.n,k:L.k,k0:ser[ser.length-1].y,from:today(),by};saveLocal();render()}return}
 if(act==='kg-del'){P.kgoal=null;saveLocal();render();return}
+if(act==='hx'){const d=document.getElementById('hx-'+v);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30)}return}
 if(act==='later'){if(A){navPush();laterEx()}return}
 if(act==='swap'){if(A&&A.steps[A.idx]){const to=v,w=+b.dataset.w||0;if(EX[to])swapEx(A.steps[A.idx].ex,to,w)}return}
 if(act==='wk-reset'){P.week={};go();return}
