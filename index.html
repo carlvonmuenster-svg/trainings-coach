@@ -327,7 +327,7 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
 const PLAN_DOC='https://claude.ai/artifact/Nb8pgfojinHMik3CV4m377';
 const TRAVEL='Unterwegs';const STUDIOS=['McFit Leipzig','McFit Berlin-Heinersdorf','McFit Wuppertal','McFit Braunschweig','John Reed',TRAVEL];
 const STUDIO_SUB={'McFit Braunschweig':{tri:{to:'trioh',why:'Trizepsmaschine gibt es hier nicht – stattdessen Trizepsdrücken über Kopf am Kabel. Das dehnt den langen Trizepskopf besonders gut.'}}};
-const STUDIO_SET={'McFit':{fly:'Sitzhöhe Stufe 7 · Gewicht in 5-kg-Schritten',lat:'Stufe 4 · Gewicht in 5-kg-Schritten',tri:'Stufe 4 · sitzend, Griffe nach unten drücken (Dip-Bewegung)'},'McFit Wuppertal':{tri:'Hier ist der Sitz anders eingestellt: so einstellen, dass die Griffe auf Brusthöhe liegen, und die Stufe unten als Notiz speichern'}};
+const STUDIO_SET={'McFit':{fly:'Sitzhöhe Stufe 7 · Gewicht in 5-kg-Schritten',lat:'Stufe 4 · Gewicht in 5-kg-Schritten',revfly:'Stufe 5 · Gewicht in 5-kg-Schritten',tri:'Stufe 4 · sitzend, Griffe nach unten drücken (Dip-Bewegung)'},'McFit Wuppertal':{tri:'Hier ist der Sitz anders eingestellt: so einstellen, dass die Griffe auf Brusthöhe liegen, und die Stufe unten als Notiz speichern'}};
 const MG=st=>/^McFit /.test(st||'')?'McFit':st;
 const studioSet=ex=>{const st=A?A.studio:P.studio;return(STUDIO_SET[st]||{})[ex]||(STUDIO_SET[MG(st)]||{})[ex]||''};
 function studioNote(){const m=STUDIO_SUB[P.studio];if(!m)return'';return`<div class="note" style="margin:0 0 12px">${Object.keys(m).map(k=>esc(String(P.studio).replace('McFit ','In ')+': '+m[k].why)).join('<br>')}</div>`}
@@ -1332,7 +1332,7 @@ return h}
 
 function noteKey(ex,studio){return ex+'__'+(EX[ex].machine?String(studio).replace(/[^A-Za-z0-9]/g,''):'alle')}
 /* Geräte-Einstellung (z. B. Sitzstufe) gut sichtbar: oben in der Übung und in der Pause vor einer neuen Übung */
-function setupParts(ex){const e=EX[ex],set=studioSet(ex)||e.set||'',note=A?noteOf(ex,A.studio):'';const[main,...rest]=set.split(' · ');return{main,rest:rest.join(' · '),note}}
+function setupParts(ex){const e=EX[ex],set=studioSet(ex)||e.set||'';let note=A?noteOf(ex,A.studio):'';const[main,...rest]=set.split(' · '),nz=x=>String(x||'').toLowerCase().replace(/[^a-z0-9äöü]/g,'');if(note&&nz(note)===nz(main))note='';return{main,rest:rest.join(' · '),note}}
 function setupBox(ex){const q=setupParts(ex);if(!q.main&&!q.note)return'';return`<div class="setup">${q.main?`<div class="sm">⚙️ ${esc(q.main)}</div>`:''}${q.rest?`<div class="sr">${esc(q.rest)}</div>`:''}${q.note?`<div class="sn">📝 ${esc(q.note)}</div>`:''}</div>`}
 function noteOf(ex,studio){const n=S.notes[noteKey(ex,studio)];return n&&!n.deleted&&n.text?n.text:''}
 function noteBox(ex){const k=noteKey(ex,A.studio),t=noteOf(ex,A.studio),where=EX[ex].machine?A.studio:'alle Studios';
