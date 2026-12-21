@@ -1454,7 +1454,7 @@ const fastDoneEver=()=>((D.fast&&D.fast.hist)||[]).some(h=>h.total>0&&h.ok/h.tot
 
 /* ---------- Oberfläche: Grundlagen ---------- */
 const $=s=>document.querySelector(s);
-let V={tab:'heute',view:null,arg:null},HIST=[],SHEET=null,SUM=null,OB=null,RG={},TT=null,WL=null,actx=null,primed=false,FORM={};
+let V={tab:'heute',view:null,arg:null},HIST=[],SHEET=null,SUM=null,OB=null,RG={},TT=null,WL=null,actx=null,primed=false,sprimed=false,FORM={};
 const KAL=new URL('../kalender/',location.href).href;
 const standalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1470,10 +1470,11 @@ function renderSheet(){const s=$('#sheet');if(!s)return;if(!SHEET){s.hidden=true
 function confirmBox(title,text,yesLabel,act,arg,danger){sheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn ${danger?'danger':'pri'}" data-act="${act}" data-arg="${esc(arg||'')}">${esc(yesLabel)}</button><button class="btn sec" data-act="sclose">Abbrechen</button>`)}
 
 /* Ton, Stimme, Bildschirm */
-/* Ansagen und Töne sollen Musik/Podcasts (Spotify usw.) nicht anhalten, sondern sich darüber legen (iOS 16.4+: Audio Session API) */
+/* Töne (Web Audio, „ambient“) legen sich über Musik/Podcasts. Die iPhone-Stimme (speechSynthesis) hält Spotify & Co. dagegen an
+   und iOS startet sie nicht wieder – deshalb die Stimme nur „anwärmen“, wenn Ansagen wirklich an sind. */
 function mixAudio(){try{const a=navigator.audioSession;if(a&&a.type!=='ambient')a.type='ambient'}catch(e){}}
 mixAudio();
-function prime(){mixAudio();if(primed)return;primed=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function prime(){mixAudio();if(!primed){primed=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}}if(!sprimed&&D.set&&D.set.voice&&!(D.A&&D.A.mute)){sprimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
 function beep(n){if(!D.set.sound)return;mixAudio();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();for(let i=0;i<(n||1);i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.28;o.frequency.value=i===(n||1)-1?988:784;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.25)}}catch(e){}}
 function say(t){if(!D.set.voice||!t||(D.A&&D.A.mute))return;mixAudio();try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;s.cancel();s.speak(u)}catch(e){}}
 async function wake(on){try{if(on){if(!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');if(WL&&WL.addEventListener)WL.addEventListener('release',()=>{WL=null})}}else if(WL){const w=WL;WL=null;await w.release()}}catch(e){WL=null}}
@@ -1866,7 +1867,7 @@ function viewRemind(){const p=prof(),days=(p.days||[]).slice().sort(),hhmm=(p.ti
  h+=`<p class="sub tiny">Uhrzeit geändert? Den alten Termin im Kalender löschen und den neuen hier eintragen.</p></div><div class="card"><h3>Wiegen</h3><a class="btn sec" href="${KAL}waage-${DAYCODE[D.set.weighDay||0]}.ics" target="_blank" rel="noopener">Jeden ${esc(WDL[D.set.weighDay||0])} um 8 Uhr erinnern</a></div>`;
  if(medsOn()&&D.set.meds.times)h+=`<div class="card"><h3>💊 ${esc(D.set.meds.name||'Tabletten')}</h3>${D.set.meds.slots.map(s=>D.set.meds.times[s]?`<a class="btn sec" href="${KAL}tabletten-${D.set.meds.times[s].replace(':','')}.ics" target="_blank" rel="noopener">Täglich ${esc(D.set.meds.times[s])} Uhr erinnern</a>`:'').join('')}</div>`;
  if('setAppBadge' in navigator)h+=`<div class="card">${toggle('badge',D.set.badge,'Zahl am App-Symbol','Zeigt, wie viele Krafttrainings diese Woche noch offen sind. Dein iPhone fragt einmal nach Mitteilungen – die App schickt aber keine.')}</div>`;return h}
-function viewDisplay(){return`<div class="card">${toggle('voice',D.set.voice,'Sprachansagen','Sagt Gewicht, Wiederholungen und Pausen an – am besten mit Kopfhörern')}${D.set.voice?'<button class="link" data-act="voicetest">Probe hören</button>':''}${toggle('sound',D.set.sound,'Signalton','Kurzer Ton, wenn die Pause oder eine Halteübung vorbei ist')}${D.set.sound?'<button class="link" data-act="soundtest">Ton testen</button>':''}${toggle('drink',drinkOn(),'Trinkerinnerungen','Beim Training etwa alle 15 Minuten ein kurzer Hinweis – immer beim Übungswechsel')}${toggle('big',D.set.big,'Große Schrift','')}<h3>Farben</h3>${chipsSel('theme',[['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],D.set.theme||'auto')}<p class="sub tiny">Ist das iPhone stumm geschaltet, sind auch Ton und Ansagen stumm.</p></div>`}
+function viewDisplay(){return`<div class="card">${toggle('voice',D.set.voice,'Sprachansagen','Sagt Gewicht, Wiederholungen und Pausen an – am besten mit Kopfhörern')}${D.set.voice?'<button class="link" data-act="voicetest">Probe hören</button><p class="sub">Hörst du dabei Musik auf dem Handy? Dann die Ansagen lieber aus: Die Stimme hält die Musik an. Der Signalton läuft über die Musik.</p>':''}${toggle('sound',D.set.sound,'Signalton','Kurzer Ton, wenn die Pause oder eine Halteübung vorbei ist')}${D.set.sound?'<button class="link" data-act="soundtest">Ton testen</button>':''}${toggle('drink',drinkOn(),'Trinkerinnerungen','Beim Training etwa alle 15 Minuten ein kurzer Hinweis – immer beim Übungswechsel')}${toggle('big',D.set.big,'Große Schrift','')}<h3>Farben</h3>${chipsSel('theme',[['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],D.set.theme||'auto')}<p class="sub tiny">Ist das iPhone stumm geschaltet, sind auch Ton und Ansagen stumm.</p></div>`}
 function viewProfile(){const p=prof(),j=p.joints||{};return`<div class="card form"><label>Name<input id="pfname" value="${esc(p.name||'')}" autocomplete="off"></label><label>Trainingspartner (für „Bescheid geben“)<input id="pfpartner" value="${esc(D.set.partner||'')}" autocomplete="off"></label><label>Geburtsjahr<input id="pfby" inputmode="numeric" value="${esc(p.by||'')}"></label><label>Größe (cm, für den BMI)<input id="pfh" inputmode="numeric" value="${esc(p.h||'')}" placeholder="z. B. 168"></label><label>Geburtstag (TT.MM.)<input id="pfbday" inputmode="numeric" value="${p.bday?esc(p.bday.slice(3)+'.'+p.bday.slice(0,2)+'.'):''}" placeholder="TT.MM."></label><button class="btn pri" data-act="pf-save">Speichern</button></div>
  <div class="card"><h3>Mein Warum</h3><p class="sub tiny">Wofür willst du fit und stark bleiben? Steht oben auf deiner Startseite.</p><div class="chips">${WHY.map(w=>`<button class="chip" data-act="pfwhy" data-arg="${esc(w)}" aria-pressed="${(p.why||[]).includes(w)}">${esc(w)}</button>`).join('')}</div></div>
  <div class="card"><h3>Startgewichte für</h3>${chipsSel('pfsex',[['f','Frau'],['m','Mann']],p.sex||'f')}<h3>Lieblingsbewegung</h3>${chipsSel('pfout',Object.entries(OUTDOOR),p.outdoor||'walk')}<h3>Erhöhter Blutdruck oder Blutdruck-Medikamente?</h3>${chipsSel('pfbp',[['ja','Ja'],['nein','Nein'],['?','Weiß nicht']],p.bp||'?')}<h3>Beschwerden</h3><div class="chips">${[['knee','Knie'],['back','Rücken'],['shoulder','Schulter']].map(([k,l])=>`<button class="chip" data-act="pfjoint" data-arg="${k}" aria-pressed="${!!j[k]}">${l}</button>`).join('')}</div><p class="sub tiny">Bei Beschwerden tauscht die App passende Übungen automatisch aus.</p></div>`}
@@ -2773,7 +2774,7 @@ Object.assign(ACT,{
 'ms-edit':ex=>{const e=EX[ex];if(!e)return;sheet(`<h2>⚙️ Einstellung merken</h2><p class="sub">${esc(e.name)} · ${esc(EQ().name)}. Zum Beispiel Sitzstufe, Lehne oder Griff – steht dann groß bei der Übung.</p><label class="form">Einstellung<input id="msIn" value="${esc(msetOf(ex))}" placeholder="z. B. Sitz Stufe 4, Lehne 2" autocomplete="off" maxlength="80"></label><button class="btn pri" data-act="ms-save" data-arg="${ex}">Speichern</button>${msetOf(ex)?`<button class="btn ghost" data-act="ms-del" data-arg="${ex}">Löschen</button>`:''}<button class="btn ghost" data-act="sclose">Abbrechen</button>`);setTimeout(()=>{const i=$('#msIn');if(i)i.focus()},80)},
 'ms-save':ex=>{const v=String(val('msIn')||'').trim().slice(0,80);D.mset=D.mset||{};if(v)D.mset[msetKey(ex)]=v;else delete D.mset[msetKey(ex)];save();SHEET=null;render();toast(v?'Gemerkt ✓':'Gelöscht.')},
 'ms-del':ex=>{if(D.mset)delete D.mset[msetKey(ex)];save();SHEET=null;render();toast('Gelöscht.')},
-'s-mute':()=>{const A=D.A;if(!A)return;A.mute=!A.mute;if(A.mute){try{speechSynthesis.cancel()}catch(e){}}save();render();toast(A.mute?'Ansagen für dieses Training aus.':'Ansagen wieder an.')}
+'s-mute':()=>{const A=D.A;if(!A)return;A.mute=!A.mute;if(A.mute){try{speechSynthesis.cancel()}catch(e){}}else prime();save();render();toast(A.mute?'Ansagen für dieses Training aus.':'Ansagen wieder an.')}
 });
 
 /* Gerät besetzt: diese Übung zurückstellen – erst die nächste Übung, danach automatisch zurück */
@@ -3086,7 +3087,7 @@ Object.assign(ACT,{
 'fch-clear-ok':()=>{D.fch.peers={};save();SHEET=null;render()}
 });
 
-const APPV='8d73b7d7ae';
+const APPV='4ba639895c';
 init();
 </script>
 <script>
