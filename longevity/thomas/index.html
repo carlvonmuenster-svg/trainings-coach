@@ -1488,7 +1488,9 @@ function prime(){mixAudio();if(!primed){primed=true;try{actx=actx||new(window.Au
 function beep(n){if(!D.set.sound)return;mixAudio();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();for(let i=0;i<(n||1);i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.28;o.frequency.value=i===(n||1)-1?988:784;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.25)}}catch(e){}}
 function say(t){if(!D.set.voice||!t||(D.A&&D.A.mute))return;mixAudio();try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;s.cancel();s.speak(u)}catch(e){}}
 async function wake(on){try{if(on){if(!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');if(WL&&WL.addEventListener)WL.addEventListener('release',()=>{WL=null})}}else if(WL){const w=WL;WL=null;await w.release()}}catch(e){WL=null}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(D.A)wake(true);updateBadge();render()}});
+/* Nach mehr als 15 Minuten im Hintergrund: wieder „Heute“, ganz oben – dort steht das Training (nicht mitten im Training) */
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}if(document.visibilityState==='visible'){const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(D.A)wake(true);updateBadge();if(away>=15*60000&&!D.A&&!OB&&D.prof){HIST.length=0;V={tab:'heute',view:null,arg:null};SHEET=null;render();try{window.scrollTo(0,0)}catch(e){}return}render()}});
 
 /* App-Symbol-Zahl */
 function updateBadge(){try{if(!('setAppBadge' in navigator)||!D.prof)return;if(!D.set.badge){navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{});return}
@@ -3223,7 +3225,7 @@ Object.assign(ACT,{
 'vault-later':()=>{D.vaultLater=addDays(today(),3);save();render();toast('Findest du jederzeit unter Mehr › Gesundheit › Blutwerte.')}
 });
 
-const APPV='4297f2dae9';
+const APPV='46f4f55e44';
 init();
 </script>
 <script>
