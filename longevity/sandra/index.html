@@ -973,7 +973,7 @@ const LAB_INFO={chol:'Alle Blutfette zusammen.',ldl:'Das „schlechte“ Cholest
 const LAB_CAT=[
  {g:'Großes Blutbild',id:'cbc',items:[['hb','Hämoglobin','g/dl','Roter Blutfarbstoff – transportiert Sauerstoff.'],['hkt','Hämatokrit','%','Anteil der Blutzellen am Blut.'],['ery','Erythrozyten','Mio/µl','Rote Blutkörperchen.'],['leuko','Leukozyten','Tsd/µl','Weiße Blutkörperchen – Abwehr.'],['thrombo','Thrombozyten','Tsd/µl','Blutplättchen – Blutgerinnung.'],['mcv','MCV','fl','Größe der roten Blutkörperchen.'],['mch','MCH','pg','Farbstoff pro rotem Blutkörperchen.'],['mchc','MCHC','g/dl','Farbstoff-Konzentration in den roten Blutkörperchen.'],['neutro','Neutrophile','%','Teil der weißen Blutkörperchen.'],['lympho','Lymphozyten','%','Teil der weißen Blutkörperchen.'],['mono','Monozyten','%','Teil der weißen Blutkörperchen.'],['eos','Eosinophile','%','Teil der weißen Blutkörperchen.'],['baso','Basophile','%','Teil der weißen Blutkörperchen.']]},
  {g:'Niere, Leber, Schilddrüse',id:'organ',items:[['krea','Kreatinin','mg/dl','Zeigt, wie gut die Nieren filtern.'],['egfr','eGFR','ml/min','Geschätzte Nierenleistung.'],['got','GOT (AST)','U/l','Leber- und Muskelwert.'],['gpt','GPT (ALT)','U/l','Leberwert.'],['ggt','Gamma-GT','U/l','Leberwert, reagiert auch auf Alkohol.'],['harns','Harnsäure','mg/dl','Abbauprodukt – zu viel kann Gicht machen.'],['tsh','TSH','mU/l','Steuerhormon der Schilddrüse.']]},
- {g:'Weitere Werte',id:'more',items:[['ferr','Ferritin','ng/ml','Eisenspeicher.'],['b12','Vitamin B12','pg/ml','Wichtig für Nerven und Blutbildung.'],['crp','CRP','mg/l','Entzündungswert.'],['lpa','Lipoprotein (a)','nmol/l','Erblich bedingter Blutfettwert – meist einmal im Leben messen.'],['kalium','Kalium','mmol/l','Mineralstoff für Herz und Muskeln.'],['natrium','Natrium','mmol/l','Mineralstoff, Wasserhaushalt.'],['psa','PSA','ng/ml','Prostatawert.','m']]}];
+ {g:'Weitere Werte',id:'more',items:[['omega3i','Omega-3-Index','%','Anteil von EPA und DHA in den roten Blutkörperchen. Schützender Bereich laut Labor: 8 bis 11 %. Nachmessen frühestens nach 3 bis 4 Monaten.'],['ferr','Ferritin','ng/ml','Eisenspeicher.'],['b12','Vitamin B12','pg/ml','Wichtig für Nerven und Blutbildung.'],['crp','CRP','mg/l','Entzündungswert.'],['lpa','Lipoprotein (a)','nmol/l','Erblich bedingter Blutfettwert – meist einmal im Leben messen.'],['kalium','Kalium','mmol/l','Mineralstoff für Herz und Muskeln.'],['natrium','Natrium','mmol/l','Mineralstoff, Wasserhaushalt.'],['psa','PSA','ng/ml','Prostatawert.','m']]}];
 const DOC_KINDS=['Blutbild','Check-up','Arztbrief','Röntgen / MRT','Rezept','Sonstiges'];
 
 /* ---------- Fasten ---------- */
@@ -3184,7 +3184,7 @@ simple:()=>{D.set.simple=!D.set.simple;save();render();toast(D.set.simple?'Einfa
 'race-log':()=>{const r=prof().race;ACT['act-form']('jog');setTimeout(()=>{const k=document.getElementById('aKm'),dt=document.getElementById('aDate');if(k&&r)k.value=String(r.km).replace('.',',');if(dt&&r&&r.date<=today())dt.value=r.date},0)}
 });
 
-const APPV='f1278a283a';
+const APPV='fd7004dd0b';
 init();
 </script>
 <script>
