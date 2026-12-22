@@ -638,7 +638,7 @@ const COL={sets:'sets',sessions:'sessions',bw:'bodyweight',notes:'notes',runs:'r
 const EMPTY=()=>({sets:{},sessions:{},bw:{},notes:{},runs:{},settings:{}});
 const PWA=!(window.claude&&window.claude.use);
 let S=EMPTY(),pend=[],P={studio:STUDIOS[0],neg:'lh',tab:'train',sel:null,voice:true,tone:true,cvoice:false,cscan:false,abs:'m',ab2:'p',week:{},ill:null,travel:{db:20,bench:true,cable:false,bar:false,back:false,mach:{},gym:'1',at:null,det:null}},A=null,SUM=null,D=null,db=null,tts=null,sync='lokal',msg='',NE=null,A3O={},PV=null,RV='schraeg',DO={},REC=null;
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(EMPTY(),j.S||{});SV++;pend=j.pend||[];P=Object.assign(P,j.P||{});P.travel=Object.assign({db:20,bench:true,cable:false,bar:false,back:false,mach:{},gym:'1',at:null,det:null},P.travel||{});if(!P.travel.mach)P.travel.mach={};if(P.vac&&!(P.vac.to>=today()))P.vac=null;A=j.A||null;SUM=j.SUM||null;if(SUM&&SUM.date!==today())SUM=null}}catch(e){}if(PWA){P.cscan=false;P.cvoice=false}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(EMPTY(),j.S||{});SV++;pend=j.pend||[];P=Object.assign(P,j.P||{});P.travel=Object.assign({db:20,bench:true,cable:false,bar:false,back:false,mach:{},gym:'1',at:null,det:null},P.travel||{});if(!P.travel.mach)P.travel.mach={};if(P.vac&&!(P.vac.to>=today()))vacEnd();A=j.A||null;SUM=j.SUM||null;if(SUM&&SUM.date!==today())SUM=null}}catch(e){}if(PWA){P.cscan=false;P.cvoice=false}}
 let STORE_ERR=false;
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({S,pend,P,A,SUM}));STORE_ERR=false}catch(e){if(PWA){STORE_ERR=true;return}try{const cut=addDays(today(),-240),keep=new Set(pend.map(p=>p[0]+'/'+p[1])),sets={};for(const k in S.sets){const s=S.sets[k];if(s&&(s.date>=cut||keep.has('sets/'+k)))sets[k]=s}localStorage.setItem(LS,JSON.stringify({S:Object.assign({},S,{sets}),pend,P,A,SUM}))}catch(e2){}}}
 function setSync(){if(PWA){pend=[];$('#sync').textContent='offline-fähig · auf diesem iPhone gespeichert';return}const t={ok:'gespeichert',lokal:'nur auf diesem Gerät gespeichert','lädt':'verbinde …',fehler:'offline – lokal gespeichert'}[sync]||sync;$('#sync').textContent=t+(pend.length?' · '+pend.length+' offen':'')}
@@ -855,7 +855,7 @@ return{sid,plan,w,steps,cb,dl}}
 let EST={};
 function estMin(type){const k=[SV,type,P.studio,P.neg,P.ab2,P.ss,today(),JSON.stringify(P.ill),P.studio===TRAVEL?JSON.stringify(P.travel):''].join('|');if(EST.k===k)return EST.v;let v=null;
 try{const b=buildSteps(type);let pd=390;b.steps.forEach((s,i)=>pd+=stepPlan(s,i===b.steps.length-1));v=Math.max(5,Math.round(pd*paceHist()/300)*5)}catch(e){}EST={k,v};return v}
-const estAny=t=>vacOn()?vacMin(t,P.vac.min):estMin(t);
+const estAny=t=>vacOn()?vacMin(t,P.vac.min,P.vac.ss!==false):estMin(t);
 const estTxt=t=>{const m=estAny(t);return m?'ca. '+m+' Min.':''};
 let WL=null;async function wake(on){try{if(on){if(!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');if(WL&&WL.addEventListener)WL.addEventListener('release',()=>{WL=null})}}else if(WL){const w=WL;WL=null;await w.release()}}catch(e){WL=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A)wake(true)});
@@ -867,6 +867,9 @@ let QK={T:null,at:null};
 /* ---------- Urlaubsmodus: jedes Training auf eine feste Zeit, zuerst durch Supersätze im Wechsel (Brust/Rücken, zwei Schulterübungen,
    Bizeps/Trizeps, Bauch/unterer Rücken), erst danach weniger Sätze und zuletzt weniger Übungen. Die Sätze bleiben schwer. ---------- */
 const vacOn=()=>!!(P.vac&&P.vac.to&&P.vac.to>=today());
+const vacTf=()=>vacOn()&&P.vac.ss!==false?ppPair:null;
+/* Urlaub vorbei oder beendet: zurück ins gewohnte Studio */
+function vacEnd(){if(P.vac&&P.vac.prev&&P.studio===TRAVEL)P.studio=P.vac.prev;P.vac=null;EST={};VMC={}}
 const VAC_PAIRS=[['brust','ruecken'],['schulter','schulter'],['bizeps','trizeps'],['bauch','unterruecken']];
 function ppPair(steps){const exs=[...new Set(steps.map(s=>s.ex))],by=ex=>steps.filter(s=>s.ex===ex),ok=ex=>!by(ex).some(s=>s.kind==='probe'),used=new Set(),pairs=[];
  for(const[ga,gb]of VAC_PAIRS){const X=exs.filter(x=>GRP[x]===ga&&!used.has(x)&&ok(x));
@@ -882,13 +885,16 @@ function ppPair(steps){const exs=[...new Set(steps.map(s=>s.ex))],by=ex=>steps.f
   s.rest=nx.ex===s.ex?(EX[s.ex].rest||90):s.ss&&nx.ss===s.ss?(s.ss.split('+')[0]===s.ex?30:90):90});
  return out}
 let VMC={};
-function vacMin(t,m){const k=[SV,t,m,P.studio,P.neg,P.ab2,today(),JSON.stringify(P.ill),P.studio===TRAVEL?JSON.stringify(P.travel):''].join('|');if(VMC[k]!==undefined)return VMC[k];let v=null;try{const q=quickBuild(t,m,ppPair);v=q?q.min:null}catch(e){}VMC={[k]:v};return v}
-function vacBanner(){return`<div class="note" style="margin:10px 0 0">🏖️ <b>Urlaubsmodus</b> bis ${esc(dShort(P.vac.to))} · ca. ${P.vac.min} Min. pro Training, mit Supersätzen <button class="linkbtn" data-act="vac-open">ändern</button></div>`}
-function vacCard(){const m=DO.vacM||45,to=DO.vacTo||addDays(today(),7),a=vacMin('A',m),b=vacMin('B',m);
- return`<div class="card" id="vacCard"><h2>🏖️ Urlaubsmodus</h2><p class="sub">Für die Zeit unterwegs plant die App jedes Training auf deine Zeit: Brust und Rücken, Schultern, Bizeps und Trizeps im Wechsel als Supersätze, mit kurzen Pausen. Reicht die Zeit dann noch nicht, fallen zuerst Sätze weg, Übungen erst ganz zuletzt.</p>
- <p class="sub">Zum Halten deiner Kraft reicht das, solange die Sätze schwer bleiben. Die Urlaubs-Trainings zählen nicht für deine Steigerung und den Kraftindex, weil die Pausen kürzer sind.</p>
+function vacMin(t,m,ss){if(ss===undefined)ss=!P.vac||P.vac.ss!==false;const k=[SV,t,m,ss,P.studio,P.neg,P.ab2,today(),JSON.stringify(P.ill),P.studio===TRAVEL?JSON.stringify(P.travel):''].join('|');if(VMC[k]!==undefined)return VMC[k];let v=null;try{const q=quickBuild(t,m,ss?ppPair:null);v=q?q.min:null}catch(e){}VMC[k]=v;return v}
+function vacBanner(){return`<div class="note" style="margin:10px 0 0">🏖️ <b>Urlaubsmodus</b> bis ${esc(dShort(P.vac.to))} · ca. ${P.vac.min} Min. pro Training${P.studio===TRAVEL?' im kleinen Gym':''}, ${P.vac.ss!==false?'mit Supersätzen':'Übungen nacheinander'} <button class="linkbtn" data-act="vac-open">ändern</button></div>`}
+function vacCard(){const m=DO.vacM||45,to=DO.vacTo||addDays(today(),7),ss=DO.vacSS!==false,tr=!!DO.vacTr,a=vacMin('A',m,ss),b=vacMin('B',m,ss);
+ return`<div class="card" id="vacCard"><h2>🏖️ Urlaubsmodus</h2><p class="sub">Für die Zeit unterwegs plant die App jedes Training auf deine Zeit. Reicht sie nicht, fallen zuerst Sätze weg, Übungen erst ganz zuletzt. Zum Halten deiner Kraft reicht das, solange die Sätze schwer bleiben.</p>
  <div class="lbl">Bis wann?</div><input type="date" id="vacTo" value="${esc(to)}" min="${today()}" style="width:100%;font-size:17px;padding:10px;border-radius:12px;border:1px solid var(--line)">
  <div class="lbl">Wie lange pro Training?</div><div class="chips">${[30,45,60].map(x=>`<button class="chip" data-act="vac-m" data-v="${x}" aria-pressed="${m===x}">${x} Min.</button>`).join('')}</div>
+ <div class="lbl">Wo trainierst du?</div><div class="chips"><button class="chip" data-act="vac-w" data-v="0" aria-pressed="${!tr}">Normales Studio</button><button class="chip" data-act="vac-w" data-v="1" aria-pressed="${tr}">Kleines Gym / Hotel</button></div>
+ <p class="sub">${tr?'Danach trägst du auf der Startseite ein, welche Geräte es dort gibt – das Training wird daraus gebaut. Nach dem Urlaub stellt die App wieder auf dein Studio um.':'Mit den Geräten deines gewohnten Studios.'}</p>
+ <div class="lbl">Übungen im Wechsel (Supersätze)?</div><div class="chips"><button class="chip" data-act="vac-ss" data-v="1" aria-pressed="${ss}">Ja, spart Zeit</button><button class="chip" data-act="vac-ss" data-v="0" aria-pressed="${!ss}">Nein, nacheinander</button></div>
+ <p class="sub">${ss?'Brust und Rücken, Schultern, Bizeps und Trizeps abwechselnd, kurze Pausen. Weil die Pausen kürzer sind, zählen diese Trainings nicht für deine Steigerung und den Kraftindex.':'Jede Übung für sich mit normalen Pausen – dafür weniger Sätze. Diese Trainings zählen ganz normal.'}</p>
  <p class="sub">Damit: Einheit A ca. ${a||'–'} Min., Einheit B ca. ${b||'–'} Min.</p>
  <button class="go" style="margin-top:8px" data-act="vac-on">${vacOn()?'Übernehmen':'Urlaubsmodus starten'}</button>
  <button class="linkbtn" style="display:block;margin:8px auto 0" data-act="vac-close">Abbrechen</button>${vacOn()?'<button class="linkbtn" style="display:block;margin:4px auto 0" data-act="vac-off">Urlaubsmodus beenden</button>':''}</div>`}
@@ -906,7 +912,7 @@ function quickBuild(type,budget,tf){const b=buildSteps(type),full=b.steps,T=st=>
  for(const c of C){const st=T(make(c[0],c[1],c[2])),m=stepsSec(st,3)/60;if(m<=budget)return Object.assign({},b,{steps:st,min:Math.max(5,Math.round(m)),full:false,drop:exs.filter(x=>!c[0].includes(x))})}
  return null}
 function quickPlan(T,at,way,type){const ls=liveSessions()[0],done=!!(ls&&ls.date===today()),yday=!!(ls&&ls.date===addDays(today(),-1)),travel=at==='gym'?0:2*(way||0)+5,net=T-travel,full=estMin(type)||60;
- const r={T,at,travel,net,type,done,yday,gym:null};if(!done&&net>=(at==='gym'?10:15))r.gym=quickBuild(type,net+(net>=full?2:0),vacOn()?ppPair:null);return r}
+ const r={T,at,travel,net,type,done,yday,gym:null};if(!done&&net>=(at==='gym'?10:15))r.gym=quickBuild(type,net+(net>=full?2:0),vacTf());return r}
 function quickCard(sel){const q=QK,way=P.gymWay||null;let h=`<div class="card"><h2>⏱️ Wenig Zeit?</h2><p class="sub">Sag, wie viel Zeit du hast – die App kürzt das Training passend oder sagt dir, was mehr bringt.</p>
 <div class="lbl">Wie viel Zeit hast du insgesamt?</div><div class="chips">${[20,30,45,60,75].map(t=>`<button class="chip" data-act="q-t" data-v="${t}" aria-pressed="${q.T===t}">${t} Min.</button>`).join('')}</div>
 <div class="lbl">Wo bist du gerade?</div><div class="chips"><button class="chip" data-act="q-at" data-v="home" aria-pressed="${q.at==='home'}">Zuhause oder unterwegs</button><button class="chip" data-act="q-at" data-v="gym" aria-pressed="${q.at==='gym'}">Schon im Studio</button></div>`;
@@ -921,7 +927,7 @@ function quickCard(sel){const q=QK,way=P.gymWay||null;let h=`<div class="card"><
  return h+`<button class="linkbtn" data-act="q-close">Schließen</button></div>`}
 function startSession(type,q){
 const{sid,plan,w,steps,cb,dl}=q||buildSteps(type);
-wake(true);A={sid,type,studio:P.studio,gym:P.studio===TRAVEL?P.travel.gym:null,start:Date.now(),plan,w,steps,idx:0,done:{},rest:null,deload:dl,quick:q&&!q.full&&!q.vac?q.min:null,vac:q&&q.vac?q.min:null,drinkAt:Date.now(),cbg:cb.step2?0:cb.gap>14?cb.gap:0};SUM=null;D=null;msg='';NE=null;A3O={};PV=null;DO={};HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
+wake(true);A={sid,type,studio:P.studio,gym:P.studio===TRAVEL?P.travel.gym:null,start:Date.now(),plan,w,steps,idx:0,done:{},rest:null,deload:dl,quick:q&&!q.full&&!q.vac?q.min:null,vac:q&&q.vac?q.min:null,vt:!!(q&&(q.vac||q.vt)),drinkAt:Date.now(),cbg:cb.step2?0:cb.gap>14?cb.gap:0};SUM=null;D=null;msg='';NE=null;A3O={};PV=null;DO={};HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
 function warmSets(rule,ex,w){const e=EX[ex],u=(e.type==='plate'||e.type==='bar')?2.5:e.inc;
 if(rule==='first')return[{w:fl(w*.5,e.inc),r:10,rest:60},{w:rd(w*.75,e.inc),r:5,rest:120}];
 if(rule==='second')return[{w:rd(w*.6,u),r:e.type==='db'?8:6,rest:90}];
@@ -969,7 +975,7 @@ function finishNow(){if(!A)return;wake(false);BK.msg='';BK.err='';setTimeout(()=
 const la=lastAct(),late=Date.now()-la>3*3600e3,end=late?la+5*60000:Date.now(),min=Math.max(1,Math.round((end-A.start)/60000));
 const pace=late?null:paceNow();put('sessions',A.sid,Object.assign({id:A.sid,sid:A.sid,date:A.sid.slice(0,10),type:A.type,studio:A.studio,start:A.start,end,min,deload:!!A.deload,ts:end},A.weak?{weak:true}:{},A.quick?{quick:A.quick}:{},A.vac?{vac:A.vac}:{},pace?{pace}:{},A.cbg?{cbg:A.cbg}:{}));HK.t=0;if(P.ill&&P.ill.to&&(P.ill.light||0)>0){P.ill.light--;if(!P.ill.light)P.ill=null}{const t=A.sid.slice(0,10),tm=addDays(t,1),W=Object.assign({},P.week);delete W[t];P.wkMoved=null;if(W[tm]&&W[tm].includes('g')){const r=W[tm].replace('g','');if(r)W[tm]=r;else delete W[tm];P.wkMoved=tm}P.week=W}
 const seen=[],rows=[];for(const s of A.steps){if(seen.includes(s.ex))continue;seen.push(s.ex);const ws=A.steps.filter(x=>x.ex===s.ex&&x.kind==='work').map(saved).filter(Boolean);if(!ws.length)continue;const np=nextPlan(s.ex,A.studio,null,preIn(A.sid,s.ex));const lst=ws[ws.length-1],uh=lst&&lst.rir===0?ws.slice(0,-1).find(x=>x.w===lst.w&&x.rir>=1&&lst.reps-x.reps>=x.rir+4):null;rows.push({name:EX[s.ex].name,done:setsText(ws),hint:uh?'Reserve war größer als gedacht: im letzten Satz '+lst.reps+', davor '+uh.reps+' mit „Reserve '+uh.rir+'“.':'',next:EX[s.ex].type==='bw'?'Nächstes Mal: mehr Wiederholungen als heute (bis '+EX[s.ex].range[1]+')':'Nächstes Mal'+(preDiff(s.ex)&&SESS[A.type]?' in '+SESS[A.type].title:'')+': '+(np.up?'↑ ':np.down||np.plateau?'↓ ':'')+wText(s.ex,np.w)+(np.capped==='max'?' (mehr Gewicht ist unhandlich – dafür mehr Wiederholungen)':np.capped?' (mehr gibt es dort nicht – dafür mehr Wiederholungen)':'')})}
-SUM={date:today(),title:SESS[A.type].title+(A.vac?' (Urlaub)':A.quick?' (kurz)':''),min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!A.weak};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
+SUM={date:today(),title:SESS[A.type].title+(A.vt||A.vac?' (Urlaub)':A.quick?' (kurz)':''),min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!A.weak};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
 
 /* ---------- Ansagen ---------- */
 let primed=false;
@@ -1329,7 +1335,7 @@ ${warns.map(x=>`<div class="note" style="margin:10px 0 0">${WD[parseD(addDays(x.
 ${P.ill&&!P.ill.to&&P.ill.type!=='neck'?'':`${gc<3?`<div class="note" style="margin:10px 0 0">In den nächsten 7 Tagen sind nur ${gc} Gym-Tage geplant. Für dein Ziel sind es 3.</div>`:''}${rc<3?`<div class="note" style="margin:10px 0 0">Nur ${rc} Läufe in den nächsten 7 Tagen. Für dein Ziel sind es 3–4.</div>`:''}`}</div>`}
 function viewStart(){
 const sel=P.sel||suggestType(),sg=suggestType(),list=sessList(sel,P.neg),ls=liveSessions()[0],yday=addDays(today(),-1),st=ST();
-let h='',pre='';if(SUM&&SUM.date!==today())SUM=null;
+let h='',pre='';if(SUM&&SUM.date!==today())SUM=null;if(P.vac&&!vacOn()){vacEnd();saveLocal()}
 if(SUM)h+=`<div class="card"><div class="kind">Training gespeichert${SUM.deload?' · Entlastung':''}</div><h2>${esc(SUM.title)} · ${esc(SUM.min)} ${SUM.min===1?'Minute':'Minuten'}</h2>${SUM.weak?'<p class="sub" style="margin:4px 0 0">Als „nicht 100 % fit“ markiert: Wo du heute weniger geschafft hast, bleiben die Gewichte. Gesenkt wird nichts.</p>':''}${SUM.recs&&SUM.recs.length?`<div class="recs"><b>★ ${SUM.recs.length===1?'1 neuer Rekord':SUM.recs.length+' neue Rekorde'} heute</b>${SUM.recs.map(r=>`<div>${esc(EX[r.ex]?EX[r.ex].name:'')}: ${esc(r.d)}</div>`).join('')}</div>`:''}<ul class="sumlist">${SUM.rows.map(r=>`<li><b>${esc(r.name)}</b><div class="sub">Heute: ${esc(r.done)}</div>${r.hint?`<div class="sub" style="color:var(--acc)">${esc(r.hint)}</div>`:''}<div class="nx${/↑/.test(r.next)?' up':''}">${esc(r.next)}</div></li>`).join('')}</ul>${PWA?`<p class="okline" style="font-size:16px;font-weight:600">✓ Gespeichert und automatisch in der App gesichert – du musst nichts weiter tun.</p>`:''}${P.drink!==false?'<p class="sub" style="margin:6px 0 0">💧 Jetzt noch ein großes Glas Wasser – das hilft bei der Erholung.</p>':''}${P.duel&&P.duel.since&&P.duel.since<=today()?`<a class="ghost acc wa" style="margin-top:12px" href="${esc('whatsapp://send?text='+encodeURIComponent(duelText()))}">🥊 Stand an ${esc(P.duel.name||'deinen Gegner')} schicken</a>`:''}<button class="ghost" data-act="sum-ok" style="margin-top:12px">Okay</button></div>`;
 if(!SUM)pre+=duelLine();
 for(const s of suggestions())pre+=`<div class="card sugg"><h3>${esc(s.t)}</h3><p class="sub" style="margin:0">${esc(s.p)}</p><div class="row" style="margin-top:12px"><button class="ghost acc" data-act="sug-yes" data-v="${s.k}">Übernehmen</button><button class="ghost" data-act="sug-no" data-v="${s.k}">Nicht jetzt</button></div></div>`;
@@ -1652,7 +1658,7 @@ if(act==='q-close'){DO.quick=false;render();return}
 if(act==='q-t'){QK.T=+v;render();return}
 if(act==='q-at'){QK.at=v;render();return}
 if(act==='q-way'){P.gymWay=+v;saveLocal();render();return}
-if(act==='qstart'){const r=quickPlan(QK.T,QK.at,P.gymWay,v);if(r.gym){DO.quick=false;startSession(v,r.gym.full?null:Object.assign(r.gym,vacOn()?{vac:true}:{}))}return}
+if(act==='qstart'){const r=quickPlan(QK.T,QK.at,P.gymWay,v);if(r.gym){DO.quick=false;startSession(v,r.gym.full?null:Object.assign(r.gym,vacTf()?{vac:true}:vacOn()?{vt:true}:{}))}return}
 if(act==='drink'){P.drink=v==='1';saveLocal();render();return}
 if(act==='kg-set'){const[n,by]=String(v).split('|'),L=LV.find(l=>l.n===+n),ser=kraftSeries();if(L&&ser.length&&/^\d{4}-\d\d-\d\d$/.test(by)){P.kgoal={n:L.n,k:L.k,k0:ser[ser.length-1].y,from:today(),by};saveLocal();render()}return}
 if(act==='kg-del'){P.kgoal=null;saveLocal();render();return}
@@ -1675,12 +1681,12 @@ if(act==='abs'){P.ab2=v==='c'?'c':v==='m'?'m':'p';go();return}
 if(act==='voice'){P.voice=v!=='0';if(v==='v')P.tone=false;if(v==='t')P.tone=true;prime();go();return}
 if(act==='cvoice'){P.cvoice=v==='1';ttsBad=false;prime();go();return}
 if(act==='voice-test'){if(P.tone){if(!(A&&A.rest))tonesAt(1.4,0);return}prime(true);const was=P.voice,wm=A&&A.mute;P.voice=true;if(A)A.mute=false;say('Test. So klingen deine Ansagen im Training.');P.voice=was;if(A)A.mute=wm;return}
-if(act==='start'){prime();if(vacOn()){const q=quickBuild(v,P.vac.min,ppPair);if(q){startSession(v,Object.assign(q,{vac:true}));return}}startSession(v);return}
-if(act==='vac-open'){DO.vac=true;DO.quick=false;DO.vacM=P.vac?P.vac.min:(DO.vacM||45);DO.vacTo=P.vac?P.vac.to:(DO.vacTo||addDays(today(),7));render();setTimeout(()=>{const c=document.getElementById('vacCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+if(act==='start'){prime();if(vacOn()){const tf=vacTf(),q=quickBuild(v,P.vac.min,tf);if(q&&(tf||!q.full)){startSession(v,Object.assign(q,tf?{vac:true}:{vt:true}));return}}startSession(v);return}
+if(act==='vac-open'){DO.vac=true;DO.quick=false;DO.vacM=P.vac?P.vac.min:(DO.vacM||45);DO.vacSS=P.vac?P.vac.ss!==false:(DO.vacSS!==false);DO.vacTr=P.studio===TRAVEL;DO.vacTo=P.vac?P.vac.to:(DO.vacTo||addDays(today(),7));render();setTimeout(()=>{const c=document.getElementById('vacCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
 if(act==='vac-close'){DO.vac=false;render();return}
-if(act==='vac-m'){const el=document.getElementById('vacTo');if(el&&el.value)DO.vacTo=el.value;DO.vacM=+v;render();return}
-if(act==='vac-on'){const el=document.getElementById('vacTo'),to=el&&el.value?el.value:DO.vacTo;if(!to||to<today()){msg='Bitte ein Datum ab heute wählen.';render();return}P.vac={to,min:DO.vacM||45,at:today()};DO.vac=false;EST={};saveLocal();render();window.scrollTo(0,0);return}
-if(act==='vac-off'){P.vac=null;DO.vac=false;EST={};saveLocal();render();return}
+if(act==='vac-m'||act==='vac-ss'||act==='vac-w'){const el=document.getElementById('vacTo');if(el&&el.value)DO.vacTo=el.value;if(act==='vac-m')DO.vacM=+v;else if(act==='vac-ss')DO.vacSS=v==='1';else DO.vacTr=v==='1';render();return}
+if(act==='vac-on'){const el=document.getElementById('vacTo'),to=el&&el.value?el.value:DO.vacTo;if(!to||to<today()){msg='Bitte ein Datum ab heute wählen.';render();return}const prev=P.studio!==TRAVEL?P.studio:(P.vac&&P.vac.prev)||null;if(DO.vacTr)P.studio=TRAVEL;else if(P.studio===TRAVEL)P.studio=prev||STUDIOS[0];P.vac={to,min:DO.vacM||45,ss:DO.vacSS!==false,prev:DO.vacTr?prev:null,at:today()};DO.vac=false;EST={};VMC={};PV=null;saveLocal();render();window.scrollTo(0,0);return}
+if(act==='vac-off'){vacEnd();DO.vac=false;saveLocal();render();return}
 if(act==='studio'){P.studio=STUDIOS[+v]||STUDIOS[0];DO.studio=false;PV=null;go();return}
 if(act==='tdb'){P.travel.db=+v;P.travel.at=today();PV=null;go();return}
 if(act==='tm'){P.travel.mach[v]=!P.travel.mach[v];P.travel.at=today();PV=null;go();return}
