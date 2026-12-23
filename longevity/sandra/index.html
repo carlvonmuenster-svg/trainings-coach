@@ -1083,7 +1083,7 @@ function normalize(j){const b=blank(),o=Object.assign(b,j||{});
  if(!(o.wsStage>=1&&o.wsStage<=5))o.wsStage=2;
  if(o.prof){o.prof.days=Array.isArray(o.prof.days)?o.prof.days.filter(d=>d>=0&&d<=6):[0,3];o.prof.joints=o.prof.joints||{};o.prof.goalS=o.prof.goalS||2;o.prof.goalM=o.prof.goalM||150;o.prof.time=o.prof.time||'18:00'}
  if(o.shop&&typeof o.shop==='object'&&!Array.isArray(o.shop)){const S=o.shop,ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};S.items=(Array.isArray(S.items)?S.items:[]).filter(i=>i&&typeof i.t==='string'&&i.t&&i.id).slice(0,300);S.hist=ob(S.hist);for(const k in S.hist){const H=S.hist[k];if(!H||typeof H.t!=='string'||!Array.isArray(H.d)||!H.d.length||H.d.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)))delete S.hist[k]}S.auto=ob(S.auto);for(const k in S.auto){const A=S.auto[k];if(!A||typeof A.t!=='string'||!(A.n>0)||typeof A.next!=='string')delete S.auto[k]}S.cat=ob(S.cat);S.no=ob(S.no);S.plan=(Array.isArray(S.plan)?S.plan:[]).filter(p=>p&&p.id&&typeof p.at==='string');if(S.day&&!(Array.isArray(S.day.d)))S.day=null;S.own=(Array.isArray(S.own)?S.own:[]).filter(o=>o&&o.id&&typeof o.n==='string'&&Array.isArray(o.z)&&o.z.every(z=>Array.isArray(z)&&typeof z[1]==='string'))}else o.shop=null;
- if(o.merk!=null)o.merk=(Array.isArray(o.merk)?o.merk:[]).filter(x=>x&&typeof x==='object'&&x.id&&typeof x.t==='string'&&x.t).slice(0,500).map(x=>{x.k=['todo','frist','geb'].includes(x.k)?x.k:'todo';x.d=isDate(x.d)?x.d:'';if(!x.d&&x.k==='geb')x.k='todo';x.rep=['m','y'].includes(x.rep)?x.rep:'';x.pre=x.pre>=0&&x.pre<=365?Number(x.pre):0;for(const k of['done','ok','sn'])if(x[k]!=null&&!isDate(x[k]))delete x[k];return x});
+ if(o.merk!=null)o.merk=(Array.isArray(o.merk)?o.merk:[]).filter(x=>x&&typeof x==='object'&&x.id&&typeof x.t==='string'&&x.t).slice(0,500).map(x=>{x.k=['todo','frist','geb'].includes(x.k)?x.k:'todo';x.d=isDate(x.d)?x.d:'';if(!x.d&&x.k==='geb')x.k='todo';x.rep=/^[wmy]([1-9]\d?)?$/.test(x.rep||'')?(x.rep.length===1?x.rep+'1':x.rep):'';x.pre=x.pre>=0&&x.pre<=365?Number(x.pre):0;for(const k of['done','ok','sn'])if(x[k]!=null&&!isDate(x[k]))delete x[k];return x});
  return o}
 function load(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&typeof j==='object')D=normalize(j)}catch(e){D=blank()}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(D));STORE_ERR=false}catch(e){STORE_ERR=true}}
@@ -1523,7 +1523,8 @@ function go(tab,view,arg,noPush){if(!noPush){HIST.push({tab:V.tab,view:V.view,ar
 function back(){if(SHEET){SHEET=null;render();return}const h=HIST.pop();if(!h){if(V.view){V={tab:V.tab,view:null,arg:null};render()}return}V={tab:h.tab,view:h.view,arg:h.arg};render();try{window.scrollTo(0,h.y||0)}catch(e){}}
 /* Offenes Fenster oder Satz-Leiste: Meldung nach oben, damit sie nie „Speichern“ verdeckt – auch wenn das Fenster erst danach aufgeht */
 function toastPos(){const t=$('#toast');if(t)t.classList.toggle('top',!!SHEET||!!$('#sdock'))}
-function toast(msg){const t=$('#toast');if(!t)return;t.textContent=dv(msg);toastPos();t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{t.hidden=true},2800)}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=dv(msg);toastPos();t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{t.hidden=true},Math.min(6000,Math.max(2800,60*String(msg).length)))}
+function toastOff(){const t=$('#toast');clearTimeout(TT);if(t)t.hidden=true}
 function sheet(html){SHEET=html;renderSheet()}
 function renderSheet(){toastPos();const s=$('#sheet');if(!s)return;if(!SHEET){s.hidden=true;s.innerHTML='';s._html=null;document.body.classList.remove('noscroll');return}
  if(!s.hidden&&s._html===SHEET)return;s._html=SHEET;s.innerHTML=`<div class="scrim" data-act="sclose"></div><div class="panel" role="dialog" aria-modal="true">${dv(SHEET)}</div>`;s.hidden=false;document.body.classList.add('noscroll')}
@@ -3291,7 +3292,7 @@ function vaultLabHtml(){return vaultOn()?`<div class="note">🔒 Carl hat deine 
 function obVaultHtml(){const V=OB.vault||{};if(V.ok)return`<div class="card hero"><div class="emoji">✅</div><h2>Deine Blutwerte sind drin</h2><p>${V.ok} Werte von Carl stehen jetzt in deiner App – unter Mehr › Gesundheit, zusammen mit Fragen für deinen nächsten Arzttermin. Das Codewort brauchst du nie wieder.</p></div><button class="btn pri big" data-act="ob-next">Weiter</button>`;
  return`<div class="card"><div class="emoji">🔒</div><h2>Dein Codewort</h2><p>Carl hat deine Blutwerte schon in die App gelegt – sicher verschlossen. Gib einmal das Codewort ein, das Carl dir gesagt hat. Danach brauchst du es nie wieder.</p><label class="form">Codewort<input id="vCode" value="${esc(V.w||'')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>${V.err?`<div class="note">${esc(V.err)}</div>`:''}<button class="btn pri big" data-act="ob-vault">Blutwerte öffnen</button></div><button class="link" data-act="ob-next">Ohne Codewort weiter – geht auch später</button>`}
 let vaultBusy=false,vaultAgain=false; /* Tippt jemand während der Prüfung weiter, geht nichts verloren */
-async function vaultTry(w){if(vaultBusy)return null;vaultBusy=true;let P=null;try{P=await vaultDecrypt(w)}catch(e){P=null}vaultBusy=false;return P}
+async function vaultTry(w){if(vaultBusy)return null;vaultBusy=true;let P=null;try{P=await vaultDecrypt(w)}catch(e){P=null}vaultBusy=false;toastOff();return P}
 Object.assign(ACT,{
 'ob-vault':async()=>{if(vaultBusy){vaultAgain=true;return}if(!OB||!vaultAvail())return;vaultAgain=false;const w=val('vCode'),V=OB.vault=OB.vault||{};V.w=w;if(!vaultNorm(w)){V.err='Bitte das Codewort eingeben.';render();return}toast('Einen Moment …');
  const P=await vaultTry(w);if(!OB)return;if(!P){const nw=val('vCode');if(nw!==w&&vaultNorm(nw)){V.w=nw;if(vaultAgain)return ACT['ob-vault']();return}V.tries=(V.tries||0)+1;V.err=V.tries>=3?'Das Codewort passt nicht. Frag Carl am besten noch einmal – oder tippe unten auf „Ohne Codewort weiter“.':'Das Codewort passt leider nicht – probier es noch einmal.';render();return}
@@ -3843,36 +3844,57 @@ Object.assign(CHG,{shtime:v=>{const S=SH();if(S.day&&SH_TIMES.includes(v)){S.day
 NUDGES.splice(2,0,{id:'shop',ic:'🛒',t:'Einkaufszettel immer dabei',b:'Oben rechts auf 🛒 tippen und eintragen, was fehlt. Bekommst du eine Liste per WhatsApp, fügst du sie dort einfach ein.',btn:'Zettel ansehen',act:'sub',arg:'einkauf',when:()=>!CFG.shop&&!shUsed()&&!seenAt('einkauf')&&daysUsed()>=6});
 
 /* ---------- Merken & Fristen: ein Satz genügt, die App versteht Datum, Art und Vorlauf ----------
-   D.merk=[{id,t,k:'todo'|'frist'|'geb',d:'JJJJ-MM-TT'|'',rep:''|'m'|'y',pre:Tage vorher,by:Geburtsjahr,ok:Datum (Geschenk erledigt für diesen Termin),done:Datum}] */
+   D.merk=[{id,t,k:'todo'|'frist'|'geb',d:'JJJJ-MM-TT'|'',rep:''|'w1'|'w2'|'m1'|'m3'|'y1'…,pre:Tage vorher,by:Geburtsjahr,ok:Datum (Geschenk erledigt für diesen Termin),done:Datum}] */
 const MK_K=[['todo','✅','Erledigen'],['frist','📄','Frist'],['geb','🎂','Geburtstag']];
 const MK_TIP=[['Ausweis','🪪'],['Reisepass','🛂'],['Führerschein','🚗'],['TÜV','🔧'],['Versicherung kündigen','📑'],['Wartung im Haus','🏠'],['Geburtstag','🎂'],['Hochzeitstag','💍']];
-function MK(){if(!Array.isArray(D.merk))D.merk=[];if(!D.merk0){D.merk0=1;const p=CFG.pbday;if(p&&!D.merk.some(x=>x.k==='geb'))D.merk.push({id:'m'+uid(),t:'Geburtstag '+(CFG.partner||''),k:'geb',d:mkYear(p.d),rep:'y',pre:7,by:p.by})}return D.merk}
+function MK(){if(!Array.isArray(D.merk))D.merk=[];if(!D.merk0){D.merk0=1;const p=CFG.pbday;if(p&&!D.merk.some(x=>x.k==='geb'))D.merk.push({id:'m'+uid(),t:'Geburtstag '+(CFG.partner||''),k:'geb',d:mkYear(p.d),rep:'y1',pre:7,by:p.by})}return D.merk}
 /* Monatslänge beachten: 31. → 30., 29.2. → 28.2. */
 const mkD=(y,m,d)=>{const n=new Date(y,m,0,12).getDate();return y+'-'+pad(m)+'-'+pad(Math.min(d,n))};
 function mkYear(md,from){const[m,d]=md.split('-').map(Number),t=from||today(),y=Number(t.slice(0,4)),a=mkD(y,m,d);return a>=t?a:mkD(y+1,m,d)}
-function mkStep(x){const[y,m,d]=x.d.split('-').map(Number),dd=x.dd||d;return x.rep==='m'?mkD(m===12?y+1:y,m===12?1:m+1,dd):mkD(y+1,m,dd)}
 const MK_MON=MONTHS.map(m=>m.toLowerCase()).concat(['jan','feb','mär','apr','mai','jun','jul','aug','sep','okt','nov','dez']);
 const mkMon=w=>{const i=MK_MON.indexOf(String(w||'').toLowerCase().replace(/\.$/,'').replace('maerz','märz').replace(/^sept$/,'sep'));return i<0?0:i%12+1};
 const MK_N={ein:1,einem:1,einer:1,eine:1,einen:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,zwölf:12};
-const mkPre=(t,k)=>{const s=String(t).toLowerCase();if(k==='geb')return 7;if(k!=='frist')return 0;return/ausweis|pass\b|führerschein|residencia|\btie\b|\bnie\b/.test(s)?90:/kündig|versicherung|vertrag|tüv|\bitv\b|\bhu\b/.test(s)?30:14};
-function mkKind(t){const s=String(t).toLowerCase();return/geburtstag|hochzeitstag|jahrestag|namenstag|jubiläum/.test(s)?'geb':/ausweis|reisepass|\bpass\b|führerschein|tüv|\bitv\b|\bhu\b|versicherung|kündig|frist|vertrag|läuft ab|abläuft|gültig|garantie|residencia|\btie\b|\bnie\b|wartung|steuererklärung|reifen|widerruf/.test(s)?'frist':'todo'}
-function mkParse(raw){let s=' '+String(raw||'').replace(/\s+/g,' ').trim()+' ',d='',by=0,rep='',m;const t0=today(),y0=Number(t0.slice(0,4)),end=/\b(ende|bis|läuft ab|abläuft|ablaufdatum|gültig)\b/i.test(s),k=mkKind(s),cut=x=>{s=s.replace(x,' ')};
- const next=(mo,dd)=>{let a=mkD(y0,mo,dd);return a>=t0?a:mkD(y0+1,mo,dd)},last=mo=>new Date(2024,mo,0,12).getDate();
- if((m=s.match(/\s(jedes jahr|jährlich|jeden monat|monatlich|jeden)\s/i))&&!/^jeden$/i.test(m[1])){rep=/monat/i.test(m[1])?'m':'y';cut(m[0])}
- const yr=(v,mo,dd)=>{let y=Number(v);if(y<100)y+=y>=50?1900:2000;if(k==='geb'&&y<=y0){by=y;return mkYear(pad(mo)+'-'+pad(dd))}return mkD(y,mo,dd)};
- const ok=(dd,mo)=>dd>=1&&dd<=31&&mo>=1&&mo<=12;
- /* 12.4.2027 · 12.4. · 12. April 2027 · am 12. */
- if((m=s.match(/\s(?:am |zum |bis zum |bis |vom )?(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})?(?=[\s,;!?])/i))&&ok(+m[1],+m[2])){d=m[3]?yr(m[3],+m[2],+m[1]):next(+m[2],+m[1]);cut(m[0])}
- else if((m=s.match(/\s(?:am |zum |bis zum |bis |vom )?(\d{1,2})\.?\s([a-zäöü]{3,9})\.?(?:\s(\d{4}))?(?=[\s,;!?])/i))&&mkMon(m[2])&&ok(+m[1],1)){d=m[3]?yr(m[3],mkMon(m[2]),+m[1]):next(mkMon(m[2]),+m[1]);cut(m[0])}
- /* 03/2028 */
- else if((m=s.match(/\s(?:bis |im |ende |am )?(\d{1,2})\s?[\/.]\s?(20\d\d)(?=[\s,;!?])/i))&&ok(1,+m[1])){d=mkD(+m[2],+m[1],k==='todo'&&!end?1:31);cut(m[0])}
- else if(m=s.match(/\s(heute|morgen früh|morgen|übermorgen)(?=[\s,;!?])/i)){const w=m[1].toLowerCase();d=addDays(t0,w==='heute'?0:w==='übermorgen'?2:1);cut(m[0])}
- else if((m=s.match(/\sin\s(\d{1,3}|[a-zäöü]+)\s(tag|tagen|woche|wochen|monat|monaten|jahr|jahren)(?=[\s,;!?])/i))&&(Number(m[1])||MK_N[m[1].toLowerCase()])){const n=Number(m[1])||MK_N[m[1].toLowerCase()],u=m[2].toLowerCase(),[y,mo,dd]=t0.split('-').map(Number);d=/^tag/.test(u)?addDays(t0,n):/^woche/.test(u)?addDays(t0,7*n):/^monat/.test(u)?mkD(y+Math.floor((mo-1+n)/12),(mo-1+n)%12+1,dd):mkD(y+n,mo,dd);cut(m[0])}
- else if(m=s.match(/\snächste(?:n|r)?\s(woche|monat|jahr)(?=[\s,;!?])/i)){const u=m[1].toLowerCase(),mo=Number(t0.slice(5,7));d=u==='woche'?addDays(weekStart(t0),7):u==='monat'?mkD(mo===12?y0+1:y0,mo===12?1:mo+1,1):mkD(y0+1,1,2);cut(m[0])}
- else if(m=s.match(/\s(?:am |bis |nächsten |kommenden |diesen )?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)(?=[\s,;!?])/i)){const w=m[1].toLowerCase().replace('sonnabend','samstag'),i=WDL.findIndex(x=>x.toLowerCase()===w);let n=(i-wday(t0)+7)%7;if(!n)n=7;d=addDays(t0,n);cut(m[0])}
- else if((m=s.match(/\s(?:(anfang|mitte|ende)\s|im\s|bis\s)?([a-zäöü]{3,9})(?:\s(20\d\d))?(?=[\s,;!?])/ig))){for(const z of m){const q=z.match(/^\s(?:(anfang|mitte|ende)\s|(im|bis)\s)?([a-zäöü]{3,9})(?:\s(20\d\d))?$/i),mo=q&&MONTHS.findIndex(x=>x.toLowerCase()===q[3].toLowerCase())+1;if(!mo)continue;const w=(q[1]||'').toLowerCase(),dd=w==='anfang'?3:w==='mitte'?15:w==='ende'||end||k==='frist'?31:1;d=q[4]?mkD(+q[4],mo,dd):(()=>{const a=mkD(y0,mo,dd);return a>=t0?a:mo===Number(t0.slice(5,7))?t0:mkD(y0+1,mo,dd)})();cut(z);break}}
- let t=s.replace(/\s+/g,' ').trim().replace(/^(bitte |mich |daran |an |erinner(?:e)? (?:mich )?(?:bitte )?(?:daran |an )?|denk(?:e)? (?:bitte )?(?:daran |an )|nicht vergessen:? |merk(?:e)? (?:dir )?(?:bitte )?:?\s?)+/i,'').replace(/\s*(läuft(?: am| bis)? ab|läuft|ist (?:am|fällig)|(?:ist )?gültig(?: bis)?|ist|bis|am|im|ab|fällig)\s*$/i,'').replace(/\s+(ist|hat)\s+(geburtstag)/i,' $2').replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g,'').trim();
- if(!t)t=k==='geb'?'Geburtstag':'';if(k==='geb'){const g=t.match(/^(.+?)\s(?:hat\s)?(geburtstag|hochzeitstag)$/i);if(g&&!/^(der|die|unser|mein)$/i.test(g[1]))t=g[2][0].toUpperCase()+g[2].slice(1).toLowerCase()+' '+g[1];rep=rep||'y'}
+const MK_ORD=['','ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten','neunten','zehnten','elften','zwölften','dreizehnten','vierzehnten','fünfzehnten','sechzehnten','siebzehnten','achtzehnten','neunzehnten','zwanzigsten','einundzwanzigsten','zweiundzwanzigsten','dreiundzwanzigsten','vierundzwanzigsten','fünfundzwanzigsten','sechsundzwanzigsten','siebenundzwanzigsten','achtundzwanzigsten','neunundzwanzigsten','dreißigsten','einunddreißigsten'];
+const mkPre=(t,k)=>{const s=String(t).toLowerCase();if(k==='geb')return 7;if(k!=='frist')return/termin|arzt|ärztin|friseur|notar|flug|handwerker|werkstatt|impfung|untersuchung/.test(s)?1:0;return/ausweis|pass\b|führerschein|residencia|\btie\b|\bnie\b/.test(s)?90:/kündig|versicherung|vertrag|tüv|\bitv\b|\bhu\b/.test(s)?30:14};
+function mkKind(t){const s=String(t).toLowerCase();if(/geburtstag|hochzeitstag|jahrestag|namenstag|jubiläum/.test(s))return/geschenk|kuchen|karte|feier|einlad|kaufen|besorgen/.test(s)?'todo':'geb';
+ if(/mitnehmen|einpacken|mitbringen|suchen|anrufen|bezahlen|überweisen|abholen|holen|kaufen|kopieren/.test(s)&&!/läuft|gültig|frist/.test(s))return'todo';
+ return/ausweis|reisepass|\bpass\b|führerschein|tüv|\bitv\b|\bhu\b|versicherung|kündig|frist|vertrag|läuft ab|läuft .* ab\b|abläuft|gültig|garantie|residencia|\btie\b|\bnie\b|wartung|steuererklärung|reifen|widerruf/.test(s)?'frist':'todo'}
+/* Wiederholung: 'w1' jede Woche, 'w2' alle 2 Wochen, 'm1', 'm3', 'y1' … */
+const mkRn=x=>Math.max(1,parseInt(String(x.rep).slice(1),10)||1),mkRepL=v=>{const u=v[0],n=mkRn({rep:v});return n===1?({w:'jede Woche',m:'jeden Monat',y:'jedes Jahr'})[u]:'alle '+n+' '+({w:'Wochen',m:'Monate',y:'Jahre'})[u]};
+const mkAddM=(d,n,dd)=>{const[y,m,t]=d.split('-').map(Number),k=m-1+n;return mkD(y+Math.floor(k/12),k%12+1,dd||t)};
+function mkStep(x){const n=mkRn(x);return x.rep[0]==='w'?addDays(x.d,7*n):mkAddM(x.d,x.rep[0]==='m'?n:12*n,x.dd)}
+function mkParse(raw){let s=' '+String(raw||'').replace(/[„“"]/g,'').replace(/\s+/g,' ').trim()+' ',d='',by=0,rep='',m,k=mkKind(s);const t0=today(),y0=+t0.slice(0,4),m0=+t0.slice(5,7),E='(?=[\\s,;!?])',end=/\b(ende|bis|läuft|abläuft|ablaufdatum|gültig)\b/i.test(s),cut=x=>{s=s.replace(x,' ')},R=x=>new RegExp(x,'i');
+ const WDN='montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag',num=w=>Number(w)||MK_N[String(w).toLowerCase()]||0;
+ for(let i=31;i;i--)s=s.replace(R('\\s'+MK_ORD[i]+'\\s(?=[a-zäöü]{3,9}[\\s,])'),x=>{const a=s.indexOf(x)+x.length,w=s.slice(a).match(/^[a-zäöü]+/i);return w&&mkMon(w[0])?' '+i+'. ':x});
+ /* Wiederholung */
+ if(m=s.match(R('\\s(?:alle|jede[ns]?)\\s(\\d{1,2}|zwei|drei|vier|sechs)\\s(wochen|monate|jahre)'+E))){rep={w:'w',m:'m',j:'y'}[m[2][0].toLowerCase()]+num(m[1]);cut(m[0])}
+ else if(m=s.match(R('\\s(jede woche|wöchentlich|jeden monat|monatlich|jedes quartal|vierteljährlich|halbjährlich|jedes halbe jahr|jedes jahr|jährlich)'+E))){const w=m[1].toLowerCase();rep=/woche|wöch/.test(w)?'w1':/viertel|quartal/.test(w)?'m3':/halb/.test(w)?'m6':/monat/.test(w)?'m1':'y1';cut(m[0])}
+ else if(m=s.match(R('\\sjeden\\s('+WDN+')'+E))){rep='w1';s=s.replace(m[0],' '+m[1])}
+ const next=(mo,dd)=>{const a=mkD(y0,mo,dd);return a>=t0?a:mkD(y0+1,mo,dd)},ok=(dd,mo)=>dd>=1&&dd<=31&&mo>=1&&mo<=12;
+ const yr=(v,mo,dd)=>{let y=Number(v);if(y<100)y+=k==='geb'&&2000+y>y0?1900:2000;if(k==='geb'&&y<=y0){by=y;return mkYear(pad(mo)+'-'+pad(dd))}return mkD(y,mo,dd)};
+ const PRE='\\s(?:(?:am |bis |bis zum |zum |ab )?(?:'+WDN+'),? (?:den |dem )?|(?:am|zum|bis zum|bis|den) )?',take=(x,v)=>{if(k!=='geb'&&v<t0)return false;d=v;cut(x);return true};
+ let hit=false;
+ /* 12.4.2027 · 12.4.27 · 12.4. (nicht: „vom 3.12.“, „15.1. 11 Uhr“) */
+ if((m=s.match(R(PRE+'(\\d{1,2})\\.\\s?(\\d{1,2})\\.(?:\\s?(\\d{4})|(\\d{2})(?!\\d|:))?'+E)))&&ok(+m[1],+m[2])&&!/\svom $/i.test(s.slice(0,m.index+1)))hit=take(m[0],m[3]||m[4]?yr(m[3]||m[4],+m[2],+m[1]):next(+m[2],+m[1]));
+ if(!hit&&(m=s.match(R(PRE+'(\\d{1,2})\\.?\\s([a-zäöü]{3,9})\\.?(?:\\s(\\d{4}))?'+E)))&&mkMon(m[2])&&ok(+m[1],1)&&!/\svom $/i.test(s.slice(0,m.index+1)))hit=take(m[0],m[3]?yr(m[3],mkMon(m[2]),+m[1]):next(mkMon(m[2]),+m[1]));
+ /* 03/2028 · 04.2027 · bei Fristen auch 03/27 */
+ if(!hit&&(m=s.match(R('\\s(?:bis |im |ende |am )?(\\d{1,2})\\s?(?:[\\/.]\\s?(20\\d\\d)|\\/\\s?(\\d\\d))'+E)))&&ok(1,+m[1])&&(m[2]||k==='frist'&&+m[3]>=y0-2000))hit=take(m[0],mkD(m[2]?+m[2]:2000+ +m[3],+m[1],k==='todo'&&!end?1:31));
+ if(!hit&&(m=s.match(R('\\s(heute|morgen|übermorgen)(?:\\s(?:früh|vormittag|mittag|nachmittag|abend))?'+E)))){const w=m[1].toLowerCase();hit=take(m[0],addDays(t0,w==='heute'?0:w==='übermorgen'?2:1))}
+ const wd=w=>{let n=(WDL.findIndex(x=>x.toLowerCase()===w.toLowerCase().replace('sonnabend','samstag'))-wday(t0)+7)%7;return addDays(t0,n||7)};
+ if(!hit&&(m=s.match(R('\\s(?:am )?('+WDN+')\\sin (?:einer|1) woche'+E))))hit=take(m[0],addDays(wd(m[1]),7));
+ if(!hit&&(m=s.match(R('\\sin\\seinem halben jahr'+E))))hit=take(m[0],mkAddM(t0,6));
+ if(!hit&&(m=s.match(R('\\sin\\s(\\d{1,3}|[a-zäöü]+)\\s(tag|tagen|woche|wochen|monat|monaten|jahr|jahren)'+E)))&&num(m[1])){const n=num(m[1]),u=m[2][0].toLowerCase();hit=take(m[0],u==='t'?addDays(t0,n):u==='w'?addDays(t0,7*n):mkAddM(t0,u==='m'?n:12*n))}
+ if(!hit&&(m=s.match(R('\\s(?:am |übers |nächstes |dieses )?wochenende'+E)))){const n=(5-wday(t0)+7)%7;hit=take(m[0],addDays(t0,/nächstes/i.test(m[0])&&n<2?n+7:n))}
+ if(!hit&&(m=s.match(R('\\snächste[nrs]?\\s(woche|monat|jahr)'+E)))){const u=m[1][0].toLowerCase();hit=take(m[0],u==='w'?addDays(weekStart(t0),7):u==='m'?mkAddM(t0.slice(0,8)+'01',1):mkD(y0+1,1,2))}
+ if(!hit&&(m=s.match(R('\\s(?:am |bis |nächsten |kommenden |diesen )?('+WDN+')(?:\\s(?:früh|vormittag|mittag|nachmittag|abend))?'+E))))hit=take(m[0],wd(m[1]));
+ if(!hit)for(let i=0;i<12&&!hit;i++)if(m=s.match(R('\\s(?:(?:im|bis|zum) )?(?:(anfang|mitte|ende) )?'+MONTHS[i].toLowerCase()+'(?:\\s(20\\d\\d))?'+E))){const w=(m[1]||'').toLowerCase(),dd=w==='anfang'?3:w==='mitte'?15:w==='ende'||end||k==='frist'||i+1===m0?31:1;hit=take(m[0],m[2]?mkD(+m[2],i+1,dd):next(i+1,dd))}
+ if(rep&&!d)d=rep[0]==='w'?addDays(t0,7):rep[0]==='m'?mkAddM(t0.slice(0,8)+'01',1):'';
+ let t=s.replace(/\s+/g,' ').trim(),q;
+ if(q=t.match(/^(?:bitte )?(?:erinner(?:e|st du)? mich|erinnerung|denk(?:e)?|merk(?:e)? dir|merken)(?: bitte)?(?: daran| dran)?[:,]?(?: (?:an|dass|ich muss|zu)(?= ))?\s+(.*)$/i))t=q[1].replace(/^(?:bitte |daran |dran |an )+/i,'').replace(/^(?:die|den|das|der|meine|meinen|mein) /i,'');
+ t=t.replace(/^(?:bitte |nicht vergessen:? |ich muss |wir müssen )+/i,'').replace(/(?:\s*(?:läuft(?: am| bis)? ab|läuft|(?:ist )?(?:gültig|fällig)(?: bis)?|ist|bis|am|im|ab|den))+\s*$/i,'').replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g,'').trim();
+ /* „Oma wird am 12. April 80“ */
+ if(d&&(q=t.match(/^(.+?)\s+wird\s+(\d{1,3})(?: jahre(?: alt)?)?$/i))&&+q[2]<=110){k='geb';by=+d.slice(0,4)-Number(q[2]);t='Geburtstag '+q[1]}
+ if(k==='geb'){t=t.replace(/^(geburtstag|hochzeitstag)\s+(?:von|vom)\s+/i,'$1 ');const g=t.match(/^(.+?)\s(?:hat\s)?(geburtstag|hochzeitstag)$/i);if(g&&!/^(der|die|unser|mein)$/i.test(g[1]))t=g[2]+' '+g[1];t=t||'Geburtstag';rep=rep||'y1'}
  if(!t)return null;return{t:(t[0].toUpperCase()+t.slice(1)).slice(0,80),k,d,rep,pre:mkPre(raw,k),by:by||undefined}}
 /* ---------- Was ist dran? ---------- */
 const mkIn=x=>x.d?daysBetween(today(),x.d):null;
@@ -3882,7 +3904,7 @@ const mkDue=()=>mkDated().filter(x=>{const n=mkIn(x);return n<=x.pre&&!(x.sn&&x.
 const mkAge=x=>x.by?Number(x.d.slice(0,4))-x.by:0;
 const mkLeft=n=>n<0?(n===-1?'seit gestern überfällig':'seit '+(-n)+' Tagen überfällig'):n===0?'heute':n===1?'morgen':n<14?'in '+n+' Tagen':n<60?'in '+Math.round(n/7)+' Wochen':n<700?'in '+Math.round(n/30.4)+' Monaten':'in '+Math.round(n/365)+' Jahren';
 const mkDate=x=>x.d.slice(0,4)===today().slice(0,4)||daysBetween(today(),x.d)<200?dLong(x.d):dFull(x.d);
-const mkSub=x=>{const n=mkIn(x),a=mkAge(x);return n==null?'':mkLeft(n)[0].toUpperCase()+mkLeft(n).slice(1)+' · '+mkDate(x)+(x.k==='geb'&&a>0?' · '+(/hochzeit|jahrestag|jubil/i.test(x.t)?a+'\u00a0Jahre':'wird\u00a0'+a):'')+(x.rep&&x.k!=='geb'?' · 🔁 '+(x.rep==='m'?'jeden Monat':'jedes Jahr'):'')};
+const mkSub=x=>{const n=mkIn(x),a=mkAge(x);return n==null?'':mkLeft(n)[0].toUpperCase()+mkLeft(n).slice(1)+' · '+mkDate(x)+(x.k==='geb'&&a>0?' · '+(/hochzeit|jahrestag|jubil/i.test(x.t)?a+'\u00a0Jahre':'wird\u00a0'+a):'')+(x.rep&&x.k!=='geb'?' · 🔁 '+mkRepL(x.rep):'')};
 const mkIc=x=>x.k==='geb'?(/hochzeit/i.test(x.t)?'💍':'🎂'):x.k==='frist'?'📄':'';
 /* ---------- Ansichten ---------- */
 const mkInput=(id,ph)=>`<div class="shin"><input id="${id}" class="mkinp" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="400" aria-label="Merken"><button class="btn pri" data-act="mk-add" data-arg="${id}" aria-label="Merken">+</button></div>`;
@@ -3906,20 +3928,20 @@ function viewMerk(){mkRoll();const due=mkDue(),da=mkDated().filter(x=>!due.inclu
 const mkRem=x=>{const a=addDays(x.d,-(x.pre||0));return a>today()?a:x.d};
 function mkSay(x){if(!x.d)return'✓ Gemerkt: '+x.t;const a=addDays(x.d,-(x.pre||0));return'✓ '+x.t+', '+mkDate(x)+(x.pre&&a>today()?(/\.$/.test(mkDate(x))?'':'.')+' Ich melde mich ab '+(daysBetween(today(),a)<200?dShort(a):dFull(a)):'')}
 function mkPut(txt){const L=[];for(const p of String(txt||'').split(/\r?\n|;/)){const r=mkParse(p);if(!r)continue;const x=Object.assign({id:'m'+uid()},r);if(x.d)x.dd=Number(x.d.slice(8));MK().push(x);L.push(x)}if(L.length)save();return L}
-function mkSheet(){const F=FORM.mk,n=!F.id;sheet(`<h2>${n?'Eintragen':'Ändern'}</h2><label class="form">Was?<input id="mkT" value="${esc(F.t)}" maxlength="80" autocomplete="off"${F.k==='geb'?' placeholder="z. B. Geburtstag Oma"':''}></label>${chipsSel('mk-k',MK_K.map(k=>[k[0],k[1]+' '+k[2]]),F.k)}<label class="form">${F.k==='frist'?'Läuft ab oder fällig am':F.k==='geb'?'Nächster Termin':'Bis wann? (freiwillig)'}<input id="mkD" type="date" value="${esc(F.d||'')}"></label>${F.k==='geb'?`<label class="form">Geburtsjahr (freiwillig)<input id="mkY" inputmode="numeric" maxlength="4" value="${F.by||''}" placeholder="z. B. 1948"></label>`:`<p class="q">Wiederholen?</p>${chipsSel('mk-r',[['','Nein'],['m','Jeden Monat'],['y','Jedes Jahr']],F.rep||'')}`}<p class="q">Wann soll die App sich melden?</p>${chipsSel('mk-p',[[0,'Am Tag'],[7,'1 Woche vorher'],[14,'2 Wochen'],[30,'1 Monat'],[90,'3 Monate']],F.pre)}<button class="btn pri" data-act="mk-save">Speichern</button>${n?'':`${F.d&&mkRem(F)<='2029-12-31'&&mkRem(F)>=today()?`<a class="btn ghost" ${kalA('merk-'+mkRem(F).replace(/-/g,''))}>📅 In den Kalender (${esc(dLong(mkRem(F)))})</a>`:''}${F.k==='todo'&&(D.set.partner||'').trim()?`<a class="btn ghost" href="${esc(waLink('📌 Denkst du bitte daran? '+F.t+(F.d?' ('+dLong(F.d)+')':'')))}">👫 An ${esc(D.set.partner.trim())} schicken</a>`:''}<button class="btn ghost danger" data-act="mk-del">Löschen</button>`}<button class="link" data-act="sclose">Abbrechen</button>`)}
+function mkSheet(){const F=FORM.mk,n=!F.id;sheet(`<h2>${n?'Eintragen':'Ändern'}</h2><label class="form">Was?<input id="mkT" value="${esc(F.t)}" maxlength="80" autocomplete="off"${F.k==='geb'?' placeholder="z. B. Geburtstag Oma"':''}></label>${chipsSel('mk-k',MK_K.map(k=>[k[0],k[1]+' '+k[2]]),F.k)}<label class="form">${F.k==='frist'?'Läuft ab oder fällig am':F.k==='geb'?'Nächster Termin':'Bis wann? (freiwillig)'}<input id="mkD" type="date" value="${esc(F.d||'')}"></label>${F.k==='geb'?`<label class="form">Geburtsjahr (freiwillig)<input id="mkY" inputmode="numeric" maxlength="4" value="${F.by||''}" placeholder="z. B. 1948"></label>`:`<p class="q">Wiederholen?</p>${chipsSel('mk-r',[['','Nein'],['w1','Jede Woche'],['m1','Jeden Monat'],['m3','Alle 3 Monate'],['y1','Jedes Jahr']].concat(F.rep&&!['w1','m1','m3','y1'].includes(F.rep)?[[F.rep,mkRepL(F.rep)[0].toUpperCase()+mkRepL(F.rep).slice(1)]]:[]),F.rep||'')}`}<p class="q">Wann soll die App sich melden?</p>${chipsSel('mk-p',[[0,'Am Tag'],[1,'1 Tag vorher'],[7,'1 Woche'],[14,'2 Wochen'],[30,'1 Monat'],[90,'3 Monate']],F.pre)}<button class="btn pri" data-act="mk-save">Speichern</button>${n?'':`${F.d&&mkRem(F)<='2029-12-31'&&mkRem(F)>=today()?`<a class="btn ghost" ${kalA('merk-'+mkRem(F).replace(/-/g,''))}>📅 In den Kalender (${esc(dLong(mkRem(F)))})</a>`:''}${F.k==='todo'&&(D.set.partner||'').trim()?`<a class="btn ghost" href="${esc(waLink('📌 Denkst du bitte daran? '+F.t+(F.d?' ('+dLong(F.d)+')':'')))}">👫 An ${esc(D.set.partner.trim())} schicken</a>`:''}<button class="btn ghost danger" data-act="mk-del">Löschen</button>`}<button class="link" data-act="sclose">Abbrechen</button>`)}
 function mkGrab(){const F=FORM.mk,d=val('mkD'),y=$('#mkY');F.t=val('mkT').trim();F.d=isDate(d)?d:'';if(y){const v=Number(y.value);F.by=v>=1900&&v<=Number(today().slice(0,4))?v:undefined}}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('mkinp')){e.preventDefault();ACT['mk-add'](e.target.id)}});
 Object.assign(ACT,{
 'mk-add':id=>{const L=mkPut(val(id));if(!L.length){toast('Bitte erst etwas eintragen.');const e=$('#'+id);if(e)e.focus();return}render();toast(L.length===1?mkSay(L[0]):'✓ '+L.length+' Einträge gemerkt.');
  /* Frist oder Geburtstag ohne Datum: gleich nachfragen */
  if(L.length===1&&!L[0].d&&L[0].k!=='todo'){FORM.mk=Object.assign({},L[0]);mkSheet()}},
-'mk-tip':t=>{const k=mkKind(t);FORM.mk={id:null,t:t==='Geburtstag'?'Geburtstag ':t,k,d:'',rep:k==='geb'||/wartung/i.test(t)?'y':'',pre:mkPre(t,k)};mkSheet()},
+'mk-tip':t=>{const k=mkKind(t);FORM.mk={id:null,t:t==='Geburtstag'?'Geburtstag ':t,k,d:'',rep:k==='geb'||/wartung/i.test(t)?'y1':'',pre:mkPre(t,k)};mkSheet()},
 'mk-edit':id=>{const x=MK().find(q=>q.id===id);if(!x)return;FORM.mk=Object.assign({},x);mkSheet()},
-'mk-k':v=>{mkGrab();const F=FORM.mk;F.k=v;F.pre=mkPre(F.t,v);if(v==='geb')F.rep='y';else if(F.rep==='y'&&v==='todo')F.rep='';mkSheet()},
+'mk-k':v=>{mkGrab();const F=FORM.mk;F.k=v;F.pre=mkPre(F.t,v);if(v==='geb')F.rep='y1';else if(F.rep==='y1'&&v==='todo')F.rep='';mkSheet()},
 'mk-r':v=>{mkGrab();FORM.mk.rep=v;mkSheet()},
 'mk-p':v=>{mkGrab();FORM.mk.pre=Number(v);mkSheet()},
 'mk-save':()=>{mkGrab();const F=FORM.mk;if(!F.t||/^geburtstag$/i.test(F.t)&&F.k==='geb'){toast(F.k==='geb'?'Wer hat Geburtstag?':'Bitte eintragen, was du dir merken willst.');return}if(!F.d&&F.k!=='todo'){toast('Bitte noch das Datum eintragen.');return}if(!F.d&&F.rep){toast('Zum Wiederholen braucht die App ein Datum.');return}
- if(F.k==='geb'){const y=Number(F.d.slice(0,4)),yn=Number(today().slice(0,4));if(y<yn-1&&!F.by)F.by=y;if(F.d<today())F.d=mkYear(F.d.slice(5));F.rep='y'}
+ if(F.k==='geb'){const y=Number(F.d.slice(0,4)),yn=Number(today().slice(0,4));if(y<yn-1&&!F.by)F.by=y;if(F.d<today())F.d=mkYear(F.d.slice(5));F.rep='y1'}
  const o=F.id&&MK().find(q=>q.id===F.id),x=o||{id:'m'+uid()};if(o&&o.d!==F.d){delete x.ok;delete x.sn}Object.assign(x,{t:F.t.slice(0,80),k:F.k,d:F.d,rep:F.rep||'',pre:F.pre||0,by:F.by});if(x.d)x.dd=Number(x.d.slice(8));delete x.done;if(!o)MK().push(x);SHEET=null;save();render();toast(mkSay(x))},
 'mk-del':()=>{const id=FORM.mk.id;D.merk=MK().filter(q=>q.id!==id);SHEET=null;save();render();toast('Gelöscht.')},
 'mk-gift':id=>{const x=MK().find(q=>q.id===id);if(!x)return;x.ok=x.d;save();render();toast('🎁 Super. Am Tag selbst erinnere ich dich noch einmal.')},
@@ -3938,7 +3960,7 @@ Object.assign(ACT,{
 'kal-no':f=>kalSheet2(f)
 });
 
-const APPV='911d34377a';
+const APPV='7f0b5e36a9';
 init();
 </script>
 <script>
