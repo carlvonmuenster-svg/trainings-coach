@@ -44,9 +44,9 @@ body.big nav button{font-size:12.5px}
 .note{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.95em}
 .tip{background:var(--soft);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:.93em}.tip.up{background:var(--goldbg)}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:15px;border:0;font-weight:650;font-size:1.02em;margin:10px 0 0;padding:10px 16px;text-decoration:none;text-align:center;cursor:pointer}
-.btn small{font-weight:400;font-size:.78em;opacity:.85;margin-top:2px}
+.btn small{font-weight:400;font-size:.78em;opacity:.95;margin-top:2px}
 .btn.pri{background:var(--acc);color:var(--onacc)}.btn.sec{background:var(--soft);color:var(--acc)}.btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--line)}
-.btn.danger{background:var(--warn);color:#fff}.btn.ghost.danger{background:none;color:var(--warn);border-color:var(--line)}
+.btn.danger{background:var(--warn);color:#fff}[data-dark="1"] .btn.danger:not(.ghost){color:#2a0c06}.btn.ghost.danger{background:none;color:var(--warn);border-color:var(--line)}
 .btn.big{min-height:64px;font-size:1.12em}.btn.sm{min-height:46px;width:auto;margin:0;padding:8px 14px;font-size:.95em}
 .btn[aria-disabled=true]{opacity:.45}
 .link{background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;font-size:.95em;cursor:pointer}
@@ -77,7 +77,7 @@ label.form,.form label{display:block;margin:10px 0;font-weight:600;font-size:.95
 .bpf{display:flex;gap:6px;align-items:center;margin:8px 0}.bpf input{flex:1;min-width:0;text-align:center;padding:8px 4px}.bpf span{color:var(--mute)}.bpf .btn{flex:0 0 auto}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
 .opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:74px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
-.opt b{font-size:1.05em}.opt span{color:var(--mute);font-size:.88em}.opt em{position:absolute;top:-9px;right:10px;background:var(--acc2);color:#fff;font-style:normal;font-size:.7em;font-weight:700;padding:2px 8px;border-radius:10px}
+.opt b{font-size:1.05em}.opt span{color:var(--mute);font-size:.88em}.opt em{position:absolute;top:-9px;right:10px;background:var(--acc);color:var(--onacc);font-style:normal;font-size:.7em;font-weight:700;padding:2px 8px;border-radius:10px}
 .opt[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}.opt[aria-disabled=true]{opacity:.5}
 .who{display:grid;gap:10px;margin:10px 0}.who .opt{min-height:58px;justify-content:center}
 .plan{list-style:none;padding:0;margin:0}.plan li{border-top:1px solid var(--line)}.plan li:first-child{border-top:0}.plan .row{border-top:0}
@@ -115,8 +115,8 @@ details.more{margin:8px 0;border-top:1px solid var(--line);padding-top:6px}detai
 #toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center;font-weight:600;max-width:520px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast[hidden]{display:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}.stats b{display:block;font-size:1.2em}.stats span{font-size:.72em;color:var(--mute)}
-.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bdg{border-radius:14px;background:var(--bg);padding:10px 6px;text-align:center;opacity:.45;filter:grayscale(1)}.bdg.on{opacity:1;filter:none;background:var(--goldbg)}
-.bdg span{font-size:28px;display:block}.bdg b{display:block;font-size:.8em;margin-top:2px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.bdg small{display:block;font-size:.68em;color:var(--mute);line-height:1.2;margin-top:2px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bdg{border-radius:14px;background:var(--bg);padding:10px 6px;text-align:center}.bdg b{color:var(--mute)}.bdg.on{background:var(--goldbg)}.bdg.on b{color:var(--ink)}.bdg:not(.on) span{opacity:.4;filter:grayscale(1)}
+.bdg span{font-size:28px;display:block}.bdg b{display:block;font-size:.8em;margin-top:2px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.bdg small{display:block;font-size:.74em;color:var(--mute);line-height:1.2;margin-top:2px}
 .chart{width:100%;height:auto;display:block;margin:8px 0 2px}.chart .gr{stroke:var(--line);stroke-width:1}.chart .ref{stroke:var(--acc2);stroke-width:1.2;stroke-dasharray:4 4}
 .chart text{fill:var(--mute);font-size:11px}.chart .ln{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.chart .dt{fill:var(--card);stroke:var(--acc);stroke-width:2}
 .chart .ln.s2{stroke:var(--acc2)}.chart .dt.s2{stroke:var(--acc2)}.chart .bar{fill:var(--line)}.chart .bar.ok{fill:var(--acc)}
@@ -143,7 +143,7 @@ textarea.copy{min-height:180px}
 
 .why{margin:6px 0 0;color:var(--mute);font-size:.95em}.why b{color:var(--acc)}
 .studio-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:0 0 12px;padding:8px 14px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);text-align:left;cursor:pointer}.studio-row em{font-style:normal;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.chip.due{border-color:var(--acc2);color:var(--acc2)}
+.chip.due{border-color:var(--acc2);font-weight:650}
 /* Jahresziel, Gesundheit, Familie */
 .yrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);margin-top:10px;padding:12px 0 2px;cursor:pointer;color:inherit;font:inherit}
 .card>.yrow:first-child{border-top:0;margin-top:0;padding-top:0}
@@ -153,7 +153,7 @@ textarea.copy{min-height:180px}
 .ybar i{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px;opacity:.55}
 .bign{font-size:44px;font-weight:800;line-height:1.1;margin:6px 0;color:var(--acc)}.bign small{font-size:18px;font-weight:600;color:var(--mute)}
 .famtxt{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.93em;background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0}
-.btn.wa{background:#1f8f4e;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn.wa{background:#1a7a42;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .care{list-style:none;padding:0;margin:6px 0}
 .ci{display:inline-block;width:1.4em;text-align:center;font-weight:700;color:var(--acc)}.ci.overdue,.ci.askdone{color:var(--warn)}.ci.unknown{color:var(--mute)}.ci.soon,.ci.appt{color:var(--gold)}
 .labf{display:grid;gap:8px;margin:10px 0}.labf label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.95em}.labf input{width:110px;flex:0 0 110px}
@@ -301,6 +301,8 @@ a.btn[data-kdone]{flex-direction:row;gap:.4em}a[data-kdone]::before{content:"✓
 #main>.btn+.card,#main>.card+.btn{margin-top:12px}
 
 .mkg{cursor:default}.mki{border-color:transparent;font-size:1.2em}.mkb{padding:4px 0 8px;border-bottom:1px solid var(--line)}.mkb:last-child{border-bottom:0}.mkb p{margin:4px 0 8px}.mkb .btn{margin:0}#mkcard .shl+.shl{border-top:1px solid var(--line)}.shes.warnt{color:var(--warn,#b3261e);font-weight:600}
+/* iPhone quer (rutscht im Studio leicht passiert): Satz-Leiste läuft mit, statt den ganzen Bildschirm zu verdecken */
+@media(orientation:landscape) and (max-height:480px){.sdock{position:static;box-shadow:none;border:1.5px solid var(--line);border-radius:18px;margin:10px 0}main{padding-bottom:96px!important}#sheet .panel{max-height:94vh}#rest{align-items:center}}
 
 :root{--acc:#a8456a;--soft:#f6e6ec;--acc3:#6f58b0;--onacc:#ffffff}
 [data-dark="1"]{--acc:#e58aa5;--soft:#3a2029;--acc3:#a993e6;--onacc:#2a0c16}
@@ -841,7 +843,7 @@ const LESSON_DRINK={id:'trinken',at:1,t:'Richtig trinken beim Training',sum:'Vor
 const LESSON_BP={id:'wandsitzen',at:0,t:'Wandsitzen gegen hohen Blutdruck',sum:'Viermal zwei Minuten, dreimal pro Woche – dann reicht einmal pro Woche.',
  body:['Halteübungen sind in Studien die wirksamste Trainingsform gegen erhöhten Blutdruck. Am besten schnitt das Wandsitzen ab.',
  'Das bewährte Programm: viermal zwei Minuten Wandsitzen mit je zwei Minuten Pause im Sitzen, dreimal pro Woche, vier Wochen lang.',
- 'Eine neue Studie zeigt: Danach reicht es, ein- bis zweimal pro Woche weiterzumachen, um den Effekt zu halten.',
+ 'Neue Studien zeigen: Danach hielt schon ein Mal pro Woche den oberen Wert weiter unten. Wer bei dreimal bleibt, senkt ihn noch etwas mehr – wie es auf lange Sicht aussieht, wird noch erforscht.',
  'Rutsche nur so tief, dass die letzten 30 Sekunden richtig anstrengend sind, du die zwei Minuten aber schaffst. Und ganz wichtig: normal weiteratmen.',
  'Sprich vorher mit deinem Arzt, ob das für dich passt.'],src:'Edwards u. a. 2023 und Studie zur Trainingshäufigkeit 2026'};
 
@@ -988,7 +990,7 @@ const ACHE_REG={
  sonst:{n:'Andere Beschwerde',ic:'🩹',ease:'Übungen, die wehtun, lässt du im Training einfach aus („Übung überspringen“).',doc:[]}};
 /* ---------- Kapitel Knochen (Frauen) ---------- */
 const LESSON_BONE={id:'wechseljahre',female:true,at:1,t:'Wechseljahre und starke Knochen',sum:'Warum Krafttraining, Eiweiß und Calcium gerade jetzt besonders zählen.',
- body:['Rund um die Wechseljahre sinkt das Östrogen – und das hat bisher die Knochen geschützt. Deshalb baut der Körper danach schneller Knochen ab. Etwa jede zweite Frau hat nach den Wechseljahren im Laufe ihres Lebens einen Knochenbruch durch Osteoporose.',
+ body:['Rund um die Wechseljahre sinkt das Östrogen – und das hat bisher die Knochen geschützt. Deshalb baut der Körper danach schneller Knochen ab. Je nach Schätzung bekommt etwa jede dritte bis zweite Frau nach den Wechseljahren irgendwann einen Knochenbruch durch Osteoporose.',
  'Die gute Nachricht: Knochen reagieren auf Belastung. In einer Studie mit Frauen nach den Wechseljahren stieg die Knochendichte der Wirbelsäule durch zweimal 30 Minuten kräftiges Krafttraining pro Woche um knapp 3 % – ohne dieses Training sank sie. Genau dafür ist dein Training da.',
  'Spaziergänge, Yoga und Kurse sind toll für Herz und Beweglichkeit. Die Knochen brauchen zusätzlich spürbares Gewicht. Deshalb steigert die App deine Gewichte Schritt für Schritt – trau dich ruhig.',
  'Calcium: Erwachsene brauchen etwa 1.000 mg am Tag – zum Beispiel ein Viertelliter Milch und zwei Scheiben Emmentaler. Auch Joghurt, grünes Gemüse wie Brokkoli und Grünkohl, Nüsse und calciumreiches Mineralwasser helfen. Vitamin D sorgt dafür, dass Calcium in den Knochen ankommt.',
@@ -1142,7 +1144,7 @@ function suggest(ex){const e=EX[ex];if(!e)return{};const h=exHist(ex),good=h.fil
   if(last&&src.sets.every(x=>x.rate==='easy'&&(x.sec||0)>=(x.tsec||e.sec)-1)){nw=stepUp(ex,w);reason='up'}else if(last&&src.sets.every(x=>x.rate==='hard'||(x.sec||0)<(x.tsec||e.sec)-3)){nw=stepDown(ex,w);reason='down'}
   if(gap>28&&reason!=='down'){nw=stepDown(ex,Math.min(nw,w));reason='break'}return{w:fitW(ex,nw),sec:e.sec,reason}}
  if(e.kind==='bw'){if(!any)return{reps:e.lo,first:true};const src=last||any,best=Math.max(...src.sets.map(x=>x.reps||0));
-  const reps=gap>28?Math.max(e.lo,best-2):clamp(best+1,e.lo,e.hi);return{reps,harder:best>=e.hi}}
+  const hs=last&&src.sets.every(x=>x.rir!=null&&x.rir<=rirT(ex,0,2)-2),reps=gap>28?Math.max(e.lo,best-2):clamp(hs?best:best+1,e.lo,e.hi);return{reps,harder:best>=e.hi}}
  if(!any)return{w:startW(ex),reps:Math.round((e.lo+e.hi)/2),probe:true,first:true};
  const src=last||any,sets=src.sets,w=sets[sets.length-1].w||0,at=sets.filter(x=>Math.abs((x.w||0)-w)<1e-9),lo=e.lo,hi=e.hi,mid=Math.round((lo+hi)/2);
  const up=stepUp(ex,w),coarse=w>0&&(up-w)/w>=0.12,hiE=hi+(coarse?3:0),dn=stepDown(ex,w),coarseDn=w>0&&dn<w&&(w-dn)/w>=0.12;
@@ -1153,9 +1155,11 @@ function suggest(ex){const e=EX[ex];if(!e)return{};const h=exHist(ex),good=h.fil
   const tooEasy=w>0&&up>w&&!allTop&&at.every(x=>rr(x)>=T0+3&&(x.reps||0)>=lo)&&R(up)>=lo-(coarse?2:0);
   if((allTop||tooEasy)&&up>w){nw=up;reason='up';if(w>0&&at.every(x=>(x.rir||0)>=5)){for(let k=0;k<3;k++){const n2=stepUp(ex,nw);if(n2<=nw||R(n2)<mid)break;nw=n2}}}
   else if(tooHard&&w>0){nw=dn;reason='down'}}
+ /* Alle Sätze deutlich schwerer als geplant („Schwer“): nicht noch eine Wiederholung draufsetzen, sondern zurück in den Plan-Bereich */
+ let ease=null;if(last&&reason==='keep'&&at.every(x=>x.rir!=null&&x.rir<=T0-2)){const mn=Math.min(...at.map(x=>x.reps||0)),r=w>0?Math.floor(R(w)):mn;if(w>0&&dn<w&&dn>0&&r<lo-(coarseDn?2:0)){nw=dn;reason='down'}else{ease=clamp(r,lo,Math.max(lo,mn));reason='ease'}}
  if(reason==='up'&&w>0&&typeof raceHold==='function'&&raceHold(ex)){nw=w;reason='race'}
  if(gap>28&&reason!=='down'&&w>0){nw=stepDown(ex,Math.min(nw,w));reason='break'}
- let reps;if(reason==='up')reps=w>0?clamp(Math.floor(R(nw)),lo,hi-2):Math.max(lo,hi-3);else if(reason==='down'||reason==='break')reps=mid;
+ let reps;if(reason==='up')reps=w>0?clamp(Math.floor(R(nw)),lo,hi-2):Math.max(lo,hi-3);else if(reason==='down'||reason==='break')reps=mid;else if(reason==='ease')reps=ease;
  else reps=clamp(Math.min(...at.map(x=>x.reps||0))+1,lo,hiE);
  {const fw=fitW(ex,nw);if(fw!==nw){if(w>0&&fw>0)reps=clamp(Math.floor(R(fw)),lo,hi+((stepUp(ex,fw)-fw)/fw>=0.12?3:0));else reps=Math.round((lo+hi)/2);nw=fw}}const nUp=stepUp(ex,nw);return{w:nw,reps,reason,hiE:hi+(nw>0&&(nUp-nw)/nw>=0.12?3:0),lastW:w,lastReps:at.map(x=>x.reps)}}
 /* Nach einem Satz: nächsten Satz anpassen, wenn er klar daneben lag */
@@ -1718,7 +1722,7 @@ function viewSession(){const A=D.A,s=A.steps[A.i];if(!s){return'<p>…</p>'}cons
   h+=`<div class="card"><h2>${esc(e.name)}</h2>${msetBox(s.ex)}<div class="setno">Satz ${s.n} von ${s.of}${e.uni?' · jede Seite':''}</div>`;
   h+=`<div class="target"><div class="big">${hasW(s.ex)?esc(kgX(s.ex,c.w))+' · ':''}${c.reps} Wiederholungen${e.uni?' je Seite':''}</div>${hasW(s.ex)?gwNote(s.ex,c.w):''}<div class="sub">${simpleRating()?'Etwa so viele. Wird es vorher richtig schwer, hör früher auf – es sollen noch 2 bis 3 gehen. Ist es leicht, mach ruhig ein paar mehr.':'Ziel: '+esc(rirText(T))+'. Bereich '+e.lo+'–'+(hiE>e.hi?hiE+' (diesmal etwas mehr, weil der nächste Hantelsprung groß ist)':e.hi)+'.'}</div>`;
   if(s.n===1){if(t.probe)h+=`<p class="tip">Erstes Mal: Das ist ein vorsichtiges Startgewicht. Fühlt es sich viel zu leicht oder zu schwer an, ändere es mit + und −. Nach dem ersten Satz stellt die App es genauer ein.</p>`;
-   else if(t.reason==='up')h+=`<p class="tip up">Mehr Gewicht als letztes Mal – du hast den Bereich geschafft! 💪</p>`;else if(t.reason==='down')h+=`<p class="tip">Etwas leichter als letztes Mal, damit es sauber klappt.</p>`;else if(t.reason==='break')h+=`<p class="tip">Nach der Pause steigst du etwas leichter wieder ein.</p>`;else if(t.reason==='race'){const I=raceInfo();h+=`<p class="tip">🏁 ${I?esc(raceName(I))+' in '+I.d+' Tagen':'Wettkampf bald'}: Das Gewicht bleibt gleich – nicht bis an die Grenze gehen.</p>`}
+   else if(t.reason==='up')h+=`<p class="tip up">Mehr Gewicht als letztes Mal – du hast den Bereich geschafft! 💪</p>`;else if(t.reason==='down')h+=`<p class="tip">Etwas leichter als letztes Mal, damit es sauber klappt.</p>`;else if(t.reason==='ease')h+=`<p class="tip">Letztes Mal war es schwer – heute ${t.lastReps&&t.reps<Math.min(...t.lastReps)?'ein paar Wiederholungen weniger':'nicht mehr als da'}. So bleibt etwas Reserve.</p>`;else if(t.reason==='break')h+=`<p class="tip">Nach der Pause steigst du etwas leichter wieder ein.</p>`;else if(t.reason==='race'){const I=raceInfo();h+=`<p class="tip">🏁 ${I?esc(raceName(I))+' in '+I.d+' Tagen':'Wettkampf bald'}: Das Gewicht bleibt gleich – nicht bis an die Grenze gehen.</p>`}
    if(t.first&&hasW(s.ex))h+=gwLink(s.ex);
    if(t.lastReps&&t.lastReps.length)h+=`<p class="sub tiny">Letztes Mal: ${hasW(s.ex)?esc(kgT(t.lastW))+' × ':''}${t.lastReps.join(' und ')}</p>`;if(t.first&&e.first)h+=`<p class="sub tiny">${esc(e.first)}</p>`}
   if(t.harder)h+=`<p class="sub tiny">${esc(e.harder||'')}</p>`;h+='</div>';
@@ -2209,7 +2213,7 @@ function famCard(){const ws=famWeek(),cur=ws===weekStart(today());return`<div cl
 
 /* Gesundheit und Vorsorge */
 const CARE_STATE={unknown:'Noch nicht eingetragen',ok:'',soon:'',overdue:'',booked:'',appt:'',askdone:''};
-function careLine(x){const t=today();if(x.state==='unknown')return'Noch nicht eingetragen';
+function careLine(x){const t=today();if(x.state==='unknown')return x.id==='darm'&&ageNow()&&ageNow()<50?'Wird ab 50 angeboten':'Noch nicht eingetragen';
  const last=x.last?'Zuletzt '+dFull(x.last):'';if(!x.due)return last+(x.months===0?' · Abstand nach ärztlicher Empfehlung':'');
  if(x.booked)return(x.days<0?'Termin war am '+dFull(x.due):'Termin am '+dLong(x.due)+(x.due.slice(0,4)!==t.slice(0,4)?' '+x.due.slice(0,4):''))+(last?' · '+last:'');
  if(x.days<0)return'Fällig seit '+MONTHS[parseD(x.due).getMonth()]+' '+x.due.slice(0,4)+(last?' · '+last:'');
@@ -2222,7 +2226,7 @@ function careCards(){const L=careDue().slice(0,2);if(!L.length)return'';return L
  return`<div class="card"><h3>🩺 Vorsorge</h3><p>${q}</p>${b}</div>`}).join('')}
 function careIntroCard(){if(D.set.careIntro||strengthCount()<2||Object.keys(D.care).some(k=>k!=='blut'))return'';
  return`<div class="card hi"><h3>🩺 Neu: Vorsorge im Blick</h3><p class="sub">Trag einmal ein, wann du zuletzt beim Hausarzt, Zahnarzt & Co. warst – die App erinnert dich rechtzeitig an den nächsten Termin. Auch deine Blutwerte kannst du hier festhalten.</p><button class="btn sec" data-act="care-intro" data-arg="go">Jetzt eintragen</button><button class="link" data-act="care-intro" data-arg="later">Später</button></div>`}
-function healthTeaser(){const L=careList(),due=careDue().length,lab=D.labs.slice().sort((a,b)=>a.date<b.date?1:-1)[0],known=L.filter(x=>x.state!=='unknown'&&x.id!=='blut').length,open=L.filter(x=>x.state==='unknown').length;
+function healthTeaser(){const L=careList().filter(x=>careLine(x)!=='Wird ab 50 angeboten'),due=careDue().length,lab=D.labs.slice().sort((a,b)=>a.date<b.date?1:-1)[0],known=L.filter(x=>x.state!=='unknown'&&x.id!=='blut').length,open=L.filter(x=>x.state==='unknown').length;
  return`<div class="card"><h3>🩺 Gesundheit & Vorsorge</h3><p class="sub">${due?plural(due,'Vorsorge ist','Vorsorgen sind')+' fällig':known?(open?'Vorsorge: '+(L.length-open)+' von '+L.length+' eingetragen':'Vorsorge: alles im Blick ✓'):'Vorsorge-Termine und Blutwerte an einem Ort'}${lab?' · Blutwerte vom '+esc(dFull(lab.date)):''}${D.docs.length?' · '+D.docs.length+(D.docs.length===1?' Befund':' Befunde'):''}${nextAppt()?' · Termin am '+esc(dShort(nextAppt().due)):''}</p><button class="btn sec" data-act="sub" data-arg="gesund">Öffnen</button></div>`}
 function labCard(){const defs=labDefs(),has=defs.filter(d=>labSeries(d.key).length);
  let h=`<div class="card"><h3>Blutwerte</h3>${vaultLabHtml()}<button class="btn pri" data-act="lab-form">Laborwerte eintragen</button>`;
@@ -2230,7 +2234,7 @@ function labCard(){const defs=labDefs(),has=defs.filter(d=>labSeries(d.key).leng
  else h+=`<p class="sub">Trag die Werte von deinem letzten Laborbefund ein – nur die, die du hast. So siehst du über die Jahre, wie sie sich entwickeln.</p>`;
  h+=`${focusToggle()}<button class="link" data-act="labx-new">Eigenen Wert hinzufügen</button><p class="sub tiny">Tippe auf einen Wert: Dort steht, ob du im Soll bist und was du tun kannst. Das sind allgemeine Tipps, keine Diagnose – welche Ziele für dich gelten, besprichst du mit deiner Ärztin oder deinem Arzt. Alles bleibt nur auf diesem iPhone.</p></div>`;
  return h}
-function viewGesund(){const L=careList();const lt=D.labs.length>0||vaultOn();let h=arztTop()+(lt?labCard():'')+gesundTop()+medSection()+medInfoHtml()+mplanHtml()+`<div class="card"><h3>Vorsorge</h3><p class="sub tiny">Tippe auf einen Eintrag, um einzutragen, wann du zuletzt dort warst. Die App erinnert dich auf der Startseite, wenn es wieder so weit ist.</p><ul class="care">${L.map(x=>`<li><button class="row" data-act="care-edit" data-arg="${x.id}"><b><span class="ci ${x.state}">${careIcon(x)}</span> ${esc(x.name)}</b><span class="sub">${esc(careLine(x))}</span></button></li>`).join('')}</ul><button class="btn ghost" data-act="care-new">Eigene Vorsorge hinzufügen</button><p class="sub tiny">Die Abstände sind übliche Richtwerte. Was für dich sinnvoll ist, klärst du am besten mit deiner Ärztin oder deinem Arzt – du kannst jeden Abstand anpassen.</p></div>`;h+=vaccHtml()+sleepHtml()+foodHtml()+(lt?'':labCard());
+function viewGesund(){const L=careList();const lt=D.labs.length>0||vaultOn();let h=arztTop()+(lt?labCard():'')+gesundTop()+medSection()+medInfoHtml()+mplanHtml()+`<div class="card"><h3>Vorsorge</h3><p class="sub tiny">Tippe auf einen Eintrag, um einzutragen, wann du zuletzt dort warst. Die App erinnert dich auf der Startseite, wenn es wieder so weit ist.</p><ul class="care">${L.map(x=>`<li><button class="row" data-act="care-edit" data-arg="${x.id}"><b><span class="ci ${x.state}">${careIcon(x)}</span> ${esc(x.name)}</b><span class="sub">${esc(careLine(x))}</span></button></li>`).join('')}</ul><button class="btn ghost" data-act="care-new">Eigene Vorsorge hinzufügen</button><p class="sub tiny">Die Abstände sind Vorschläge – die gesetzliche Kasse zahlt den Check-up alle drei Jahre und das Hautkrebs-Screening alle zwei. Was für dich sinnvoll ist, klärst du am besten mit deiner Ärztin oder deinem Arzt – du kannst jeden Abstand anpassen.</p></div>`;h+=vaccHtml()+sleepHtml()+foodHtml()+(lt?'':labCard());
  return h}
 function viewLab(key){const d=labDefs().find(x=>x.key===key);if(!d)return'<div class="card"><p>Nicht gefunden.</p></div>';const S=labSeries(key);
  const r=D.labRef[key],inf=labInfo(key);return`${inf?`<p class="sub">${esc(inf)}</p>`:''}${labStatusHtml(key,d,S)}<div class="card"><h3>Verlauf</h3>${lineChart([{pts:S}],{unit:d.unit,label:d.name})}<p class="sub tiny">${r?'Referenzbereich laut Labor: '+esc(refTxt(r,d.unit)):'Noch kein Referenzbereich vom Befund eingetragen.'} <button class="link" data-act="labref-form">${r?'ändern':'eintragen'}</button></p></div><div class="card"><ul class="hist">${S.slice().reverse().map(p=>`<li><b>${esc(dFull(p.x))}</b><span>${labFlag(key,p.y)?'⚠️ ':''}${esc(fmt(p.y,2))} ${esc(d.unit)}</span><button class="del" data-act="lab-del" data-arg="${p.id}:${key}" aria-label="Löschen">✕</button></li>`).join('')||'<li class="sub">Noch keine Werte.</li>'}</ul></div>${D.labX.some(x=>x.key===key)?`<button class="btn ghost danger" data-act="labx-del" data-arg="${key}">Diesen Wert aus der Liste nehmen</button>`:''}`}
@@ -2972,7 +2976,7 @@ const THIN_RX=/marcumar|falithrom|eliquis|apixaban|xarelto|rivaroxaban|lixiana|e
 const passMedGen=()=>MED_K.map(m=>m[0]).filter(k=>hasMed(k)&&!D.mplan.some(m=>m.k===k||k==='thin'&&THIN_RX.test(m.name))&&(k==='thin'||!D.mplan.length));
 function passBorn(){const p=prof(),by=p.by||CFG.by,bd=p.bday;if(!by)return'';return bd?bd.slice(3)+'.'+bd.slice(0,2)+'.'+by:String(by)}
 function passRows(lang){const L=PASS_L[lang],P=passData(),i=LI[lang],tr=(list,keys)=>keys.map(k=>{const x=list.find(y=>y[0]===k);return x?x[i]:''}).filter(Boolean);
- const conds=tr(PASS_COND,P.conds||[]).concat(P.condTxt?[P.condTxt]:[]),all=P.noAllerg?[L.none]:tr(PASS_ALL,P.allerg||[]).concat(P.allergTxt?[P.allergTxt]:[]),meds=D.mplan.map(m=>[m.name,m.dose,L.w[m.when]].filter(Boolean).join(' ')).concat(passMedGen().map(k=>PASS_MED[k][i]));
+ const conds=tr(PASS_COND,P.conds||[]).concat(P.condTxt?[P.condTxt]:[]),all=P.noAllerg?[L.none]:tr(PASS_ALL,P.allerg||[]).concat(P.allergTxt?[P.allergTxt]:[]),remind=!D.mplan.length&&D.set.meds&&D.set.meds.on&&D.set.meds.name?[D.set.meds.name]:[],meds=D.mplan.map(m=>[m.name,m.dose,L.w[m.when]].filter(Boolean).join(' ')).concat(remind,passMedGen().map(k=>PASS_MED[k][i]));
  const R=[[L.name,prof().name||''],[L.born,passBorn()],[L.cond,conds.join(', ')||L.na],[L.meds,meds.join(' · ')||L.na],[L.allerg,all.join(', ')||L.na],[L.blood,P.blood||L.unk]];
  if(P.c1n||P.c1p)R.push([L.contact,[P.c1n,P.c1p].filter(Boolean).join(' · ')]);if(P.c2n||P.c2p)R.push([L.contact,[P.c2n,P.c2p].filter(Boolean).join(' · ')]);
  if(P.doc||P.docp)R.push([L.doctor,[P.doc,P.docp].filter(Boolean).join(' · ')]);if(P.note)R.push([L.note,P.note]);return R}
@@ -3978,7 +3982,7 @@ Object.assign(ACT,{
 'kal-no':f=>kalSheet2(f)
 });
 
-const APPV='6f2fdab5b2';
+const APPV='b85f80fb80';
 init();
 </script>
 <script>
