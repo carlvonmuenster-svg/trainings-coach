@@ -1538,7 +1538,12 @@ document.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.targe
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const TABS=[['heute','Heute','M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5'],['training','Training','M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11'],['fortschritt','Fortschritt','M4 20V10M10 20V4M16 20v-7M21 20H3'],['koerper','Körper','M12 21s-7-4.6-9.2-9A5 5 0 0 1 12 6.5 5 5 0 0 1 21.2 12C19 16.4 12 21 12 21z'],['mehr','Mehr','M5 12h.01M12 12h.01M19 12h.01']];
 
-function go(tab,view,arg,noPush){if(!noPush){HIST.push({tab:V.tab,view:V.view,arg:V.arg,y:window.scrollY});if(HIST.length>40)HIST.shift()}V={tab,view:view||null,arg:arg==null?null:arg};SHEET=null;render();try{window.scrollTo(0,0)}catch(e){}}
+/* Aufgeklapptes bleibt aufgeklappt, wenn die App die Seite neu zeichnet (kurz in WhatsApp gewesen, + und − getippt) oder man über „zurück“ kommt */
+const UNFOLD={};
+const foldKey=()=>viewSig()+'|'+(D.A&&V.tab==='training'&&!V.view?(D.A.steps[D.A.i]||{}).ex||'':'')+'#';
+document.addEventListener('toggle',e=>{const d=e.target,m=document.getElementById('main');if(!d||d.tagName!=='DETAILS'||!m||!m.contains(d)||OB)return;UNFOLD[foldKey()+[...m.querySelectorAll('details')].indexOf(d)]=d.open},true);
+function unfold(){const L=document.querySelectorAll('#main details');if(!L.length||OB)return;const k=foldKey();L.forEach((d,i)=>{const o=UNFOLD[k+i];if(o!=null&&d.open!==o)d.open=o})}
+function go(tab,view,arg,noPush){if(!noPush){HIST.push({tab:V.tab,view:V.view,arg:V.arg,y:window.scrollY});if(HIST.length>40)HIST.shift()}V={tab,view:view||null,arg:arg==null?null:arg};for(const k in UNFOLD)if(k.startsWith(foldKey()))delete UNFOLD[k];SHEET=null;render();try{window.scrollTo(0,0)}catch(e){}}
 function back(){if(SHEET){SHEET=null;render();return}const h=HIST.pop();if(!h){if(V.view){V={tab:V.tab,view:null,arg:null};render()}return}V={tab:h.tab,view:h.view,arg:h.arg};render();try{window.scrollTo(0,h.y||0)}catch(e){}}
 /* Offenes Fenster oder Satz-Leiste: Meldung nach oben, damit sie nie „Speichern“ verdeckt – auch wenn das Fenster erst danach aufgeht */
 function toastPos(){const t=$('#toast');if(t)t.classList.toggle('top',!!SHEET||!!$('#sdock'))}
@@ -1811,7 +1816,7 @@ const XMAS=d=>/-12-2[456]$/.test(d),FREIDAY=d=>XMAS(d)||/-01-01$/.test(d);
 function greet(){const h=NOW().getHours(),t=today();if(XMAS(t))return'Frohe Weihnachten';if(/-12-31$/.test(t)&&h>=17)return'Guten Rutsch';if(/-01-01$/.test(t))return'Frohes neues Jahr';return h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}
 const TITLES={heute:'Heute',training:'Training',fortschritt:'Fortschritt',koerper:'Körper',mehr:'Mehr'};
 let LASTV='';const viewSig=()=>JSON.stringify([V,OB?OB.s:null,D.A?D.A.i:null,FORM.test?FORM.test.i:null]);
-function render(){const sg=viewSig(),kp=sg===LASTV?typed('#main'):[];render0();LASTV=viewSig();if(kp.length&&LASTV===sg)retype('#main',kp)}
+function render(){const sg=viewSig(),kp=sg===LASTV?typed('#main'):[];render0();LASTV=viewSig();unfold();if(kp.length&&LASTV===sg)retype('#main',kp)}
 function render0(){applyTheme();const main=$('#main'),nav=$('#nav'),hd=$('#hd');if(!main)return;
  if(needInstall()){hd.hidden=true;nav.hidden=true;main.innerHTML=dv(viewInstall());renderSheet();renderRest();return}
  if(!D.prof){hd.hidden=true;nav.hidden=true;main.innerHTML=dv(viewOnboard());obDraft();renderSheet();renderRest();return}
@@ -2069,7 +2074,7 @@ let DT={k:'',t:0};const dblTap=k=>{const n=Date.now(),d=DT.k===k&&n-DT.t<1500&&n
 const val=id=>{const e=document.getElementById(id);READV[id]=1;return e?e.value:''};
 /* „Rückgängig“ für eine gerade eingetragene Bewegung – samt Abzeichen, die sie gebracht hat */
 const unAct=(id,b)=>()=>{D.acts=D.acts.filter(a=>a.id!==id);for(const k of b||[])delete D.badges[k]};
-function celebrate(ids){if(ids&&ids.length){const i=badgeInfo(ids[0]);toast(i[1]+' Neues Abzeichen: '+i[2])}const g=D.goals&&D.goals.length?goalCheck():null;if(g){evalBadges();save();setTimeout(()=>{toast(g);if(!D.A)render()},ids&&ids.length?3000:1600)}}
+function celebrate(ids){if(ids&&ids.length){const i=badgeInfo(ids[0]);toast(i[1]+' Neues Abzeichen: '+i[2],UNDO)}const g=D.goals&&D.goals.length?goalCheck():null;if(g){evalBadges();save();setTimeout(()=>{toast(g);if(!D.A)render()},ids&&ids.length?3000:1600)}}
 function bpBlockHtml(B,inSheet){const t=B.sys+'/'+B.dia;return`<h2>${B.kind==='stop'?'Heute kein Training':'Heute lieber kein Krafttraining'}</h2><p>Dein Blutdruck heute: <b>${esc(t)}</b>. ${B.kind==='stop'?'Das ist sehr hoch. Ruh dich aus und miss nach 5 Minuten noch einmal. Bleibt er so hoch, ruf heute noch deinen Arzt an.':'Das ist für Krafttraining und Wandsitzen heute zu hoch – ein ruhiger Spaziergang tut dir gut.'}</p><p class="sub">Nach 5 Minuten Ruhe im Sitzen nochmal messen: Ist der neue Wert unter 160/100, kannst du wie geplant trainieren.</p>${B.kind==='stop'?'<p class="note">Bei Brustschmerz, Atemnot, Sehstörungen, Lähmung oder Sprachstörungen sofort den Notruf 112 wählen.</p>':''}<button class="btn pri" data-act="bp-form">Nochmal messen</button>${inSheet?'<button class="btn ghost" data-act="sclose">Schließen</button>':''}`}
 function bpWarn(kind,sys,dia,inSession){const t=sys+'/'+dia;
  if(kind==='stop')sheet(`<h2>Sehr hoher Blutdruck</h2><p>Dein Wert (${esc(t)}) ist sehr hoch. ${inSession?'Bitte heute nicht trainieren. ':''}Setz dich hin, ruh dich 5 Minuten aus und miss noch einmal. Bleibt er so hoch, ruf heute noch deinen Arzt an.</p><p class="note">Bei Brustschmerz, Atemnot, Sehstörungen, Lähmung oder Sprachstörungen sofort den Notruf 112 wählen.</p><a class="btn danger" href="tel:112">112 anrufen</a><button class="btn sec" data-act="sclose">Verstanden</button>`);
@@ -2232,7 +2237,7 @@ a3v:v=>a3view(v),a3p:()=>{V3.play=!V3.play;a3sync()},a3s:()=>{V3.slow=!V3.slow;a
 const CHG={obbday:v=>{OB.bday=v},obkurs:v=>{OB.kursName=v},obstudio:v=>{OB.studio=v},obname:v=>{OB.name=v;const b=document.querySelector('[data-act=ob-next]');if(b)b.setAttribute('aria-disabled',String(!v.trim()))},obby:v=>{OB.by=v},obtime:v=>{OB.time=v},ptime:v=>{if(TIMES.includes(v)){D.prof.time=v;save()}}};
 async function onPhoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{toast('Foto wird gespeichert …');const b=await shrink(f),id=uid();await IDB.put(id,b);D.photos.push({id,date:today(),pose:FORM.pose||'vorn'});save();render();toast('Foto gespeichert – nur auf diesem iPhone.')}catch(err){toast('Das Foto konnte nicht gespeichert werden.')}}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='A')return;const f=ACT[b.dataset.act];if(!f)return;e.preventDefault();prime();READV={};try{const r=f(b.dataset.arg,b);if(r&&r.catch)r.catch(err=>{try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')})}catch(err){try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='A')return;const f=ACT[b.dataset.act];if(!f)return;e.preventDefault();prime();READV={};if(UNDO&&b.dataset.act!=='undo'){UNDO=null;toastOff()}try{const r=f(b.dataset.arg,b);if(r&&r.catch)r.catch(err=>{try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')})}catch(err){try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id)delete READV[e.target.id];const k=e.target&&e.target.dataset&&e.target.dataset.chg;if(k&&CHG[k])CHG[k](e.target.value,e.target)});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='impFile'&&t.files&&t.files[0]){readBackup(t.files[0]);return}const k=t.dataset&&t.dataset.chg;if(k&&CHG[k]&&t.tagName==='SELECT')CHG[k](t.value,t)});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
@@ -4030,7 +4035,7 @@ Object.assign(ACT,{
 'kal-no':f=>kalSheet2(f)
 });
 
-const APPV='cd9ba02dda';
+const APPV='b99903c4a4';
 init();
 </script>
 <script>
