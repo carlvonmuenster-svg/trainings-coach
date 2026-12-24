@@ -1526,8 +1526,13 @@ function toastPos(){const t=$('#toast');if(t)t.classList.toggle('top',!!SHEET||!
 function toast(msg){const t=$('#toast');if(!t)return;t.textContent=dv(msg);toastPos();t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{t.hidden=true},Math.min(6000,Math.max(2800,60*String(msg).length)))}
 function toastOff(){const t=$('#toast');clearTimeout(TT);if(t)t.hidden=true}
 function sheet(html){SHEET=html;renderSheet()}
+/* Getipptes behalten: Zeichnet die App eine Seite neu (kurz in WhatsApp gewesen, etwas anderes angetippt), bleibt halb Eingetragenes stehen.
+   Was eine Aktion gerade ausgelesen hat (val → READV), ist gespeichert und wird nicht zurückgeholt. */
+let READV={};
+function typed(sel){const o=[];try{document.querySelectorAll(sel+' input[id],'+sel+' textarea[id]').forEach(e=>{if(!['checkbox','radio','file','range'].includes(e.type)&&!READV[e.id]&&e.value!==e.defaultValue)o.push([e.id,e.value,e===document.activeElement,e.defaultValue])})}catch(e){}return o}
+function retype(sel,o){try{for(const[id,v,f,d]of o){const e=document.getElementById(id);if(!e||!e.closest(sel)||e.defaultValue!==d)continue;e.value=v;if(f)e.focus({preventScroll:true})}}catch(e){}}
 function renderSheet(){toastPos();const s=$('#sheet');if(!s)return;if(!SHEET){s.hidden=true;s.innerHTML='';s._html=null;document.body.classList.remove('noscroll');return}
- if(!s.hidden&&s._html===SHEET)return;s._html=SHEET;s.innerHTML=`<div class="scrim" data-act="sclose"></div><div class="panel" role="dialog" aria-modal="true">${dv(SHEET)}</div>`;s.hidden=false;document.body.classList.add('noscroll')}
+ if(!s.hidden&&s._html===SHEET)return;const kp=s.hidden?[]:typed('#sheet');s._html=SHEET;s.innerHTML=`<div class="scrim" data-act="sclose"></div><div class="panel" role="dialog" aria-modal="true">${dv(SHEET)}</div>`;s.hidden=false;document.body.classList.add('noscroll');retype('#sheet',kp)}
 function confirmBox(title,text,yesLabel,act,arg,danger){sheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn ${danger?'danger':'pri'}" data-act="${act}" data-arg="${esc(arg||'')}">${esc(yesLabel)}</button><button class="btn sec" data-act="sclose">Abbrechen</button>`)}
 
 /* Ton, Stimme, Bildschirm */
@@ -1654,7 +1659,7 @@ function finishNow(endTs){const A=D.A;if(!A)return;setTimeout(()=>autoSafe(true)
 function recCheck(ex){const A=D.A,prev=bestBefore(ex,A.id),logs=A.logs.filter(l=>l.ex===ex&&!l.warm&&!l.skip);if(prev==null||!logs.length){delete A.recs[ex];return false}
  let best=null,bl=null;for(const l of logs){const v=score(ex,l);if(v!=null&&(best==null||v>best+1e-9)){best=v;bl=l}}
  if(best!=null&&best>prev+1e-6){A.recs[ex]={w:bl.w,reps:bl.reps,sec:bl.sec};return bl===logs[logs.length-1]}delete A.recs[ex];return false}
-function recText(ex,r){const e=EX[ex];if(!e||!r)return'';if(e.kind==='hold')return e.name+': '+secT(r.sec);if(e.kind==='carry')return e.name+': 2 × '+kgT(r.w);if(e.kind==='bw')return e.name+': '+r.reps+' Wiederholungen';return e.name+': '+kgT(r.w)+' × '+r.reps}
+function recText(ex,r){const e=EX[ex];if(!e||!r)return'';if(e.kind==='hold')return e.name+': '+secT(r.sec);if(e.kind==='carry')return e.name+': 2 × '+kgT(r.w);if(e.kind==='bw')return e.name+': '+r.reps+' Wiederholungen';return e.name+': '+kgX(ex,r.w)+' × '+r.reps}
 
 function logSet(){const A=D.A,s=A.steps[A.i],c=A.cur;if(!s||!c)return;if(c.rir==null){toast('Bitte erst einschätzen, wie viele noch gegangen wären.');return}
  const t=target(s),l={i:A.i,ex:s.ex,w:hasW(s.ex)?c.w:undefined,reps:c.reps,rir:c.rir,ts:Date.now(),set:s.n};A.logs.push(l);
@@ -1774,9 +1779,12 @@ function sumText(s){const p=prof(),dur=Math.max(1,Math.round((s.end-s.start)/600
 /* ---------- Gerüst ---------- */
 function applyTheme(){const t=D.set.theme||'auto',dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.dark=dark?'1':'0';document.body.classList.toggle('big',!!D.set.big);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#121615':'#f5f2ec')}
-function greet(){const h=NOW().getHours();return h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}
+const XMAS=d=>/-12-2[456]$/.test(d),FREIDAY=d=>XMAS(d)||/-01-01$/.test(d);
+function greet(){const h=NOW().getHours(),t=today();if(XMAS(t))return'Frohe Weihnachten';if(/-12-31$/.test(t)&&h>=17)return'Guten Rutsch';if(/-01-01$/.test(t))return'Frohes neues Jahr';return h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}
 const TITLES={heute:'Heute',training:'Training',fortschritt:'Fortschritt',koerper:'Körper',mehr:'Mehr'};
-function render(){applyTheme();const main=$('#main'),nav=$('#nav'),hd=$('#hd');if(!main)return;
+let LASTV='';const viewSig=()=>JSON.stringify([V,OB?OB.s:null,D.A?D.A.i:null,FORM.test?FORM.test.i:null]);
+function render(){const sg=viewSig(),kp=sg===LASTV?typed('#main'):[];render0();LASTV=viewSig();if(kp.length&&LASTV===sg)retype('#main',kp)}
+function render0(){applyTheme();const main=$('#main'),nav=$('#nav'),hd=$('#hd');if(!main)return;
  if(needInstall()){hd.hidden=true;nav.hidden=true;main.innerHTML=dv(viewInstall());renderSheet();renderRest();return}
  if(!D.prof){hd.hidden=true;nav.hidden=true;main.innerHTML=dv(viewOnboard());obDraft();renderSheet();renderRest();return}
  hd.hidden=false;nav.hidden=false;const inSess=!!D.A&&V.tab==='training'&&!V.view;
@@ -1801,8 +1809,8 @@ function viewHeute(){const p=prof(),t=today(),ws=weekStart(t),k=kraftIn(ws),m=mi
  if(!D.A&&!BB){const type=nextType(),mins=estMin(type),done=trainedOn(t);
   if(done)h+=`<div class="card ok"><h3>✓ Heute schon trainiert</h3><p class="sub">Stark! Heute zählt Erholung – ein Spaziergang ist perfekt.${nd?' Nächstes Training: '+esc(dLong(nd)):''}</p></div>`;
   else if(nd===t&&raceRest())h+=`<div class="card"><h3>🏁 Heute kein Krafttraining</h3><p class="sub">Dein Wettkampf ist gleich – Ausruhen ist jetzt das beste Training.</p><button class="link" data-act="pre" data-arg="${type}">Trotzdem trainieren (ohne Beine)</button></div>`;
-  else if(nd===t)h+=`<div class="card hi"><h3>${/-12-2[456]$/.test(t)?'Frohe Weihnachten! 🎄':'Heute ist Trainingstag!'}</h3><p class="sub">${/-12-2[456]$/.test(t)?'Training ist heute freiwillig – starte, wann immer du Lust hast. ':''}${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><div class="lrow"><button class="link" data-act="quick">⏱️ Wenig Zeit?</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div></div>`;
-  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p><p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button><button class="link" data-act="quick">⏱️ Wenig Zeit? Kürzer trainieren</button></div>`}
+  else if(nd===t)h+=`<div class="card hi"><h3>${XMAS(t)?'🎄 Training? Nur wenn du magst':FREIDAY(t)?'🎆 Training? Nur wenn du magst':'Heute ist Trainingstag!'}</h3><p class="sub">${FREIDAY(t)?'Heute ist Training freiwillig, und viele Studios haben zu. Starte, wann immer du Lust hast. ':''}${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><div class="lrow"><button class="link" data-act="quick">⏱️ Wenig Zeit?</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div></div>`;
+  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p>${nd&&FREIDAY(nd)?'<p class="sub">Feiertag – freiwillig. Viele Studios haben dann zu.</p>':''}<p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button><button class="link" data-act="quick">⏱️ Wenig Zeit? Kürzer trainieren</button></div>`}
  const S=!!D.set.simple;h+=mkCard()+raceCard()+(S?'':tourCard()+qMoveCard()+monthCard()+foodDueCard())+kneeCard()+runDayCard()+medCards()+mplanCards()+(S?'':vaccCard()+sxCard())+fastCard()+(S?'':fchCard())+suppCard()+alcCard();
  if(!strengthCount()&&!D.A)h+=`<div class="card hi"><h3>Dein erstes Training</h3><ul class="cues"><li>Wasser, Handtuch und bequeme Schuhe mitnehmen.</li><li>${/body expert/i.test(EQ().name)?'Frag Jason, ob er dir beim ersten Mal Beinpresse, Brustpresse und Latzug einstellt.':'Frag beim ersten Mal einen Trainer, ob er dir die Geräte einstellt.'} Die Einstellung kannst du in der App notieren.</li><li>Die App führt dich durch alles: Übung für Übung, mit Animation.</li><li>Die ersten Male ganz bewusst leicht – du lernst erst die Bewegungen.</li></ul></div>`;
  {const lw=addDays(ws,-7),lk=kraftIn(lw),lm=minutesIn(lw);if(!S&&wday(t)<=1&&firstTrain()&&firstTrain()<ws&&(lk||lm))h+=`<div class="card"><h3>Deine letzte Woche</h3><p>${lk} ${lk===1?'Krafttraining':'Krafttrainings'} · ${fmt(lm,0)} Minuten Bewegung${D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)?' · '+D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)+' Rekorde 🏆':''}</p><p class="sub">${weekMet(lw)?'Wochenziel geschafft – weiter so! 💪':D.pause[lw]?'Pausenwoche – gut, dass du dich erholt hast.':'Neue Woche, neue Chance. Ein Training zählt schon.'}</p>${famButtons(lw)}</div>`}
@@ -2003,7 +2011,9 @@ function obFinish(){const o=OB;D.prof={bday:parseBday(o.bday),name:o.name.trim()
  D.set.weighDay=(D.prof.days[0]!=null?D.prof.days[0]:0);D.gift=true;OB=null;try{localStorage.removeItem(OBK)}catch(e){}evalBadges();save();V={tab:'heute',view:'tour',arg:'0'};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}}
 
 /* ---------- Aktionen ---------- */
-const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+/* Zweimal schnell hintereinander auf denselben Knopf: zählt nur einmal */
+let DT={k:'',t:0};const dblTap=k=>{const n=Date.now(),d=DT.k===k&&n-DT.t<1500&&n>=DT.t;DT={k,t:n};return d};
+const val=id=>{const e=document.getElementById(id);READV[id]=1;return e?e.value:''};
 function celebrate(ids){if(ids&&ids.length){const i=badgeInfo(ids[0]);toast(i[1]+' Neues Abzeichen: '+i[2])}const g=D.goals&&D.goals.length?goalCheck():null;if(g){evalBadges();save();setTimeout(()=>{toast(g);if(!D.A)render()},ids&&ids.length?3000:1600)}}
 function bpBlockHtml(B,inSheet){const t=B.sys+'/'+B.dia;return`<h2>${B.kind==='stop'?'Heute kein Training':'Heute lieber kein Krafttraining'}</h2><p>Dein Blutdruck heute: <b>${esc(t)}</b>. ${B.kind==='stop'?'Das ist sehr hoch. Ruh dich aus und miss nach 5 Minuten noch einmal. Bleibt er so hoch, ruf heute noch deinen Arzt an.':'Das ist für Krafttraining und Wandsitzen heute zu hoch – ein ruhiger Spaziergang tut dir gut.'}</p><p class="sub">Nach 5 Minuten Ruhe im Sitzen nochmal messen: Ist der neue Wert unter 160/100, kannst du wie geplant trainieren.</p>${B.kind==='stop'?'<p class="note">Bei Brustschmerz, Atemnot, Sehstörungen, Lähmung oder Sprachstörungen sofort den Notruf 112 wählen.</p>':''}<button class="btn pri" data-act="bp-form">Nochmal messen</button>${inSheet?'<button class="btn ghost" data-act="sclose">Schließen</button>':''}`}
 function bpWarn(kind,sys,dia,inSession){const t=sys+'/'+dia;
@@ -2080,7 +2090,7 @@ stage:d=>{const A=D.A;A.stage=clamp((A.stage||D.wsStage)+Number(d),1,5);D.wsStag
 backup:()=>saveBackup(false),'backup-ph':()=>saveBackup(true),
 imp:()=>{const i=$('#impFile');if(i){i.value='';i.click()}},'imp-do':()=>applyImport(),
 /* Draußen */
-qact:a=>{const[k,m]=a.split(':');D.acts.push({id:uid(),date:today(),kind:k,min:Number(m)});const b=evalBadges();save();render();toast('Eingetragen: '+OUTDOOR[k]+' '+m+' Min. 👍');celebrate(b)},
+qact:a=>{if(dblTap('a'+a))return;const[k,m]=a.split(':');D.acts.push({id:uid(),date:today(),kind:k,min:Number(m)});const b=evalBadges();save();render();toast('Eingetragen: '+OUTDOOR[k]+' '+m+' Min. 👍');celebrate(b)},
 'act-form':k=>{FORM.act={kind:OUTDOOR[k]?k:prof().outdoor||'walk'};const run=FORM.act.kind==='jog';sheet(`<h2>${run?'Lauf eintragen':'Bewegung eintragen'}</h2>${chipsSel('act-kind',Object.entries(OUTDOOR),FORM.act.kind)}${run?'':'<label class="form">Minuten<input id="aMin" inputmode="numeric" placeholder="z. B. 45"></label>'}<label class="form">Kilometer${run?'':' (freiwillig)'}<input id="aKm" inputmode="decimal" placeholder="${run?'z. B. 10':''}"></label>${run?'<label class="form">Zeit in Minuten (freiwillig – sonst schätzt die App)<input id="aMin" inputmode="numeric" placeholder="z. B. 58"></label>':''}<label class="form">Datum<input id="aDate" type="date" value="${today()}" max="${today()}"></label><button class="btn pri" data-act="act-save">Speichern</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`)},
 'act-kind':k=>{FORM.act.kind=k;document.querySelectorAll('[data-act=act-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arg===k)))},
 'act-save':()=>{let m=Math.round(num(val('aMin'))),est=false;const km=num(val('aKm')),d=val('aDate')||today(),pc=paceFor(FORM.act.kind);if(!(m>=1)&&km>0&&km<300&&pc){m=Math.round(km*pc);est=true}if(!(m>=1&&m<=600)){toast(pc?'Bitte Kilometer oder Minuten eingeben.':'Bitte die Minuten eingeben (1 bis 600).');return}if(!isDate(d)||d>today()){toast('Bitte ein gültiges Datum wählen.');return}
@@ -2122,7 +2132,7 @@ mach:m=>{EQ().mach[m]=!EQ().mach[m];save();render()},mstep:a=>{const[m,v]=a.spli
 'st-del':()=>{if(D.studios.length<=1)return;const id=EQ().id;D.studios=D.studios.filter(x=>x.id!==id);D.studio=D.studios[0].id;save();SHEET=null;render();toast('Studio gelöscht.')},
 pkurs:()=>{const K=D.set.kurs||{};D.set.kurs={on:!K.on,name:K.name||'Kraftzirkel'};save();render()},
 'kurs-name':()=>{const n=val('kName').trim();D.set.kurs.name=(n||'Kraftzirkel').slice(0,30);save();render();toast('✓ Gespeichert.')},
-'kurs-add':()=>{D.kurse.push({id:uid(),date:today(),name:(D.set.kurs&&D.set.kurs.name)||'Kurs'});const b=evalBadges();save();updateBadge();render();toast('Eingetragen – zählt fürs Wochenziel Kraft 💪');celebrate(b)},
+'kurs-add':()=>{if(dblTap('k'))return;D.kurse.push({id:uid(),date:today(),name:(D.set.kurs&&D.set.kurs.name)||'Kurs'});const b=evalBadges();save();updateBadge();render();toast('Eingetragen – zählt fürs Wochenziel Kraft 💪');celebrate(b)},
 'kurs-form':()=>sheet(`<h2>${esc((D.set.kurs&&D.set.kurs.name)||'Kurs')} eintragen</h2><label class="form">Datum<input id="kDate" type="date" value="${today()}" max="${today()}"></label><button class="btn pri" data-act="kurs-save">Speichern</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`),
 'kurs-save':()=>{const d=val('kDate');if(!isDate(d)||d>today()){toast('Bitte ein gültiges Datum wählen.');return}D.kurse.push({id:uid(),date:d,name:(D.set.kurs&&D.set.kurs.name)||'Kurs'});const b=evalBadges();save();updateBadge();SHEET=null;render();toast('Eingetragen.');celebrate(b)},
 'kurs-del':id=>{D.kurse=D.kurse.filter(k=>k.id!==id);save();render()},
@@ -2167,8 +2177,8 @@ a3v:v=>a3view(v),a3p:()=>{V3.play=!V3.play;a3sync()},a3s:()=>{V3.slow=!V3.slow;a
 const CHG={obbday:v=>{OB.bday=v},obkurs:v=>{OB.kursName=v},obstudio:v=>{OB.studio=v},obname:v=>{OB.name=v;const b=document.querySelector('[data-act=ob-next]');if(b)b.setAttribute('aria-disabled',String(!v.trim()))},obby:v=>{OB.by=v},obtime:v=>{OB.time=v},ptime:v=>{if(TIMES.includes(v)){D.prof.time=v;save()}}};
 async function onPhoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{toast('Foto wird gespeichert …');const b=await shrink(f),id=uid();await IDB.put(id,b);D.photos.push({id,date:today(),pose:FORM.pose||'vorn'});save();render();toast('Foto gespeichert – nur auf diesem iPhone.')}catch(err){toast('Das Foto konnte nicht gespeichert werden.')}}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='A')return;const f=ACT[b.dataset.act];if(!f)return;e.preventDefault();prime();try{const r=f(b.dataset.arg,b);if(r&&r.catch)r.catch(err=>{try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')})}catch(err){try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')}});
-document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.chg;if(k&&CHG[k])CHG[k](e.target.value,e.target)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='A')return;const f=ACT[b.dataset.act];if(!f)return;e.preventDefault();prime();READV={};try{const r=f(b.dataset.arg,b);if(r&&r.catch)r.catch(err=>{try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')})}catch(err){try{console.error(err)}catch(x){}toast('Da ist etwas schiefgegangen.')}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id)delete READV[e.target.id];const k=e.target&&e.target.dataset&&e.target.dataset.chg;if(k&&CHG[k])CHG[k](e.target.value,e.target)});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='impFile'&&t.files&&t.files[0]){readBackup(t.files[0]);return}const k=t.dataset&&t.dataset.chg;if(k&&CHG[k]&&t.tagName==='SELECT')CHG[k](t.value,t)});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 function init(){load();gymAdopt();setTimeout(()=>{safeRestore().then(r=>setTimeout(()=>autoSafe(r),r?1500:4000))},0);if(D.A&&D.A.rest&&D.A.rest.until<Date.now())D.A.rest=null;if(D.A&&D.A.timer&&Date.now()-D.A.timer.start>15*60000)D.A.timer=null;if(D.A&&D.prof)V.tab='training';render();updateBadge();if(D.A&&!forgotten())wake(true)}
@@ -2186,7 +2196,7 @@ function viewYear(){const P=yearPace();let h=`<div class="card hero"><div class=
  if(P.started){const m=[],a=P.y+'-';for(let i=1;i<=12;i++){const k=a+pad(i);m.push(D.sessions.filter(s=>STRENGTH[s.type]&&s.date.startsWith(k)).length+D.kurse.filter(x=>x.date.startsWith(k)).length)}
   const cm=parseD(today()).getMonth();h+=`<div class="card"><h3>Pro Monat</h3>${barChart(m.slice(0,cm+1),MONTHS.slice(0,cm+1).map(x=>x.slice(0,3)),Math.round(P.g/12))}<p class="sub tiny">Die Linie zeigt, wie viele pro Monat zum Ziel passen.</p></div>`}
  const ms=[25,50,75,100];h+=`<div class="card"><h3>Meilensteine</h3><div class="badges">${ms.map(n=>{const on=bestYear()>=n;return`<div class="bdg ${on?'on':''}"><span>${n===100?'🏆':'🎯'}</span><b>${n}</b><small>${n===100?'Hundert im Jahr':'Krafttrainings'}</small></div>`}).join('')}</div></div>`;
- return h+`<div class="card"><h3>Ziel anpassen</h3>${chipsSel('pyear',YEAR_GOALS.map(v=>[v,v+' im Jahr']),P.g)}<p class="sub tiny">100 heißt: etwa zweimal pro Woche, Urlaub und Erkältungen eingerechnet.</p></div>`}
+ return h+`<div class="card"><h3>Ziel anpassen</h3>${chipsSel('pyear',YEAR_GOALS.map(v=>[v,v+' im Jahr']),P.g)}<p class="sub tiny">100 heißt: zweimal pro Woche, fast das ganze Jahr. In Urlaubswochen hilft das Zuhause-Training – 20 Minuten, zählt genauso.</p></div>`}
 
 /* Familien-Wochenrückblick */
 function famButtons(ws){const t=famText(ws);return`<a class="btn sec wa" href="${esc(waLink(t))}">📲 In den Familienchat schicken</a><button class="link" data-act="fam-share" data-arg="${ws}">Andere App oder Text kopieren</button>`}
@@ -2205,10 +2215,10 @@ function careCards(){const L=careDue().slice(0,2);if(!L.length)return'';return L
  else if(x.state==='askdone'){q=`Warst du bei: <b>${esc(x.name)}</b>?`;b=`<button class="btn pri" data-act="care-done" data-arg="${x.id}:${x.due}">Ja, erledigt</button><button class="btn sec" data-act="care-edit" data-arg="${x.id}">Termin verschoben</button>`}
  else{q=`<b>${esc(x.name)}</b> ${x.days<0?'ist fällig':'ist bald fällig'}`;b=`<button class="btn pri" data-act="care-book" data-arg="${x.id}">Termin gemacht</button><div class="row2"><button class="btn sec sm" data-act="care-done" data-arg="${x.id}:${today()}">Schon erledigt</button><button class="btn sec sm" data-act="care-snooze" data-arg="${x.id}:14">In 2 Wochen</button></div>`}
  return`<div class="card"><h3>🩺 Vorsorge</h3><p>${q}</p>${b}</div>`}).join('')}
-function careIntroCard(){if(D.set.careIntro||strengthCount()<2||Object.keys(D.care).length)return'';
+function careIntroCard(){if(D.set.careIntro||strengthCount()<2||Object.keys(D.care).some(k=>k!=='blut'))return'';
  return`<div class="card hi"><h3>🩺 Neu: Vorsorge im Blick</h3><p class="sub">Trag einmal ein, wann du zuletzt beim Hausarzt, Zahnarzt & Co. warst – die App erinnert dich rechtzeitig an den nächsten Termin. Auch deine Blutwerte kannst du hier festhalten.</p><button class="btn sec" data-act="care-intro" data-arg="go">Jetzt eintragen</button><button class="link" data-act="care-intro" data-arg="later">Später</button></div>`}
-function healthTeaser(){const L=careList(),due=careDue().length,lab=D.labs.slice().sort((a,b)=>a.date<b.date?1:-1)[0],known=L.filter(x=>x.state!=='unknown').length;
- return`<div class="card"><h3>🩺 Gesundheit & Vorsorge</h3><p class="sub">${due?plural(due,'Vorsorge ist','Vorsorgen sind')+' fällig':known?'Vorsorge: alles im Blick ✓':'Vorsorge-Termine und Blutwerte an einem Ort'}${lab?' · Blutwerte vom '+esc(dFull(lab.date)):''}${D.docs.length?' · '+D.docs.length+(D.docs.length===1?' Befund':' Befunde'):''}${nextAppt()?' · Termin am '+esc(dShort(nextAppt().due)):''}</p><button class="btn sec" data-act="sub" data-arg="gesund">Öffnen</button></div>`}
+function healthTeaser(){const L=careList(),due=careDue().length,lab=D.labs.slice().sort((a,b)=>a.date<b.date?1:-1)[0],known=L.filter(x=>x.state!=='unknown'&&x.id!=='blut').length,open=L.filter(x=>x.state==='unknown').length;
+ return`<div class="card"><h3>🩺 Gesundheit & Vorsorge</h3><p class="sub">${due?plural(due,'Vorsorge ist','Vorsorgen sind')+' fällig':known?(open?'Vorsorge: '+(L.length-open)+' von '+L.length+' eingetragen':'Vorsorge: alles im Blick ✓'):'Vorsorge-Termine und Blutwerte an einem Ort'}${lab?' · Blutwerte vom '+esc(dFull(lab.date)):''}${D.docs.length?' · '+D.docs.length+(D.docs.length===1?' Befund':' Befunde'):''}${nextAppt()?' · Termin am '+esc(dShort(nextAppt().due)):''}</p><button class="btn sec" data-act="sub" data-arg="gesund">Öffnen</button></div>`}
 function labCard(){const defs=labDefs(),has=defs.filter(d=>labSeries(d.key).length);
  let h=`<div class="card"><h3>Blutwerte</h3>${vaultLabHtml()}<button class="btn pri" data-act="lab-form">Laborwerte eintragen</button>`;
  if(has.length)h+=labListHtml()+`<button class="btn sec" data-act="labref-form">${Object.keys(D.labRef).length?'Referenzbereiche ändern':'Referenzbereiche vom Befund eintragen'}</button><button class="btn ghost" data-act="lab-share">Für den Arzt teilen</button>`;
@@ -2306,7 +2316,7 @@ function viewImport(){const P=FORM.imp;let h=`<div class="card"><p>Hat ${esc(D.s
  return h}
 
 Object.assign(ACT,{
-qrun:km=>{const k=Number(km);if(!(k>0))return;const min=Math.round(k*runPace());D.acts.push({id:uid(),date:today(),kind:'jog',km:k,min,est:true});const b=evalBadges();save();render();toast('Eingetragen: Lauf '+fmt(k,1)+' km 👍'+(stretchOn()&&!stretchedToday()?' – jetzt noch dehnen?':''));celebrate(b)},
+qrun:km=>{const k=Number(km);if(!(k>0)||dblTap('r'+km))return;const min=Math.round(k*runPace());D.acts.push({id:uid(),date:today(),kind:'jog',km:k,min,est:true});const b=evalBadges();save();render();toast('Eingetragen: Lauf '+fmt(k,1)+' km 👍'+(stretchOn()&&!stretchedToday()?' – jetzt noch dehnen?':''));celebrate(b)},
 'sx-go':()=>{go('training','dehnenlauf')},
 'sx-start':()=>{prime();SX={start:Date.now(),part:0};render();say(STRETCHES[0].name+'. Linke Seite.')},
 'sx-next':()=>{if(!SX)return;const el=(Date.now()-SX.start)/1000,part=Math.floor(el/STRETCH_SEC);SX.start=Date.now()-(part+1)*STRETCH_SEC*1000},
@@ -2504,7 +2514,7 @@ function bmiCard(){const h=heightCm(),I=bmiInfo();
 /* ---------- Cardio-Fitness ---------- */
 function vo2Scale(v){const C=vo2Cat(v),N=C.N,lo=Math.min(N[0]-8,v-2),hi=Math.max(N[3]+6,v+2),pc=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100)),edges=[lo].concat(N).concat([hi]);
  return`<div class="bmibar vo2" role="img" aria-label="VO2max ${fmt(v,1)}: ${C.name}">${VO2_CAT.map((c,i)=>`<span class="bseg v${i}" style="left:${pc(edges[i])}%;width:${pc(edges[i+1])-pc(edges[i])}%"></span>`).join('')}<span class="bmark" style="left:${pc(v)}%"><b>${fmt(v,1)}</b></span></div>`}
-function fitBlock(full){const v=fitLast('vo2'),r=fitLast('rhr');if(!v&&!r)return`<p class="sub">Einmal im Monat zwei Werte eintragen – von ${watchDat()}${watchNight()?'':' und den Ruhepuls kurz selbst gemessen'} – zwei der stärksten Werte für ein langes Leben.</p>`;
+function fitBlock(full){const v=fitLast('vo2'),r=fitLast('rhr');if(!v&&!r)return`<p class="sub">Einmal im Monat zwei Werte eintragen: ${watchNight()?'Cardio-Fitness und Ruhepuls – beide von '+watchDat():'die Cardio-Fitness von '+watchDat()+' und den Ruhepuls, kurz selbst gemessen'}. Kaum etwas sagt mehr über ein langes, gesundes Leben.</p>`;
  let s='';if(v){const C=vo2Cat(v.vo2),A=D.fit.filter(f=>f.vo2>0).sort((a,b)=>a.date<b.date?-1:1),f0=A[0];s+=`<p><b>Cardio-Fitness (VO₂max): ${fmt(v.vo2,1)}</b> <span class="sub">· ${esc(C.name)} für ${(D.prof&&D.prof.sex)==='m'?'Männer':'Frauen'} ${C.dec}–${C.dec+9}</span></p>${vo2Scale(v.vo2)}${A.length>1&&f0!==v?`<p class="sub">Seit ${esc(dShort(f0.date))}: ${v.vo2-f0.vo2>=0?'+':''}${fmt(v.vo2-f0.vo2,1)}</p>`:''}`;
   if(full&&A.length>1)s+=lineChart([{pts:A.map(f=>({x:f.date,y:f.vo2}))}],{unit:'ml/kg/min',label:'Cardio-Fitness'})}
  if(r){const A=D.fit.filter(f=>f.rhr>0).sort((a,b)=>a.date<b.date?-1:1),f0=A[0];s+=`<p><b>Ruhepuls: ${r.rhr}</b> <span class="sub">Schläge pro Minute${A.length>1&&f0!==r?' · seit '+esc(dShort(f0.date))+': '+(r.rhr-f0.rhr>0?'+':'')+(r.rhr-f0.rhr):''}</span></p>`;if(full&&A.length>1)s+=lineChart([{pts:A.map(f=>({x:f.date,y:f.rhr}))}],{unit:'Schläge pro Minute',label:'Ruhepuls'})}
@@ -2616,7 +2626,7 @@ pfinish:()=>{D.set.finish=finishMin()?0:10;save();render()}
 /* ---------- Überblick bei der Einrichtung ---------- */
 function tourPages(){const p=prof(),pt=D.set.partner,run=p.outdoor==='jog',bp=p.bp&&p.bp!=='nein';
  return[{e:'💪',t:'Krafttraining, das dich führt',b:['Jede Übung siehst du als Figur – mit kurzer Anleitung.','Die App zählt mit und sagt dir, wann du mehr Gewicht nehmen kannst.','Zweimal pro Woche etwa 30 Minuten reichen.']},
- {e:'🔥',t:'Dranbleiben leicht gemacht',b:['Zwei Ringe zeigen deine Woche: Kraft und Bewegung.',run?'Deine Läufe zählen in Kilometern mit – danach 5 Minuten Dehnen.':'Spaziergänge, Yoga und dein Kurs zählen mit.','Serien, Rekorde und Abzeichen halten dich bei Laune.']},
+ {e:'🔥',t:'Dranbleiben leicht gemacht',b:['Zwei Ringe zeigen deine Woche: Kraft und Bewegung.',run?'Deine Läufe zählen in Kilometern mit – danach 5 Minuten Dehnen.':'Spaziergänge'+((D.set.classes||[]).includes('yoga')?', Yoga':'')+(D.set.kurs&&D.set.kurs.on?' und dein Kurs':' und andere Kurse')+' zählen mit.','Serien, Rekorde und Abzeichen halten dich bei Laune.']},
  {e:'❤️',t:'Deine Gesundheit im Blick',b:[bp?'Blutdruck-Tagebuch – auf Wunsch für den Arzt teilen.':'BMI, Bauchumfang und dein Gewichtsverlauf.','Blutwerte: Du siehst, was im Soll ist und was du selbst tun kannst.','Einmal im Monat deine Cardio-Fitness von '+watchDat()+'.']},
  {e:'🎯',t:'Ziele und Challenges',b:['Setz dir eigene Ziele – die App macht dir einen Plan dazu.','🛒 oben rechts: dein Einkaufszettel, von überall mit einem Tipp.','Keine Sorge: Neues bietet dir die App nach und nach an.']},
  {e:'👫',t:pt?'Gemeinsam mit '+pt:'Gemeinsam geht’s leichter',b:[pt?'Schick '+pt+' deinen Stand per WhatsApp – wer schafft mehr?':'Schick deinen Stand per WhatsApp an die Familie.','Jede Woche und jeden Monat ein kurzer Rückblick.','🔒 Alles bleibt nur auf deinem iPhone.']}]}
@@ -2917,7 +2927,7 @@ const VACC_DEF=[
  {id:'td',name:'Tetanus und Diphtherie',years:10,from:0,info:'Alle 10 Jahre auffrischen. Bei einer Verletzung reicht der Schutz, wenn die letzte Impfung weniger als 10 Jahre her ist.'},
  {id:'pert',name:'Keuchhusten',once:true,from:0,info:'Einmal als Erwachsener – am einfachsten zusammen mit der nächsten Tetanus-Impfung (ein Kombi-Impfstoff).'},
  {id:'flu',name:'Grippe',years:1,from:60,info:'Ab 60 jedes Jahr im Herbst. Bei bestimmten chronischen Krankheiten schon früher.'},
- {id:'zoster',name:'Gürtelrose',once:true,from:60,from2:50,info:'Ab 60: zwei Impfungen im Abstand von 2 bis 6 Monaten. Bei bestimmten Grunderkrankungen schon ab 50 – kurz beim Hausarzt fragen.'},
+ {id:'zoster',name:'Gürtelrose',once:true,from:60,from2:50,info:'Ab 60: zwei Impfungen im Abstand von 2 bis 6 Monaten. Bei geschwächter Abwehr oder einer schweren chronischen Krankheit schon früher – kurz beim Hausarzt fragen.'},
  {id:'pneu',name:'Pneumokokken',once:true,from:60,info:'Ab 60 einmal. Bei bestimmten Krankheiten schon früher.'},
  {id:'covid',name:'Corona',years:1,from:60,info:'Ab 60 jährlich im Herbst.'}];
 const vacDefs=()=>VACC_DEF.concat(Object.entries(D.vacc).filter(([k,v])=>v&&v.custom).map(([k,v])=>({id:k,name:v.name,years:v.years||0,once:!v.years,from:0,custom:true,info:''})));
@@ -2927,7 +2937,7 @@ const vacMon=s=>{if(!s)return'';const[y,m]=s.split('-');return m+'/'+y};
 function vacLine(d){const v=D.vacc[d.id]||{},n=vacNext(d);if(!v.last)return d.once?'Noch nicht eingetragen':'Datum aus dem Impfpass eintragen';if(d.once)return'Erledigt '+vacMon(v.last);return'Zuletzt '+vacMon(v.last)+' · '+(n<=today()?'Auffrischung fällig':'nächste '+vacMon(n))}
 function vaccHtml(){const a=ageNow()||0,L=vacDefs().filter(vacShow),later=VACC_DEF.filter(d=>!vacShow(d));
  let h=`<div class="card"><h3>💉 Impfungen</h3><ul class="care">${L.map(d=>{const n=vacNext(d),due=n&&n<=addDays(today(),60);return`<li><button class="row" data-act="vac-edit" data-arg="${d.id}"><b><span class="ci ${due?'overdue':D.vacc[d.id]&&D.vacc[d.id].last?'':'unknown'}">${due?'!':D.vacc[d.id]&&D.vacc[d.id].last?'✓':'?'}</span> ${esc(d.name)}</b><span class="sub">${esc(vacLine(d))}</span></button></li>`}).join('')}</ul>`;
- if(later.length)h+=`<p class="sub tiny">Ab 60 kommen dazu: ${later.map(d=>d.name+(d.years===1?' (jährlich)':'')).join(', ')}.${a>=50&&a<60?' Gegen Gürtelrose bei bestimmten Grunderkrankungen schon ab 50 – kurz beim Hausarzt fragen.':''}</p>`;
+ if(later.length)h+=`<p class="sub tiny">Ab 60 kommen dazu: ${later.map(d=>d.name+(d.years===1?' (jährlich)':'')).join(', ')}.${a>=50&&a<60?' Gürtelrose schon früher, wenn die Abwehr geschwächt oder eine chronische Krankheit stark ausgeprägt ist – kurz beim Hausarzt fragen.':''}</p>`;
  return h+`<button class="btn ghost" data-act="vac-new">+ Weitere Impfung</button><p class="sub tiny">Nach den Empfehlungen der STIKO (Ständige Impfkommission). Die Daten stehen in deinem Impfpass. Was für dich passt, klärst du mit deiner Ärztin oder deinem Arzt.</p></div>`}
 const VY=[];for(let y=new Date().getFullYear()+1;y>=1990;y--)VY.push(y);
 function vacSheet(id){const d=vacDefs().find(x=>x.id===id);if(!d)return;const v=D.vacc[id]||{},[yy,mm]=(v.last||'').split('-');
@@ -3159,7 +3169,7 @@ function fchFamStreak(all){if(all.length<2)return 0;const len=Math.min(...all.ma
 function fchMonthGoal(all){const t=today(),mo=fchMon(t),a=mo+'-01'>FCH_START?mo+'-01':FCH_START,d=new Date(Number(mo.slice(0,4)),Number(mo.slice(5,7)),0).getDate(),end=mo+'-'+String(d).padStart(2,'0'),days=daysBetween(a,end)+1;
  return{mo,goal:Math.round(all.reduce((s,x)=>s+x.g,0)*days/7),done:all.reduce((s,x)=>s+(x.mo===mo?x.mc:0),0)}}
 function fchBest(all){const t=today();if(Number(t.slice(8,10))>7)return null;const pm=fchMon(addDays(fchMon(t)+'-01',-1));if(pm+'-31'<FCH_START)return null;
- const L=all.filter(x=>x.me||x.mo===fchMon(t)).filter(x=>x.pm===pm&&x.pmq>0).sort((a,b)=>b.pmq-a.pmq);return L.length?{who:L[0],pm,tie:L.length>1&&L[1].pmq===L[0].pmq}:null}
+ const L=all.filter(x=>x.me||x.mo===fchMon(t)).filter(x=>x.pm===pm&&x.pmq>0).sort((a,b)=>b.pmq-a.pmq);return L.length>1?{who:L[0],pm,tie:L.length>1&&L[1].pmq===L[0].pmq}:null}
 function fchRow(x){const cur=x.h.slice(-1),wk=x.me||weekStart(x.at)===weekStart(today());const st=wk?(cur==='1'?'✓ geschafft':cur==='p'?'Pause':x.wc+' von '+x.g):'Stand '+dShort(x.at);
  return`<div class="fchr${cur==='1'&&wk?' ok':''}"><b>${x.me?'Du':esc(x.n)}</b><span>${esc(st)}</span><span class="fq">${x.mo===fchMon(today())?esc(x.mq+' %'):'–'}</span></div>`}
 function fchBoard(full){const M=fchMine(),all=[M,...fchPeers()],fs=fchFamStreak(all),MG=fchMonthGoal(all),best=fchBest(all);
@@ -3570,7 +3580,7 @@ function labStatusHtml(k,d,S){const l=S[S.length-1];if(!l)return'';const st=labS
 /* Übersicht: auffällige Themen zuerst, je Thema ein Hebel */
 function labTopHtml(){const seen=new Set(),out=[];for(const d of labDefs()){const S=labSeries(d.key),l=S[S.length-1];if(!l)continue;const st=labStat(d.key,l.y);if(st.f!=='hi'&&st.f!=='lo'||omOk(d.key))continue;const t=ltTopic(d.key);if(!t||seen.has(t)||!LT[t][st.f]||!ltTop(t,st.f))continue;seen.add(t);out.push({t,f:st.f,k:d.key,soon:labSoon(d.key,l.y)})}
  if(!out.length)return'';const P=['sugar','lipid','leber','egfr','niere','kalium','tg','omega'];out.sort((a,b)=>(b.soon?1:0)-(a.soon?1:0)||(P.indexOf(a.t)<0?99:P.indexOf(a.t))-(P.indexOf(b.t)<0?99:P.indexOf(b.t)));
- return`<div class="note ltop"><b>${out.length===1?'Dein wichtigster Hebel':'Deine '+Math.min(3,out.length)+' wichtigsten Hebel'}</b>${out.slice(0,3).map((x,i)=>`<button class="row" data-act="sub" data-arg="lab:${x.k}"><b>${i+1}. ${esc(LT[x.t].n)}</b><span class="sub">${esc(ltTop(x.t,x.f))}</span></button>`).join('')}</div>`}
+ return`<div class="note ltop"><b>${out.length===1?'Dein wichtigster Hebel':'Deine '+Math.min(3,out.length)+' wichtigsten Hebel'}</b>${out.slice(0,3).map((x,i)=>`<button class="row" data-act="sub" data-arg="lab:${x.k}"><b>${out.length>1?i+1+'. ':''}${esc(LT[x.t].n)}</b><span class="sub">${esc(ltTop(x.t,x.f))}</span></button>`).join('')}</div>`}
 Object.assign(ACT,{
 'lt-q':k=>{const S=labSeries(k),l=S[S.length-1];if(!l)return;const X=labTips(k,labStat(k,l.y).f);if(!X.q)return;if(D.docQs.some(q=>q.t===X.q&&!q.done)){toast('Steht schon bei deinen Fragen ✓');return}D.docQs.push({id:'q'+uid(),t:X.q,date:today()});save();toast('Bei den Fragen für den Arzt gemerkt ✓')},
 'lab-okall':()=>{V.labok=!V.labok;render()}
@@ -3960,7 +3970,7 @@ Object.assign(ACT,{
 'kal-no':f=>kalSheet2(f)
 });
 
-const APPV='fbe46f545c';
+const APPV='4f801fb44d';
 init();
 </script>
 <script>
