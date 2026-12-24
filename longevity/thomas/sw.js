@@ -1,4 +1,4 @@
-const V='lv-thomas-b99903c4a4';
+const V='lv-thomas-a4461c89da';
 const CORE=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('lv-thomas-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

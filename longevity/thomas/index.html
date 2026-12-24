@@ -44,7 +44,7 @@ body.big nav button{font-size:12.5px}
 .note{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.95em}
 .tip{background:var(--soft);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:.93em}.tip.up{background:var(--goldbg)}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:15px;border:0;font-weight:650;font-size:1.02em;margin:10px 0 0;padding:10px 16px;text-decoration:none;text-align:center;cursor:pointer}
-.btn small{font-weight:400;font-size:.78em;opacity:.95;margin-top:2px}
+.btn small{font-weight:400;font-size:.78em;margin-top:2px}
 .btn.pri{background:var(--acc);color:var(--onacc)}.btn.sec{background:var(--soft);color:var(--acc)}.btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--line)}
 .btn.danger{background:var(--warn);color:#fff}[data-dark="1"] .btn.danger:not(.ghost){color:#2a0c06}.btn.ghost.danger{background:none;color:var(--warn);border-color:var(--line)}
 .btn.big{min-height:64px;font-size:1.12em}.btn.sm{min-height:46px;width:auto;margin:0;padding:8px 14px;font-size:.95em}
@@ -172,12 +172,12 @@ textarea.copy{min-height:180px}
 #toast{pointer-events:none}#toast.top{bottom:auto;top:calc(62px + env(safe-area-inset-top))}
 .alcdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 6px}
 .alcd{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:6px 0;cursor:pointer}
-.alcd small{font-size:.75em;color:var(--mut)}.alcd b{font-size:1.3em;line-height:1.2;min-height:1.2em}
-.alcd.y{background:#2e7d4f;border-color:#2e7d4f;color:#fff}.alcd.y small{color:#e6f4ea}
+.alcd small{font-size:.75em;color:var(--mute)}.alcd b{font-size:1.3em;line-height:1.2;min-height:1.2em}
+.alcd.y{background:#2e7d4f;border-color:#2e7d4f;color:#fff}.alcd.y small{color:#fff}
 .alcd.n{background:var(--bg);border-style:dashed}.alcd:disabled{opacity:.35;cursor:default}
 .alcdays.sm .alcd{min-height:46px}
 .link.alcl{display:block;text-align:left;padding:10px 0;min-height:44px;width:100%}
-.bign{font-size:2.6em;font-weight:800;margin:4px 0 0;line-height:1}.bign small{font-size:.4em;font-weight:600;color:var(--mut)}
+.bign{font-size:2.6em;font-weight:800;margin:4px 0 0;line-height:1}.bign small{font-size:.4em;font-weight:600;color:var(--mute)}
 .sgrp{padding:10px 0;border-top:1px solid var(--line)}.sgrp:first-of-type{border-top:0;padding-top:2px}.sgrp .quick{margin-top:8px}
 .sdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:16px 0 6px}
 .sdot{aspect-ratio:1;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
@@ -194,7 +194,7 @@ p.ok{color:#2e7d4f;font-weight:700}
 .bage{position:absolute;top:-5px;bottom:-5px;border:3px solid #2e7d4f;border-radius:10px;box-shadow:0 0 0 2px var(--card)}
 .bmark{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
 .bmark b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;font-size:.9em;white-space:nowrap;background:var(--ink);color:var(--card);padding:1px 6px;border-radius:6px}
-.bmilab{position:relative;height:1.2em;font-size:.75em;color:var(--mut);margin-bottom:8px}.bmilab span{position:absolute;transform:translateX(-50%)}.bmilab span:nth-child(1){left:10.4%}.bmilab span:nth-child(2){left:37.5%}.bmilab span:nth-child(3){left:58.3%}
+.bmilab{position:relative;height:1.2em;font-size:.75em;color:var(--mute);margin-bottom:8px}.bmilab span{position:absolute;transform:translateX(-50%)}.bmilab span:nth-child(1){left:10.4%}.bmilab span:nth-child(2){left:37.5%}.bmilab span:nth-child(3){left:58.3%}
 .bdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:4px;vertical-align:-.05em}.bdot.ok{background:#3f9c5f}.bdot.lo{background:#e0a23a}.bdot.mid{background:#e6c440}.bdot.hi{background:#d0533f}
 .tbl{width:100%;border-collapse:collapse;margin:6px 0 10px}.tbl td{padding:7px 4px;border-bottom:1px solid var(--line)}.tbl td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 .monnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.monnav .btn{width:48px;min-width:48px;margin:0;font-size:1.4em}.monnav b{font-size:1.15em;text-align:center}
@@ -203,7 +203,7 @@ p.ok{color:#2e7d4f;font-weight:700}
 .chip.static{cursor:default;display:inline-flex;align-items:center}h3.sec{margin:18px 4px 8px}
 .tour h2{margin:6px 0 12px}.tourl{text-align:left;margin:0 auto 14px;padding-left:1.2em;max-width:32em}.tourl li{margin:8px 0;line-height:1.4}
 .tour .dots{display:flex;justify-content:center;gap:8px}.tour .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.tour .dots i.on{background:var(--acc)}
-.intl{font-size:.85em;color:var(--mut);margin:8px 0 4px}
+.intl{font-size:.85em;color:var(--mute);margin:8px 0 4px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 .btn{margin:0;padding:12px 4px}
 .kdots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kd{font-size:1.3em;width:2em;height:2em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg)}.kd.v1{background:rgba(230,196,64,.25)}.kd.v2{background:rgba(208,83,63,.2)}
 .calrow{display:flex;flex-direction:column;gap:0;margin-top:6px}
@@ -2160,7 +2160,7 @@ qact:a=>{if(dblTap('a'+a))return;const[k,m]=a.split(':');const id=uid();D.acts.p
 'kg-form':()=>{sheet(`<h2>⚖︎ Gewicht</h2><p class="sub">Am besten morgens nach dem Aufstehen, immer unter gleichen Bedingungen.</p><div class="inrow"><input id="qkg" inputmode="decimal" placeholder="z. B. 68,5" aria-label="Gewicht in kg"><span>kg</span><button class="btn pri sm" data-act="qkg">Speichern</button></div><button class="btn ghost" data-act="sclose">Abbrechen</button>`);setTimeout(()=>{const i=$('#qkg');if(i)i.focus()},60)},
 'bp-form':()=>sheet(`<h2>❤️ Blutdruck</h2><p class="sub">Im Sitzen nach 5 Minuten Ruhe messen.</p>${bpForm('q')}<button class="btn ghost" data-act="sclose">Abbrechen</button>`),
 qkg:()=>{const k=num(val('qkg'));if(!(k>=30&&k<=250)){toast('Bitte das Gewicht in kg eingeben, z. B. 68,5.');return}D.body.push({id:uid(),date:today(),kg:Math.round(k*10)/10});const b=evalBadges();save();SHEET=null;render();toast('✓ Gewicht gespeichert: '+fmt(Math.round(k*10)/10,1)+' kg');celebrate(b)},
-'body-add':()=>{const k=num(val('bkg')),w=num(val('bwaist'));const okK=k>=30&&k<=250,okW=w>=40&&w<=200;if(!okK&&!okW){toast('Bitte Gewicht (kg) oder Bauchumfang (cm) eingeben.');return}if(val('bkg')&&!okK){toast('Bitte das Gewicht prüfen.');return}if(val('bwaist')&&!okW){toast('Bitte den Bauchumfang in cm prüfen.');return}
+'body-add':()=>{if(dblTap('body'))return;const k=num(val('bkg')),w=num(val('bwaist'));const okK=k>=30&&k<=250,okW=w>=40&&w<=200;if(!okK&&!okW){toast('Bitte Gewicht (kg) oder Bauchumfang (cm) eingeben.');return}if(val('bkg')&&!okK){toast('Bitte das Gewicht prüfen.');return}if(val('bwaist')&&!okW){toast('Bitte den Bauchumfang in cm prüfen.');return}
  const e={id:uid(),date:today()};if(okK)e.kg=Math.round(k*10)/10;if(okW)e.waist=Math.round(w*10)/10;D.body.push(e);const b=evalBadges();save();render();toast('✓ Gespeichert: '+[e.kg!=null?fmt(e.kg,1)+' kg':'',e.waist!=null?'Bauch '+fmt(e.waist,1)+' cm':''].filter(Boolean).join(' · '));celebrate(b)},
 'body-del':id=>{D.body=D.body.filter(x=>x.id!==id);save();render()},
 'bp-add':pre=>{const v=readBp(pre);if(v===false)return;if(!v){toast('Bitte beide Werte eingeben, z. B. 128 / 82.');return}addBp(v);SHEET=null;render();const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high')bpWarn(k,v.sys,v.dia,false);else toast('✓ Blutdruck gespeichert: '+v.sys+'/'+v.dia)},
@@ -2369,7 +2369,7 @@ function ptBox(A,inRest){if(!A||!A.pt||A.pt.mode!=='log')return'';const c=ptPrep
  if(done)return inRest?`<div class="ptbox ok"><p>✓ ${esc(nm)}: ${esc(ptText(done))} eingetragen <button class="link" data-act="pt-undo">rückgängig</button></p></div>`:'';
  const st=(act,val,lab,unit)=>`<div class="ptrow"><span>${lab}</span><button class="pm" data-act="${act}" data-arg="-1" aria-label="${lab} weniger">−</button><b>${val}${unit?' <small>'+unit+'</small>':''}</b><button class="pm" data-act="${act}" data-arg="1" aria-label="${lab} mehr">+</button></div>`;
  return`<div class="ptbox"><p><b>👫 ${esc(gen(nm))} Satz</b> · ${esc(e.name)}</p>${c.w!=null&&hasW(c.ex)?st('pt-w',fmt(c.w,2),'Gewicht','kg'):''}${c.reps!=null?st('pt-r',c.reps,'Wdh.',''):''}${c.sec!=null?st('pt-s',c.sec,'Sekunden',''):''}${c.f&&hasW(c.ex)?`<p class="sub tiny">Vorschlag für den Anfang – stell ein, was ${esc(nm)} wirklich genommen hat.</p>`:''}<button class="btn sec" data-act="pt-ok">✓ Für ${esc(nm)} eintragen</button></div>`}
-function ptText(x){if(x.sec!=null)return(x.w!=null&&hasW(x.ex)?fmt(x.w,2)+' kg je Hand · ':'')+x.sec+' Sek.';return(x.w!=null&&hasW(x.ex)?fmt(x.w,2)+' kg × ':'')+(x.reps!=null?x.reps+' Wdh.':'')}
+function ptText(x){if(x.sec!=null)return(x.w!=null&&hasW(x.ex)?fmt(x.w,2)+' kg je Hand · ':'')+x.sec+' Sek.';return(x.w!=null&&hasW(x.ex)?kgX(x.ex,x.w)+' × ':'')+(x.reps!=null?x.reps+' Wdh.':'')}
 function ptMsg(o){return`Hallo ${o.name}, hier ist dein Training von heute (${PLANS[o.type]?PLANS[o.type].name:'Training'}, ${dShort(o.date)}, ${o.n} ${o.n===1?'Satz':'Sätze'}). So kommt es in deine App: diese ganze Nachricht kopieren, dann in deiner App unter Mehr › Training übernehmen auf „Einfügen“ tippen.\n\n${o.code}`}
 function ptSumCard(s){if(!s.together)return'';const nm=s.together.name;let h=`<div class="card"><h3>👫 Zusammen trainiert${s.together.imported?' – eingetragen von '+esc(nm):' mit '+esc(nm)}</h3>`;
  if(D.ptOut&&D.ptOut.date===s.date&&s.together.n){const o=D.ptOut;h+=`<p class="sub">${o.n} ${o.n===1?'Satz':'Sätze'} von ${esc(o.name)} sind hier eingetragen. Schick sie ${esc(o.name)} – dann stehen sie auch in ${esc(gen(o.name))} App:</p><a class="btn wa" href="${esc(waLink(ptMsg(o)))}">📲 Per WhatsApp an ${esc(o.name)}</a><button class="link" data-act="pt-share">Andere App oder kopieren</button>`}
@@ -4035,7 +4035,7 @@ Object.assign(ACT,{
 'kal-no':f=>kalSheet2(f)
 });
 
-const APPV='b99903c4a4';
+const APPV='a4461c89da';
 init();
 </script>
 <script>
