@@ -1537,7 +1537,7 @@ async function duSync(){if(!duAuto()||DUB)return false;DUB=true;const D0=P.duel,
    if(!D0.peer||D0.peer.at<=pe.at){if(JSON.stringify(D0.peer)!==JSON.stringify(pe)){D0.peer=pe;ch++}if(!D0.name||D0.name==='Micky')D0.name=pe.n}if(D0.pt!==t){D0.pt=t;ch++}if(D0.auto!==today()){D0.auto=today();ch++}}}
   const M=duelMine(D0.since),L=liveSessions().map(x=>x.date).sort().pop()||null,me={v:1,n:'Carl',at:today(),f:duelCode(M),t:L},h=fbHash(JSON.stringify(me)+K.id);if(D0.sent!==h){await duHttp(K,'/Carl',await fbEnc(K.k,me));D0.sent=h}DUE='';ok=true}
  catch(e){DUE=e&&(e.st===401||e.st===403)?'zu':'netz'}
- finally{DUB=false;saveLocal();if((ch||e0!==DUE)&&calm()){const y=window.scrollY;render();try{window.scrollTo(0,y)}catch(e){}}}return ok}
+ finally{DUB=false;saveLocal();if((ch||e0!==DUE)&&calm()){const y=window.scrollY,h0=$('#view').innerHTML;render();if($('#view').innerHTML!==h0)swallowUntil=Math.max(swallowUntil,Date.now()+400);try{window.scrollTo(0,y)}catch(e){}}}return ok}
 /* Ruhig neu zeichnen: nie im Training, beim Tippen oder wenn etwas aufgeklappt ist */
 function calm(){const a=document.activeElement;return(P.tab==='hist'||P.tab==='train')&&!A&&!AVP&&!PV&&!DU.paste&&!document.querySelector('#view details.hist[open]')&&$('#dlg').hidden&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))}
 const duToday=()=>!!(P.duel&&P.duel.pt===today()),duMe=()=>liveSessions().some(x=>x.date===today());
@@ -1665,7 +1665,7 @@ async function fbSync(){if(!fbOn()||FBB)return false;FBB=true;const B=P.box,e0=F
   const me=avOf('Carl'),K={v:1,n:'Carl',at:today(),i:[],x:{},av:me?fbHash(me):''};if(fcOn()||today()>=EARLY_A)K.f=fcCode(fcMine());K.l=flPack();if(me&&B.avp!==K.av){await fbHttp('_P/Carl',await fbEnc(B.k,{n:'Carl',p:me}));B.avp=K.av}
   const h=fbHash(JSON.stringify(K));if(B.last!==h||typeof j.Carl!=='string'){await fbHttp('/Carl',await fbEnc(B.k,K));B.last=h}B.got=Date.now();FBE='';ok=true}
  catch(e){FBE=e&&(e.st===401||e.st===403)?'zu':'netz'}
- finally{FBB=false;if(P.box===B){saveLocal();flPing();if((ch||(e0!==FBE||!g0)&&P.tab==='hist')&&calm()){const y=window.scrollY;render();try{window.scrollTo(0,y)}catch(e){}}}}return ok}
+ finally{FBB=false;if(P.box===B){saveLocal();flPing();if((ch||(e0!==FBE||!g0)&&P.tab==='hist')&&calm()){const y=window.scrollY,h0=$('#view').innerHTML;render();if($('#view').innerHTML!==h0)swallowUntil=Math.max(swallowUntil,Date.now()+400);try{window.scrollTo(0,y)}catch(e){}}}}return ok}
 if(typeof window!=='undefined')window.appFree=()=>!A&&!AVP&&!(SUM&&P.tab==='train');
 const fbAgo=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'gerade eben':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'am '+dShort(new Date(ms).toISOString().slice(0,10))};
 function fbHtml(){if(!fbAvail())return'';if(!fbOn())return`<div class="avbox"><b>📬 Stände automatisch abgleichen</b><p class="sub">Einmal euer Codewort eingeben, dann kommen Mamas und Papas Stände und Fotos von selbst.</p><input id="fbW" class="field" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Codewort"><div class="row" style="margin-top:8px"><button class="ghost acc" data-act="fb-join">Verbinden</button></div>${FC.fb?`<p class="sub">${esc(FC.fb)}</p>`:''}</div>`;
