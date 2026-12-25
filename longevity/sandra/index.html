@@ -335,8 +335,12 @@ a.btn[data-kdone]{flex-direction:row;gap:.4em}a[data-kdone]::before{content:"✓
 
 .hneed{list-style:none;margin:6px 0 10px;padding:0}.hneed li{display:flex;gap:10px;align-items:baseline;padding:5px 0;line-height:1.3}.hneed li span{flex:0 0 1.6em;text-align:center}
 .hset{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0}
-.hcnt{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:2px 0 6px}.hcnt b{font-size:4.2em;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}.hcnt span{font-size:1.1em;font-weight:650}
-.hdock .prog{margin:0 0 8px}.hdock .link.center{display:block;margin:4px auto 0}
+.hcnt{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:2px auto 6px}.hcnt b{font-size:4.2em;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}.hcnt span{font-size:1.1em;font-weight:650}
+.hdock .prog{margin:0 auto 8px}.hdock .link.center{display:block;margin:4px auto 0}
+/* Kleine iPhones: Die Übung steht schon oben – unten nur Zählen und Knopf */
+@media(max-height:720px) and (orientation:portrait){.hdock .sdh{display:none}.hdock .hcnt b{font-size:3em}}
+/* iPhone quer: Figur links, Zählen rechts daneben */
+@media(orientation:landscape) and (max-height:480px){.sdock.hdock{position:fixed;left:auto;right:max(10px,env(safe-area-inset-right));width:43vw;margin:0;bottom:calc(var(--navh,62px) + 12px);border-radius:18px}.hdock .hcnt b{font-size:3em}body:has(.hdock) main{max-width:none;padding-right:calc(43vw + 24px)}}
 
 :root{--acc:#a8456a;--soft:#f6e6ec;--acc3:#6f58b0;--onacc:#ffffff}
 [data-dark="1"]{--acc:#e58aa5;--soft:#3a2029;--acc3:#a993e6;--onacc:#2a0c16}
@@ -955,7 +959,7 @@ const BADGES=[
 ['test1','📋','Bestandsaufnahme','Ersten Fitnesstest gemacht'],['testUp','📈','Messbar besser','Im Fitnesstest verbessert'],
 ['out10','🚶','10 Stunden Bewegung','10 Stunden Walken, Laufen, Yoga & Co.'],['out50','🌄','50 Stunden Bewegung','50 Stunden Walken, Laufen, Yoga & Co.'],['out100','🏞️','100 Stunden Bewegung','100 Stunden Walken, Laufen, Yoga & Co.'],
 ['know5','📖','Wissbegierig','5 Wissens-Kapitel gelesen'],['knowAll','🎓','Wissensprofi','Alle Wissens-Kapitel gelesen'],
-['home1','🏠','Auch zu Hause','Erstes Zuhause-Training'],['bp12','❤️','Blutdruck-Plus','12 Einheiten Wandsitzen'],['weigh4','⚖️','Am Ball','4 Wochen in Folge gewogen'],
+['home1','🏠','Auch zu Hause','Erstes Zuhause-Training'],['early1','🚀','Frühstarter','Schon vor dem 4. Januar trainiert'],['bp12','❤️','Blutdruck-Plus','12 Einheiten Wandsitzen'],['weigh4','⚖️','Am Ball','4 Wochen in Folge gewogen'],
 ['tonne','🐘','Schwergewicht','Insgesamt 10 Tonnen bewegt'],
 ['yr25','🎯','Ein Viertel','25 Krafttrainings in einem Jahr'],['yr50','🎯','Halbzeit','50 Krafttrainings in einem Jahr'],['yr75','🎯','Endspurt','75 Krafttrainings in einem Jahr'],['yr100','🏆','Hundert im Jahr','100 Krafttrainings in einem Jahr'],
 ['str10','🧘','Beweglich','10-mal gedehnt'],['fast7','🌱','Eine Woche gefastet','7 Tage am Stück durchgehalten'],['fastAll','🏵️','Fasten geschafft','Ein ganzes Fasten durchgezogen'],['tog5','👫','Zusammen stark','5-mal zusammen trainiert'],['afw','🥂','Wochenziel klar','Zum ersten Mal das Wochenziel alkoholfreier Tage geschafft'],['af7','🍃','Eine Woche klar','7 alkoholfreie Tage am Stück'],['af30','🌿','30 klare Tage','30 alkoholfreie Tage insgesamt'],['sp7','✨','Eine Woche dran','7 Tage am Stück alle Supplements genommen'],['sp30','🌟','Monats-Serie','30 Tage am Stück alle Supplements genommen'],['sp100','💫','100 Tage','100 Tage am Stück alle Supplements genommen'],['goal1','🏆','Ziel erreicht','Dein erstes eigenes Ziel geschafft'],['care1','🩺','Gut vorgesorgt','Erste Vorsorge eingetragen']];
@@ -1386,7 +1390,7 @@ function lessons(){const n=strengthCount(),c=cautious(),L=LESSONS.concat([LESSON
 function evalBadges(){const n=strengthCount(),bs=bestStreak(),rc=recCount(),oh=outHours(),read=Object.keys(D.read).length,L=lessons(),got=[];
  const has={first:n>=1,s5:n>=5,s10:n>=10,s25:n>=25,s50:n>=50,s100:n>=100,w1:anyWeekMet(),st4:bs>=4,st8:bs>=8,st12:bs>=12,st26:bs>=26,st52:bs>=52,
  rec1:rc>=1,rec10:rc>=10,rec25:rc>=25,test1:D.tests.length>=1,testUp:testImproved(),out10:oh>=10,out50:oh>=50,out100:oh>=100,know5:read>=5,knowAll:L.length>0&&L.every(l=>D.read[l.id]),
- home1:D.sessions.some(s=>s.type==='H'),yr25:bestYear()>=25,yr50:bestYear()>=50,yr75:bestYear()>=75,yr100:bestYear()>=100,str10:stretchCount()>=10,fast7:fastBestEver()>=7,fastAll:fastDoneEver(),afw:alcWeekMetEver(),af7:alcBest()>=7,af30:alcTotal()>=30,sp7:suppBest()>=7,sp30:suppBest()>=30,sp100:suppBest()>=100,goal1:D.goals.some(g=>g.done),tog5:D.sessions.filter(s=>s.together).length>=5,care1:Object.values(D.care).some(c=>c&&c.last),bp12:bpSessions().length>=12,weigh4:weighRun()>=4,tonne:movedAll()>=10000};
+ home1:D.sessions.some(s=>s.type==='H'),early1:earlyDays().length>0,yr25:bestYear()>=25,yr50:bestYear()>=50,yr75:bestYear()>=75,yr100:bestYear()>=100,str10:stretchCount()>=10,fast7:fastBestEver()>=7,fastAll:fastDoneEver(),afw:alcWeekMetEver(),af7:alcBest()>=7,af30:alcTotal()>=30,sp7:suppBest()>=7,sp30:suppBest()>=30,sp100:suppBest()>=100,goal1:D.goals.some(g=>g.done),tog5:D.sessions.filter(s=>s.together).length>=5,care1:Object.values(D.care).some(c=>c&&c.last),bp12:bpSessions().length>=12,weigh4:weighRun()>=4,tonne:movedAll()>=10000};
  for(const[id]of BADGES)if(has[id]&&!D.badges[id]){D.badges[id]=today();got.push(id)}return got}
 const badgeInfo=id=>BADGES.find(b=>b[0]===id);
 
@@ -1409,8 +1413,16 @@ const stretchCount=()=>D.sessions.filter(s=>s.stretch&&s.stretch.full).length+D.
 
 /* ---------- Jahresziel ---------- */
 const yearGoal=()=>D.set.yearGoal||100;
+/* Frühstart (Carl, 25.12.2026): Was ab Heiligabend trainiert wird, zählt schon für 2027 – jedes Training fürs Jahresziel,
+   und als Vorsprung für die Familien-Challenge ab 4. Januar höchstens ein eigenes Wochenziel (Tage, nicht Einheiten: Pausen gehören dazu).
+   So bekommt jeder höchstens ein Viertel der Januar-Strecke, egal ob er 2 oder 3 Trainings pro Woche vorhat. */
+const EARLY_A='2026-12-24',EARLY_B='2027-01-03';
+const earlyIs=d=>d>=EARLY_A&&d<=EARLY_B;
+const earlyDays=()=>[...new Set([...D.sessions.filter(s=>STRENGTH[s.type]&&earlyIs(s.date)).map(s=>s.date),...D.kurse.filter(k=>earlyIs(k.date)).map(k=>k.date)])].sort();
+const earlyMax=()=>prof().goalS||2;
+const earlyBonus=()=>Math.min(earlyMax(),earlyDays().length);
 const goalYear=()=>Math.max(2027,parseD(today()).getFullYear());
-function yearCount(y){const a=y+'-01-01',b=y+'-12-31';return D.sessions.filter(s=>STRENGTH[s.type]&&s.date>=a&&s.date<=b).length+D.kurse.filter(k=>k.date>=a&&k.date<=b).length}
+function yearCount(y){const a=Number(y)===2027?EARLY_A:y+'-01-01',b=y+'-12-31';return D.sessions.filter(s=>STRENGTH[s.type]&&s.date>=a&&s.date<=b).length+D.kurse.filter(k=>k.date>=a&&k.date<=b).length}
 function bestYear(){const ys=new Set([...D.sessions.map(s=>s.date.slice(0,4)),...D.kurse.map(k=>k.date.slice(0,4))]);let b=0;for(const y of ys)b=Math.max(b,yearCount(y));return b}
 function yearPace(){const y=goalYear(),g=yearGoal(),t=today(),a=y+'-01-01',n=yearCount(y);
  if(t<a){const pre=D.sessions.filter(s=>STRENGTH[s.type]&&s.date<a&&s.date>=addDays(a,-31)).length+D.kurse.filter(k=>k.date<a&&k.date>=addDays(a,-31)).length;return{y,g,n,started:false,days:daysBetween(t,a),pre}}
@@ -1896,7 +1908,7 @@ function viewSummary(id){const s=D.sessions.find(x=>x.id===id);if(!s)return'<div
  if(s.type==='BP')h+=`<p>Blutdruck-Plus erledigt. ${s.nextStage&&s.nextStage!==s.stage?`Nächstes Mal: ${esc(WS_STAGES[s.nextStage])}.`:`Nächstes Mal bleibst du bei ${esc(WS_STAGES[s.stage||D.wsStage])}.`}</p>`;if(drinkOn()&&s.type!=='BP'&&dur>=15)h+=`<p class="drink">💧 Trink jetzt noch ein großes Glas Wasser – das hilft bei der Erholung.</p>`;h+='</div>';
  if(s.recs&&s.recs.length){h+=`<div class="card gold"><h3>🏆 Neue Rekorde</h3><ul>${s.recs.map(ex=>{const best=s.sets.filter(x=>x.ex===ex).reduce((b,x)=>score(ex,x)!=null&&(b==null||score(ex,x)>score(ex,b))?x:b,null);return`<li>${esc(recText(ex,best))}</li>`}).join('')}</ul></div>`}
  if(SUM&&SUM.sid===id&&SUM.badges.length)h+=`<div class="card"><h3>Neue Abzeichen</h3><div class="badges">${SUM.badges.map(b=>{const i=badgeInfo(b);return`<div class="bdg on"><span>${i[1]}</span><b>${esc(i[2])}</b><small>${esc(i[3])}</small></div>`}).join('')}</div></div>`;
- postSync();h+=postSumCard();h+=ptSumCard(s);{const Q=acheAsk();if(Q&&Q.ctx==='train'&&s.date===today())h+=acheAskHtml(Q)}
+ h+=earlySum(s);postSync();h+=postSumCard();h+=ptSumCard(s);{const Q=acheAsk();if(Q&&Q.ctx==='train'&&s.date===today())h+=acheAskHtml(Q)}
  const P=yearPace(),inY=s.date.slice(0,4)===String(P.y);if(STRENGTH[s.type]&&inY&&(P.n===P.g||[25,50,75].includes(P.n)))h+=`<div class="card gold"><h3>🎯 ${P.n===P.g?'Jahresziel geschafft!':P.n+' von '+P.g+' im Jahr '+P.y}</h3><p>${P.n===P.g?P.g+' Krafttrainings in '+P.y+' – das ist ein riesiger Schritt für deine Gesundheit. Ich bin stolz auf dich!':P.n===25?'Ein Viertel ist geschafft – so wird es zur Gewohnheit.':P.n===50?'Halbzeit! Die Hälfte deines Jahresziels ist geschafft.':'Endspurt – nur noch '+(P.g-P.n)+' bis zum Ziel.'}</p></div>`;
  if(STRENGTH[s.type])h+=`<div class="card"><p>Diese Woche: <b>${k} von ${p.goalS||2}</b> Krafttrainings${k>=(p.goalS||2)?' – Wochenziel geschafft! ✅':''}</p>${inY&&P.started?`<p>🎯 Jahresziel ${P.y}: <b>${P.n} von ${P.g}</b></p>`:''}${st>1?`<p>🔥 Serie: ${st} Wochen in Folge</p>`:''}${nd?`<p class="sub">Nächstes Training: ${esc(dLong(nd))}</p>`:''}</div>`;
  if(STRENGTH[s.type]&&stretchOn()&&!(s.stretch&&s.stretch.full))h+=`<div class="card"><p>🧘 Beim nächsten Mal die 5 Minuten Dehnen noch mitnehmen – damit Waden, Oberschenkel und Hüfte locker bleiben.</p></div>`;
@@ -2235,7 +2247,7 @@ note:ex=>{const n=mem(ex).note||'';sheet(`<h2>Einstellung: ${esc(EX[ex].name)}</
 rate:v=>{D.A.cur.rir=Number(v);save();render()},
 log:()=>logSet(),
 'warm-done':()=>{const A=D.A,s=A.steps[A.i];A.logs.push({i:A.i,ex:s.ex,warm:true,w:A.cur.w,reps:10,ts:Date.now()});A.canEdit=false;A.recNote=null;A.hint=null;advance(60)},
-'t-start':()=>{const A=D.A;const s=A.steps[A.i],hl=homeOn()&&(s.k==='hold'||s.k==='bal');A.timer={start:Date.now()+(hl?7000:0)};A.touch=Date.now();save();render();if(hl)say(s.k==='bal'?(A.cur.phase==='R'?'Das rechte Bein.':'Das linke Bein.'):'Geh in Position.');else if(s.k==='cardio'){if(homeOn())say('Los geht\'s!')}else say('Los.')},
+'t-start':()=>{const A=D.A;const s=A.steps[A.i],hl=homeOn()&&(s.k==='hold'||s.k==='bal');A.timer={start:Date.now()+(hl?7000:0)};A.touch=Date.now();save();render();if(hl)homeFit();if(hl)say(s.k==='bal'?(A.cur.phase==='R'?'Das rechte Bein.':'Das linke Bein.'):'Geh in Position.');else if(s.k==='cardio'){if(homeOn())say('Los geht\'s!')}else say('Los.')},
 'h-stop':()=>{const A=D.A;if(!A.timer)return;const sec=Math.round((Date.now()-A.timer.start)/1000);if(sec<Math.min(5,(A.cur.tsec||30)*.2)){A.timer=null;save();render();toast('Nur '+Math.max(0,sec)+(sec===1?' Sekunde':' Sekunden')+' – aus Versehen gestoppt? Tippe einfach nochmal auf Start.');return}A.cur.sec=Math.max(1,sec);A.timer=null;save();render();const r=$('#hres');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center',behavior:'smooth'})},
 hsec:d=>{const c=D.A.cur;c.sec=clamp((c.sec||0)+Number(d),0,900);save();render()},
 hrate:v=>{D.A.cur.rate=v;save();render()},'h-log':()=>logHold(),
@@ -2351,14 +2363,14 @@ function init(){load();gymAdopt();setTimeout(()=>{safeRestore().then(r=>setTimeo
 function yearBar(P,compact){const pct=clamp(P.n/P.g,0,1)*100,exp=P.started&&!P.done?clamp(P.exp/P.g,0,1)*100:null;
  return`<div class="ybar" role="img" aria-label="${P.n} von ${P.g} Krafttrainings"><span style="width:${pct.toFixed(1)}%"></span>${exp!=null?`<i style="left:${exp.toFixed(1)}%" title="Plan"></i>`:''}</div>`}
 function yearRow(){const P=yearPace();
- if(!P.started)return`<button class="yrow" data-act="sub" data-arg="jahresziel"><span class="yt"><b>🎯 Jahresziel ${P.y}</b><em>${P.g} Krafttrainings</em></span><span class="sub tiny">Startet am 1. Januar${P.pre?' · dein Anlauf: '+plural(P.pre,'Training','Trainings')+' 💪':''}</span></button>`;
+ if(!P.started)return`<button class="yrow" data-act="sub" data-arg="jahresziel"><span class="yt"><b>🎯 Jahresziel ${P.y}</b><em>${P.n?P.n+' / '+P.g:P.g+' Krafttrainings'}</em></span>${P.n?yearBar(P):''}<span class="sub tiny">${today()>=EARLY_A?(P.n?'🚀 Frühstart: '+plural(P.n,'Training zählt','Trainings zählen')+' schon mit':'🚀 Jedes Training ab jetzt zählt schon mit'):'Startet am 1. Januar'}</span></button>`;
  return`<button class="yrow" data-act="sub" data-arg="jahresziel"><span class="yt"><b>🎯 Jahresziel ${P.y}</b><em>${P.n} / ${P.g}</em></span>${yearBar(P)}<span class="sub tiny">${esc(paceText(P))}</span></button>`}
 function viewYear(){const P=yearPace();let h=`<div class="card hero"><div class="emoji">🎯</div><h2>${P.g} Krafttrainings in ${P.y}</h2>`;
- if(!P.started)h+=`<p>Ab dem 1. Januar zählt jedes Training aus der App${D.set.kurs&&D.set.kurs.on?' und jeder '+esc(D.set.kurs.name||'Kurs'):''}. Zweimal pro Woche – dann ist das Ziel fast von allein erreicht.</p>${P.pre?`<p class="sub">Dein Anlauf im Dezember: ${plural(P.pre,'Training','Trainings')}. Perfekt!</p>`:''}`;
+ if(!P.started)h+=`${P.n?`<p class="bign">${P.n}<small> von ${P.g}</small></p>${yearBar(P)}`:''}<p>${today()>=EARLY_A?'🚀 Frühstart: Jedes Training seit Heiligabend zählt schon mit':'Ab dem 1. Januar zählt jedes Training aus der App'}${D.set.kurs&&D.set.kurs.on?' – auch jeder '+esc(D.set.kurs.name||'Kurs'):''}. Zweimal pro Woche, dann ist das Ziel fast von allein erreicht.</p>`;
  else h+=`<p class="bign">${P.n}<small> von ${P.g}</small></p>${yearBar(P)}<p>${esc(paceText(P))}</p>${!P.done?`<p class="sub">Noch ${P.left} – der Strich im Balken zeigt, wo du nach Plan heute stehen würdest.</p>`:''}`;
  h+='</div>';
  if(P.started){const m=[],a=P.y+'-';for(let i=1;i<=12;i++){const k=a+pad(i);m.push(D.sessions.filter(s=>STRENGTH[s.type]&&s.date.startsWith(k)).length+D.kurse.filter(x=>x.date.startsWith(k)).length)}
-  const cm=parseD(today()).getMonth();h+=`<div class="card"><h3>Pro Monat</h3>${barChart(m.slice(0,cm+1),MONTHS.slice(0,cm+1).map(x=>x.slice(0,3)),Math.round(P.g/12))}<p class="sub tiny">Die Linie zeigt, wie viele pro Monat zum Ziel passen.</p></div>`}
+  const cm=parseD(today()).getMonth();h+=`<div class="card"><h3>Pro Monat</h3>${barChart(m.slice(0,cm+1),MONTHS.slice(0,cm+1).map(x=>x.slice(0,3)),Math.round(P.g/12))}<p class="sub tiny">Die Linie zeigt, wie viele pro Monat zum Ziel passen.${(n=>n?' Dazu kommen '+plural(n,'Training','Trainings')+' vom Frühstart im Dezember 🚀':'')(Number(P.y)===2027?P.n-m.reduce((a,b)=>a+b,0):0)}</p></div>`}
  const ms=[25,50,75,100];h+=`<div class="card"><h3>Meilensteine</h3><div class="badges">${ms.map(n=>{const on=bestYear()>=n;return`<div class="bdg ${on?'on':''}"><span>${n===100?'🏆':'🎯'}</span><b>${n}</b><small>${n===100?'Hundert im Jahr':'Krafttrainings'}</small></div>`}).join('')}</div></div>`;
  return h+`<div class="card"><h3>Ziel anpassen</h3>${chipsSel('pyear',YEAR_GOALS.map(v=>[v,v+' im Jahr']),P.g)}<p class="sub tiny">100 heißt: zweimal pro Woche, fast das ganze Jahr. In Urlaubswochen hilft das Zuhause-Training – 20 Minuten, zählt genauso.</p></div>`}
 
@@ -3335,13 +3347,13 @@ function fchCount(a,b){return D.sessions.filter(s=>STRENGTH[s.type]&&s.date>=a&&
 function fchQuote(n,g,a,b){if(b<a)return 0;const days=daysBetween(a,b)+1;return Math.round(100*Math.min(1.5,n/(g*Math.max(1,days)/7)))}
 function fchMine(){const p=prof(),g=p.goalS||2,t=today(),cw=weekStart(t);let h='';
  for(let ws=weekStart(FCH_START);ws<=cw;ws=addDays(ws,7))h+=weekMet(ws)?'1':D.pause[ws]?'p':ws===cw?'-':'0';
- const mo=fchMon(t),a=mo+'-01'>FCH_START?mo+'-01':FCH_START,mc=fchCount(a,t),pmEnd=addDays(mo+'-01',-1),pm=fchMon(pmEnd),pa=pm+'-01'>FCH_START?pm+'-01':FCH_START,pmc=pmEnd>=FCH_START?fchCount(pa,pmEnd):0;
- return{n:fchClean(p.name)||'Ich',g,since:FCH_START,at:t,h,wc:kraftIn(cw),mo,mc,mq:fchQuote(mc,g,a,t),pm,pmc,pmq:pmEnd>=FCH_START?fchQuote(pmc,g,pa,pmEnd):0,st:streak(),me:true}}
-function fchCode(M){return'FAMILIE1;n='+M.n+';g='+M.g+';since='+M.since+';at='+M.at+';h='+M.h+';wc='+M.wc+';mo='+M.mo+';mc='+M.mc+';mq='+M.mq+';pm='+M.pm+';pmq='+M.pmq+';st='+M.st}
+ const M1=fchMon(FCH_START),eb=earlyBonus(),mo=fchOn()?fchMon(t):M1,a=mo+'-01'>FCH_START?mo+'-01':FCH_START,mc=fchCount(a,t)+(mo===M1?eb:0),pmEnd=addDays(mo+'-01',-1),pm=fchMon(pmEnd),pa=pm+'-01'>FCH_START?pm+'-01':FCH_START,pmc=pmEnd>=FCH_START?fchCount(pa,pmEnd)+(pm===M1?eb:0):0;
+ return{b:eb,n:fchClean(p.name)||'Ich',g,since:FCH_START,at:t,h,wc:kraftIn(cw),mo,mc,mq:fchQuote(mc,g,a,t),pm,pmc,pmq:pmEnd>=FCH_START?fchQuote(pmc,g,pa,pmEnd):0,st:streak(),me:true}}
+function fchCode(M){return'FAMILIE1;n='+M.n+';g='+M.g+';since='+M.since+';at='+M.at+';h='+M.h+';wc='+M.wc+';mo='+M.mo+';mc='+M.mc+';mq='+M.mq+';pm='+M.pm+';pmq='+M.pmq+';st='+M.st+';b='+M.b}
 function fchParseAll(txt){const out=[],re=/FAMILIE1;([^\r\n]+)/g;let m;while((m=re.exec(String(txt||'')))){const o={};m[1].split(';').forEach(kv=>{const i=kv.indexOf('=');if(i>0)o[kv.slice(0,i).trim()]=kv.slice(i+1).trim()});
   const num=x=>{const v=parseFloat(String(x==null?'':x).replace(',','.'));return isFinite(v)?v:null},dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||''),mm=x=>/^\d{4}-\d\d$/.test(x||'');
   if(!dt(o.at)||!dt(o.since)||!(num(o.g)>0)||!/^[01p-]*$/.test(o.h||''))continue;
-  out.push({n:fchClean(o.n)||'Familie',g:Math.min(7,Math.max(1,Math.round(num(o.g)))),since:o.since,at:o.at,h:String(o.h).slice(0,120),wc:Math.max(0,Math.round(num(o.wc)||0)),mo:mm(o.mo)?o.mo:fchMon(o.at),mc:Math.max(0,Math.round(num(o.mc)||0)),mq:Math.max(0,Math.round(num(o.mq)||0)),pm:mm(o.pm)?o.pm:'',pmq:Math.max(0,Math.round(num(o.pmq)||0)),st:Math.max(0,Math.round(num(o.st)||0))})}
+  out.push({n:fchClean(o.n)||'Familie',g:Math.min(7,Math.max(1,Math.round(num(o.g)))),since:o.since,at:o.at,h:String(o.h).slice(0,120),wc:Math.max(0,Math.round(num(o.wc)||0)),mo:mm(o.mo)?o.mo:fchMon(o.at),mc:Math.max(0,Math.round(num(o.mc)||0)),mq:Math.max(0,Math.round(num(o.mq)||0)),pm:mm(o.pm)?o.pm:'',pmq:Math.max(0,Math.round(num(o.pmq)||0)),st:Math.max(0,Math.round(num(o.st)||0)),b:Math.min(7,Math.max(0,Math.round(num(o.b)||0)))})}
  return out}
 function fchTake(txt){const L=fchParseAll(txt),me=fchClean(prof().name);let n=0;D.fch.peers=D.fch.peers||{};
  for(const pe of L){if(pe.since!==FCH_START||pe.n===me)continue;const old=D.fch.peers[pe.n];if(!old||old.at<=pe.at){D.fch.peers[pe.n]=pe;n++}}return n}
@@ -3363,15 +3375,20 @@ function fchBoard(full,short){const M=fchMine(),all=[M,...fchPeers()],fs=fchFamS
  if(best)h+=`<p class="fchb">🏅 Am fleißigsten im ${esc(fchMonName(best.pm))}: <b>${best.tie?'Gleichstand':best.who.me?'Du':esc(best.who.n)}</b>${best.tie?'':' – '+best.who.pmq+' % des eigenen Ziels'}</p>`;
  if(full)h+=`<p class="sub tiny">Die Prozentzahl zeigt, wie viel vom eigenen Wochenziel im Monat geschafft ist – jeder misst sich an sich selbst. Mehr als 150 % zählen nicht extra: Erholung gehört dazu.</p>`;
  return h}
+/* Frühstart: Punkte sammeln, bevor es losgeht */
+function earlyBox(){const n=earlyBonus(),g=earlyMax(),y=yearCount(2027),P=fchPeers().filter(x=>x.b>0);
+ return`<p class="sub">Am 4. Januar geht es los. Jedes Krafttraining bis dahin zählt schon – auch zuhause.</p><p><span class="fdots" aria-hidden="true">${Array.from({length:g},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span> ${n>=g?`<b>Voller Vorsprung geholt!</b> 🎉 Weitere Trainings zählen fürs Jahresziel.`:n?`<b>${n} von ${g}</b> Vorsprung geholt`:`Hol dir bis zu <b>${g} Trainings Vorsprung</b>`}</p>${y?`<p class="sub tiny">🎯 Jahresziel 2027: schon ${y} von ${yearGoal()}</p>`:''}${P.length?`<p class="sub tiny">${P.map(x=>esc(x.n)+' hat schon '+x.b).join(', ')} 🚀</p>`:''}`}
+function earlySum(s){if(!STRENGTH[s.type]||!earlyIs(s.date))return'';const g=earlyMax(),i=earlyDays().indexOf(s.date),first=!D.sessions.some(x=>x!==s&&STRENGTH[x.type]&&x.date===s.date&&(x.start||0)<(s.start||0)),y=yearCount(2027);
+ return i<g&&first?`<div class="card gold"><h3>🚀 Frühstart: +1 Vorsprung</h3><p>Dieses Training zählt schon für 2027: <b>${i+1} von ${g}</b> Vorsprung für die Familien-Challenge und <b>${y} von ${yearGoal()}</b> fürs Jahresziel.</p></div>`:`<div class="card gold"><h3>🚀 Zählt schon fürs Jahresziel</h3><p><b>${y} von ${yearGoal()}</b> für 2027 geschafft. ${first?'Deinen Vorsprung für die Familien-Challenge hast du schon voll.':'Für die Familien-Challenge zählt ein Training pro Tag.'}</p></div>`}
 function fchCard(){if(D.A)return'';const t=today();
- if(!fchOn()){if(t<'2026-12-20')return'';return`<div class="card"><h3>👨‍👩‍👦 Ab Montag, 4. Januar: Familien-Challenge</h3><p class="sub">${esc(D.set.partner||'Dein Partner')}, Carl und du – nicht wer am meisten stemmt, sondern wer am regelmäßigsten trainiert. Jeder an seinem eigenen Wochenziel.</p><button class="link" data-act="sub" data-arg="challenge">So funktioniert’s</button></div>`}
+ if(!fchOn()){if(t<'2026-12-20')return'';if(t>=EARLY_A)return`<div class="card"><h3>🚀 Frühstart für die Familien-Challenge</h3>${earlyBox()}<button class="link" data-act="sub" data-arg="challenge">Startaufstellung ansehen</button></div>`;return`<div class="card"><h3>👨‍👩‍👦 Ab Montag, 4. Januar: Familien-Challenge</h3><p class="sub">${esc(D.set.partner||'Dein Partner')}, Carl und du – nicht wer am meisten stemmt, sondern wer am regelmäßigsten trainiert. Jeder an seinem eigenen Wochenziel.</p><button class="link" data-act="sub" data-arg="challenge">So funktioniert’s</button></div>`}
  return`<div class="card fch"><h3>👨‍👩‍👦 Familien-Challenge</h3>${fchMini()}${fchBoard(false,true)}<div class="lrow">${boxOn()?'':`<a class="link" href="${esc(waLink(famText(famWeek())))}">Stand schicken</a><button class="link" data-act="fch-paste">Stände einfügen</button>`}<button class="link" data-act="sub" data-arg="challenge">Alles ansehen</button></div></div>`}
 function viewChallenge(){const p=prof();let h=`<div class="card hero"><div class="emoji">👨‍👩‍👦</div><h2>Familien-Challenge</h2><p>${esc(D.set.partner||'Dein Partner')}, Carl und du trainiert ab dem 4. Januar gemeinsam – gewonnen hat, wer dranbleibt, nicht wer die meisten Kilos stemmt.</p></div>`;
  h+=fchRaceCard();if(fchOn())h+=`<div class="card fch"><h3>Stand</h3>${fchBoard(true)}</div>`;
- h+=`<div class="card"><h3>So funktioniert’s</h3><ul class="mpl"><li><div class="row static"><b>🎯 Dein Wochenziel: ${p.goalS||2} Krafttrainings</b><span class="sub">${D.set.kurs&&D.set.kurs.on?esc(D.set.kurs.name||'Dein Kurs')+' zählt mit.':'Es zählen die Krafttrainings – '+(runner()?'Laufen steht':'Walken, Yoga & Co. stehen')+' im zweiten Ring.'} Krank oder im Urlaub? Woche als Pause markieren – das zählt neutral.</span></div></li><li><div class="row static"><b>🔥 Familien-Serie</b><span class="sub">Jede Woche, in der alle drei ihr Ziel schaffen, wächst die Serie. Ihr gewinnt also zusammen.</span></div></li><li><div class="row static"><b>📅 Gemeinsames Monatsziel</b><span class="sub">Alle Wochenziele zusammengerechnet – zum Beispiel 28 Trainings im Januar.</span></div></li><li><div class="row static"><b>🏅 Fleißigste/r des Monats</b><span class="sub">Wer im Monat den größten Teil des eigenen Ziels schafft. Mehr als 150 % zählen nicht extra.</span></div></li></ul></div>`;
+ h+=`<div class="card"><h3>So funktioniert’s</h3><ul class="mpl"><li><div class="row static"><b>🎯 Dein Wochenziel: ${p.goalS||2} Krafttrainings</b><span class="sub">${D.set.kurs&&D.set.kurs.on?esc(D.set.kurs.name||'Dein Kurs')+' zählt mit.':'Es zählen die Krafttrainings – '+(runner()?'Laufen steht':'Walken, Yoga & Co. stehen')+' im zweiten Ring.'} Krank oder im Urlaub? Woche als Pause markieren – das zählt neutral.</span></div></li><li><div class="row static"><b>🚀 Frühstart</b><span class="sub">Trainings vom 24. Dezember bis 3. Januar zählen als Vorsprung im Januar – höchstens ein eigenes Wochenziel, bei dir ${earlyMax()}. So hat jeder dieselbe Chance, und Pausentage bleiben drin.</span></div></li><li><div class="row static"><b>🔥 Familien-Serie</b><span class="sub">Jede Woche, in der alle drei ihr Ziel schaffen, wächst die Serie. Ihr gewinnt also zusammen.</span></div></li><li><div class="row static"><b>📅 Gemeinsames Monatsziel</b><span class="sub">Alle Wochenziele zusammengerechnet – zum Beispiel 28 Trainings im Januar.</span></div></li><li><div class="row static"><b>🏅 Fleißigste/r des Monats</b><span class="sub">Wer im Monat den größten Teil des eigenen Ziels schafft. Mehr als 150 % zählen nicht extra.</span></div></li></ul></div>`;
  h+=boxOn()?`<div class="card"><h3>📬 Stände kommen von selbst</h3><p class="sub">${esc(boxState())} Wer verbunden ist, siehst du im Familien-Briefkasten.</p><button class="btn sec" data-act="sub" data-arg="briefkasten">Familien-Briefkasten</button></div>`:`<div class="card"><h3>Stand austauschen</h3><p class="sub">Dein Wochenrückblick für den Familienchat enthält ab dem 4. Januar eine Code-Zeile. Kopier die Nachrichten der anderen (lange drücken → Kopieren) und tipp auf „Stände einfügen“.</p>${fchOn()?`<a class="btn pri wa" href="${esc(waLink(famText(famWeek())))}">📲 Stand in den Familienchat</a>`:''}<button class="btn sec" data-act="fch-paste">Stände einfügen</button>${fchPeers().length?`<button class="link" data-act="fch-clear">Eingefügte Stände löschen</button>`:''}</div>`;
  return h}
-function fchFamLine(){if(!fchOn())return'';const M=fchMine();return'\n\n👨‍👩‍👦 Familien-Challenge: '+(M.h.slice(-1)==='1'?'Wochenziel geschafft ✅':M.wc+' von '+M.g+' diese Woche')+' · '+fchMonName(M.mo)+' '+M.mq+' %\n'+fchCode(M)}
+function fchFamLine(){if(!fchOn()&&!(today()>=EARLY_A&&earlyBonus()))return'';const M=fchMine();if(!fchOn())return'\n\n🚀 Frühstart für die Familien-Challenge: '+M.b+' von '+M.g+' Vorsprung\n'+fchCode(M);return'\n\n👨‍👩‍👦 Familien-Challenge: '+(M.h.slice(-1)==='1'?'Wochenziel geschafft ✅':M.wc+' von '+M.g+' diese Woche')+' · '+fchMonName(M.mo)+' '+M.mq+' %\n'+fchCode(M)}
 Object.assign(ACT,{
 'fch-paste':async()=>{let txt='';try{txt=await navigator.clipboard.readText()}catch(e){}const n=fchParseAll(txt).length?fchTake(txt):0;if(n){save();render();toast(n===1?'Stand übernommen ✓':n+' Stände übernommen ✓');return}
  sheet(`<h2>Stände einfügen</h2><p class="sub">Kopier die Nachricht aus dem Familienchat (lange drücken → Kopieren) und füge sie hier ein. Es gehen auch mehrere auf einmal.</p><textarea id="fchIn" class="field" rows="5" placeholder="Nachricht hier einfügen"></textarea><button class="btn pri" data-act="fch-paste-ok">Übernehmen</button><button class="btn ghost" data-act="sclose">Abbrechen</button>`)},
@@ -4242,10 +4259,10 @@ function avatarSvg(n,cx,cy,r,crown){const a=avOf(n),c=famColor(n),id='av'+(++AVN
 function famAll(){const me=fchMine(),P=fchPeers(),names=[D.set.partner,'Carl'].filter(n=>n&&n!==me.n&&!P.some(x=>x.n===n));return[me,...P,...names.map(n=>({n,g:n==='Carl'?3:2,none:true,h:'',mc:0,mo:'',mq:0}))]}
 function fchRaceDays(){const t=today(),mo=fchOn()?fchMon(t):FCH_START.slice(0,7),a=mo+'-01'>FCH_START?mo+'-01':FCH_START,last=new Date(Number(mo.slice(0,4)),Number(mo.slice(5,7)),0).getDate();return{mo,a,days:daysBetween(a,mo+'-'+pad(last))+1,done:fchOn()?daysBetween(a,t)+1:0}}
 function fchRace(){const A=famAll(),M=fchRaceDays(),W=330,x0=30,x1=W-34,lane=56,H=A.length*lane+30,X=s=>x0+(x1-x0)*Math.min(1.06,s);
- const L=A.map(x=>{const goal=Math.max(1,Math.round(x.g*M.days/7)),cur=!x.none&&x.mo===M.mo&&fchOn(),n=cur?x.mc:0;return{x,goal,n,cur,s:n/goal}}),best=Math.max(...L.map(l=>l.s)),lead=best>0?L.filter(l=>l.s===best):[];
+ const L=A.map(x=>{const goal=Math.max(1,Math.round(x.g*M.days/7)),cur=!x.none&&x.mo===M.mo,n=cur?x.mc:0;return{x,goal,n,cur,s:n/goal}}),best=Math.max(...L.map(l=>l.s)),lead=best>0?L.filter(l=>l.s===best):[];
  const soll=M.done/M.days;let h='';if(fchOn()&&soll<.985)h+=`<line class="soll" x1="${X(soll).toFixed(1)}" x2="${X(soll).toFixed(1)}" y1="14" y2="${H-24}"/><text class="sollt" x="${Math.min(W-30,Math.max(28,X(soll))).toFixed(1)}" y="${H-10}" text-anchor="middle">heute im Plan</text>`;
  L.forEach((l,i)=>{const y=36+i*lane,cx=X(l.s);h+=`<line class="trk" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}"/><line class="trd" x1="${x0}" x2="${cx.toFixed(1)}" y1="${y}" y2="${y}" stroke="${famColor(l.x.n)}"/><text x="${x1+18}" y="${y+6}" text-anchor="middle" class="avt" style="font-size:17px">🏁</text>`;
-  h+=avatarSvg(l.x.n,Number(cx.toFixed(1)),y,16,lead.length===1&&lead[0]===l);const right=cx<W*.52;h+=`<text class="rct" x="${(right?cx+23:cx-23).toFixed(1)}" y="${y-9}" text-anchor="${right?'start':'end'}">${esc(l.x.me?'Du':l.x.n)} · ${l.cur?l.n+' von '+l.goal:fchOn()?(l.x.none?'noch kein Stand':'Stand '+dShort(l.x.at)):'am Start'}</text>`});
+  h+=avatarSvg(l.x.n,Number(cx.toFixed(1)),y,16,lead.length===1&&lead[0]===l);const right=cx<W*.52;h+=`<text class="rct" x="${(right?cx+23:cx-23).toFixed(1)}" y="${y-9}" text-anchor="${right?'start':'end'}">${esc(l.x.me?'Du':l.x.n)} · ${l.cur?(fchOn()?l.n+' von '+l.goal+(l.x.b&&M.mo===FCH_START.slice(0,7)?' · 🚀 '+l.x.b:''):l.n?'🚀 '+l.n+' Vorsprung':'am Start'):fchOn()?(l.x.none?'noch kein Stand':'Stand '+dShort(l.x.at)):'am Start'}</text>`});
  return`<svg class="chart race" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Rennen im '+fchMonName(M.mo)+': '+L.map(l=>(l.x.me?'Du':l.x.n)+' '+l.n+' von '+l.goal).join(', '))}">${h}</svg>`}
 /* Geschaffte Wochen über die Zeit, Köpfe am Ende der Linien */
 /* Kurzfassung für die Startseite: alle Köpfe auf einer Bahn */
@@ -4258,7 +4275,7 @@ function fchWeeks(){const A=famAll().filter(x=>!x.none&&x.h),n=Math.max(0,...A.m
  /* Gleichstand: Köpfe nebeneinander statt übereinander */
  const used=[];E.sort((a,b)=>a.y-b.y).forEach(e=>{let cx=X(e.i)+4;while(used.some(u=>Math.abs(u.x-cx)<21&&Math.abs(u.y-e.y)<21))cx+=21;if(cx>W-12)cx-=63;used.push({x:cx,y:e.y});h+=avatarSvg(e.p.x.n,Math.round(cx*10)/10,Math.round(e.y*10)/10,11,false)});
  h+=`<text x="${L}" y="${H-6}">Start</text><text x="${X(n).toFixed(1)}" y="${H-6}" text-anchor="end">Woche ${n}</text>`;return`<h4>Geschaffte Wochenziele</h4><svg class="chart weeks" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Geschaffte Wochenziele: '+P.map(p=>(p.x.me?'Du':p.x.n)+' '+p.v[p.v.length-1]).join(', '))}">${h}</svg>`}
-function fchRaceCard(){const M=fchRaceDays(),A=famAll();return`<div class="card race"><h3>🏁 ${fchOn()?'Das Rennen im '+esc(fchMonName(M.mo)):'Eure Startaufstellung'}</h3>${fchRace()}<p class="sub tiny">${fchOn()?'Jeder läuft auf sein eigenes Monatsziel zu. Wer drei Trainings pro Woche vorhat, hat also einen längeren Weg.':'Am 4. Januar geht es los: Jeder läuft auf sein eigenes Monatsziel zu.'}</p>${fchWeeks()}
+function fchRaceCard(){const M=fchRaceDays(),A=famAll();return`<div class="card race"><h3>🏁 ${fchOn()?'Das Rennen im '+esc(fchMonName(M.mo)):'Eure Startaufstellung'}</h3>${fchRace()}<p class="sub tiny">${fchOn()?'Jeder läuft auf sein eigenes Monatsziel zu. Wer drei Trainings pro Woche vorhat, hat also einen längeren Weg.':'Am 4. Januar geht es los: Jeder läuft auf sein eigenes Monatsziel zu. Wer bis dahin trainiert, startet mit Vorsprung 🚀'}</p>${fchWeeks()}
  <div class="avs">${A.map(x=>`<button data-act="av-pick" data-arg="${esc(x.n)}" aria-label="Foto für ${esc(x.n)} ${avOf(x.n)?'ändern':'aussuchen'}"><svg viewBox="0 0 56 56" width="52" height="52" aria-hidden="true">${avatarSvg(x.n,28,28,25,false)}</svg><small>${esc(x.n)}</small></button>`).join('')}</div><p class="sub tiny center">${A.every(x=>avOf(x.n))?'Tippe auf einen Kopf, um das Foto zu ändern.':'Tippe auf einen Kopf und such ein Foto aus. '+(boxOn()?'Dein eigenes sehen dann auch die anderen beiden.':'Es bleibt auf diesem iPhone.')}</p></div>`}
 
 /* ---------- Kopf-Foto aussuchen und zuschneiden ---------- */
@@ -4345,7 +4362,7 @@ function boxScan(){const B=D.box,S=SH(),now=Date.now(),seen={};let ch=false;
  for(const id in B.s)if(!seen[id]){let d=0;try{const o=JSON.parse(B.s[id]);if(o[3])d=o[4]||0}catch(e){}const lm=B.t[id]||0;delete B.s[id];delete B.t[id];B.x[id]=[Math.max(now,lm+1),d];ch=true}
  for(const id in B.x)if(!(B.x[id]&&B.x[id][0]>now-90*864e5))delete B.x[id];return ch}
 function boxPack(){const S=SH(),B=D.box,o={v:1,n:BOX_ME,at:today(),i:S.items.map(i=>({i:i.id,t:i.t,q:i.q||'',c:i.c||'',a:i.at||'',d:i.done?1:0,e:i.dt||'',m:i.m||0,b:i.by||BOX_ME})),x:B.x,av:boxFace()?bxHash(boxFace()):''};
- if(fchOn()&&D.prof)o.f=fchCode(fchMine());
+ if((fchOn()||today()>=EARLY_A)&&D.prof)o.f=fchCode(fchMine());
  /* gemeinsames Training: nur nach Tippen auf „An … schicken“, liegt höchstens zwei Wochen */
  const T=ptBx();if(T.length)o.o=T.map(x=>({to:CFG.partner,c:x.c}));return o}
 /* Hat der andere etwas eingekauft, lernt auch dieses iPhone den Rhythmus */
@@ -4605,7 +4622,7 @@ const HPRAISE=['Super!','Sehr gut!','Klasse!','Stark gemacht!','Prima!'];
 const HWARM=[[0,'Geh auf der Stelle und schwing die Arme locker mit.'],[30,'Zieh die Knie jetzt etwas höher.'],[60,'Halbzeit! Lass beim Gehen die Schultern kreisen.'],[90,'Noch dreißig Sekunden. Streck die Arme abwechselnd nach oben.']];
 const homeWarm=el=>HWARM.reduce((a,x)=>el>=x[0]?x:a,HWARM[0]);
 const homeNeed=steps=>{const S=new Set();for(const s of steps)for(const n of (HV[s.ex]||{}).need||[])S.add(n);return Object.keys(HN).filter(k=>k==='schuhe'||S.has(k)).map(k=>HN[k])};
-const homeLink=()=>`<button class="btn ghost" data-act="pre" data-arg="H">🏠 Zuhause trainieren · etwa ${estMin('H')} Min.</button>`;
+const homeLink=()=>`<button class="btn ghost" data-act="pre" data-arg="H">🏠 Zuhause trainieren · ${estMin('H')} Min.</button>`;
 /* Startblatt */
 function homePre(t,Q){const q=!!(Q&&!Q.full),QS=q?':q':'',P=D.set.partner,steps=q?Q.steps:buildSteps(t),von=D.set.voiceH!==false;FORM.hpre={t,q:FORM.qmin};
  sheet(`<h2>🏠 ${q?'Kurz-Training':'Training'} zuhause</h2><p class="sub">Etwa ${q?Q.min:estMin(t)} Minuten. Die App erklärt jede Übung, zählt mit und sagt dir die Pausen an.</p>${easedAches().length?'<p class="note">🩹 Schonung aktiv ('+esc(easedAches().map(acheName).join(', '))+'): '+esc(easedAches().map(x=>(ACHE_REG[x.reg]||{}).ease).join(' '))+'</p>':''}
@@ -4671,6 +4688,8 @@ function homeDock(){const A=D.A,s=A.steps[A.i],c=A.cur,e=EX[s.ex],T=A.timer,W=x=
 /* Vorlauf bei Halteübungen, damit man vom Handy in die Position kommt. true = noch nicht losgegangen */
 function homeLead(A,el,box){if(el>=0)return false;if(box)box.textContent=String(Math.max(1,Math.ceil(-el)));if(-el<=3.2&&!A.timer.ld){A.timer.ld=1;say('Drei, zwei, eins, los!')}A.timer.wait=1;return true}
 function homeGoes(A){if(A.timer&&A.timer.wait){A.timer.wait=0;if(!voiceOn()||A.mute)beep(1);render()}}
+/* Verdeckt die Leiste die Figur, ein Stück hochschieben */
+function homeFit(){try{const f=document.querySelector('#main .a3host canvas'),d=$('#sdock');if(!f||!d)return;const F=f.getBoundingClientRect(),B=d.getBoundingClientRect();if(B.left<F.right&&F.bottom>B.top+4&&F.top>120)window.scrollBy(0,Math.min(F.bottom-B.top+6,F.top-100))}catch(e){}}
 const hvAgain=()=>homeOn()&&voiceOn()&&!D.A.mute?'<button class="link" data-act="hv-again">🔊 Erklärung anhören</button>':'';
 Object.assign(ACT,{
 voiceH:()=>{D.set.voiceH=!(D.set.voiceH!==false);save();if(SHEET&&FORM.hpre){const y=($('#sheet .panel')||{}).scrollTop||0;homePre(FORM.hpre.t,FORM.hpre.q?quickSteps(FORM.hpre.t,FORM.hpre.q):null);const p=$('#sheet .panel');if(p)p.scrollTop=y}else render();if(D.set.voiceH)sv('Ansagen sind an.')},
@@ -4679,14 +4698,14 @@ voiceH:()=>{D.set.voiceH=!(D.set.voiceH!==false);save();if(SHEET&&FORM.hpre){con
 'hv-no':()=>hearHelp(),
 'hv-off':()=>{D.set.voiceH=false;save();const g=FORM.hgo;FORM.hgo=null;SHEET=null;if(g)startGo(...g);else render()},
 'hv-again':()=>{if(homeOn())homeSay(true)},
-'hc-go':()=>{const A=D.A,c=A&&A.cur;if(!c||A.steps[A.i].k!=='set')return;if(!(c.reps>0)){toast('Bitte mindestens eine Wiederholung.');return}A.rest=null;A.timer={start:Date.now(),cnt:1,n:c.reps,r:0};A.touch=Date.now();save();render();try{window.scrollTo(0,0)}catch(e){}say('Mach dich bereit.')},
+'hc-go':()=>{const A=D.A,c=A&&A.cur;if(!c||A.steps[A.i].k!=='set')return;if(!(c.reps>0)){toast('Bitte mindestens eine Wiederholung.');return}A.rest=null;A.timer={start:Date.now(),cnt:1,n:c.reps,r:0};A.touch=Date.now();save();render();try{window.scrollTo(0,0)}catch(e){}homeFit();say('Mach dich bereit.'+(EX[A.steps[A.i].ex].uni?' Erst die linke Seite.':''))},
 'hc-man':()=>{const A=D.A;if(!A||!A.cur)return;A.cur.did=1;save();render()},
 'hc-stop':()=>{const A=D.A,T=A&&A.timer,c=A&&A.cur;if(!T||!T.cnt)return;const s=A.steps[A.i],q=hcAt(T,s.ex,(Date.now()-T.start)/1000);A.timer=null;try{speechSynthesis.cancel()}catch(e){}
  const r=EX[s.ex].uni&&q.sd?(q.r||T.n):q.r;if(r<1){save();render();toast('Gestoppt – tippe auf Los, wenn du so weit bist.');return}c.reps=Math.min(T.n,r);c.did=1;save();render()},
 'bal-stop':()=>{const A=D.A;if(!A||!A.timer)return;A.timer=null;try{speechSynthesis.cancel()}catch(e){}save();render()}
 });
 
-const APPV='0c79b61f60';
+const APPV='ec1cbad007';
 init();
 </script>
 <script>
