@@ -1578,7 +1578,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile'&&e.ta
 if(typeof MutationObserver!=='undefined'&&document.documentElement)new MutationObserver(()=>{const c=$('#avCv');if(c&&!c.dataset.b){c.dataset.b='1';avBind()}}).observe(document.documentElement,{childList:true,subtree:true});
 /* Familien-Briefkasten: Challenge-Stände und Köpfe kommen von selbst (gleiches Format wie in den Eltern-Apps, dort ui-box.js).
    Verschlüsselt auf dem iPhone; Kennung und Schlüssel öffnet das Codewort. P.box={k,id,seen,av,avp,last,got} */
-const FBOX={"s": "JycDShpSsY1ZJjWSMXEtZQ==", "i": 600000, "iv": "yDAXD14ZjlbQGI+o", "c": "HaUbtPfd4a7jUeIXcqOwfiJfYpUCysc7etyWtIJd/r/THK0Xns8nWKbyVPqXzsov4I9YcMyewPK0u6KP6s/oSMeUoOsGjSzwWzpSu2f7c9isFqbCx052h0e68ntBJhFohtBkyRKVDqVAvHrhO7amoj9SA+FfWMly", "u": ""};
+const FBOX={"s": "JycDShpSsY1ZJjWSMXEtZQ==", "i": 600000, "iv": "yDAXD14ZjlbQGI+o", "c": "HaUbtPfd4a7jUeIXcqOwfiJfYpUCysc7etyWtIJd/r/THK0Xns8nWKbyVPqXzsov4I9YcMyewPK0u6KP6s/oSMeUoOsGjSzwWzpSu2f7c9isFqbCx052h0e68ntBJhFohtBkyRKVDqVAvHrhO7amoj9SA+FfWMly", "u": "https://familien-briefkasten-default-rtdb.europe-west1.firebasedatabase.app"};
 const fbAvail=()=>!!(FBOX&&FBOX.u&&typeof window!=='undefined'&&window.crypto&&crypto.subtle&&window.fetch),fbOn=()=>fbAvail()&&!!(P.box&&P.box.k&&P.box.id);
 const fbU8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),fbB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const fbHash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return a.toString(36)+b.toString(36)};
