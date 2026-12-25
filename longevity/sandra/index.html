@@ -333,6 +333,11 @@ a.btn[data-kdone]{flex-direction:row;gap:.4em}a[data-kdone]::before{content:"✓
 .wxb{display:flex;align-items:flex-end;gap:2px;margin:12px 0 4px}.wxb div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.wxb i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--line);order:2}.wxb b{order:1;font-size:10px;font-weight:600;color:var(--mute);margin-bottom:2px}.wxb small{order:3;font-size:10.5px;color:var(--mute);margin-top:3px}.wxb .q0 i{background:#7fbf9b}.wxb .q1 i{background:#e7c26d}.wxb .q2 i{background:#d98a78}.wxb .on i{outline:2.5px solid var(--acc);outline-offset:0}.wxb .on small,.wxb .on b{color:var(--ink);font-weight:750}.wxb .past{opacity:.38}
 .row.wxr{border-top:0;padding-top:4px}.chart.mini .rct{stroke-width:5px}
 
+.hneed{list-style:none;margin:6px 0 10px;padding:0}.hneed li{display:flex;gap:10px;align-items:baseline;padding:5px 0;line-height:1.3}.hneed li span{flex:0 0 1.6em;text-align:center}
+.hset{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0}
+.hcnt{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:2px 0 6px}.hcnt b{font-size:4.2em;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}.hcnt span{font-size:1.1em;font-weight:650}
+.hdock .prog{margin:0 0 8px}.hdock .link.center{display:block;margin:4px auto 0}
+
 :root{--acc:#a8456a;--soft:#f6e6ec;--acc3:#6f58b0;--onacc:#ffffff}
 [data-dark="1"]{--acc:#e58aa5;--soft:#3a2029;--acc3:#a993e6;--onacc:#2a0c16}
 </style>
@@ -559,7 +564,7 @@ k:[{pel:[0,.13,0],t:[0,0,-1],f:[0,1,0],hd:[0,1,.05],leg:{p:[.15,.07,.42],k:[0,1,
 {pel:[0,.42,.02],t:[0,-.52,-.85],f:[0,.85,-.52],hd:[0,1,.05],leg:{p:[.15,.07,.42],k:[0,1,.2],toe:[0,-.1,1]},arm:{hw:[.3,.04,-.12],ew:[1,.3,0]}}],
 seq:cyc('Rücken liegt, Füße aufgestellt','Po hochdrücken · 1 s, ausatmen','Oben: Po fest anspannen','Langsam ablegen · 2 s',.4,1,.6,2),eq:matEq(-.1,.9)},
 incline:{label:'Brust',more:'mit Schultern und Trizeps',mus:'chestM',front:0,cam:{yaw:72,pitch:12,dist:3.7,tg:[0,.55,-.15]},
-k:[incl(1.0),incl(.68)],seq:cyc('Oben: Arme gestreckt, Körper gerade','Brust zur Bank · 2 s','Unten: kurz vor der Bank','Hochdrücken · 1 s, ausatmen',.4,2,.2,1),eq:crossBench(.56)},
+k:[incl(1.0),incl(.68)],seq:cyc('Oben: Arme gestreckt, Körper gerade','Brust zur Kante · 2 s','Unten: kurz vor der Kante','Hochdrücken · 1 s, ausatmen',.4,2,.2,1),eq:crossBench(.56)},
 calf:{label:'Waden',more:'langsam hoch und runter',mus:'calf',calf:true,front:0,cam:{yaw:70,pitch:8,dist:3.5,tg:[0,.9,0]},
 k:[{pel:[0,1,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],leg:{p:[.12,.07,.02],k:[0,0,1],toe:[0,-.3,1]},arm:HANG},{pel:[0,1.09,0],t:[0,1,0],f:[0,0,1],hd:[0,1,.1],leg:{p:[.12,.16,-.01],k:[0,0,1],toe:[0,-.75,.66]},arm:HANG}],
 seq:cyc('Unten: Fersen am Boden','Auf die Zehenspitzen · 1 s','Oben 1 Sekunde halten','Langsam absenken · 2 s',.4,1,1,2)},
@@ -737,8 +742,8 @@ chair:{knee:true,name:'Aufstehen vom Stuhl',a3:'chair',kind:'bw',lo:10,hi:20,
  cues:['Füße hüftbreit, Arme nach vorn','Langsam hinsetzen und den Stuhl nur kurz antippen','Ohne Hände aufstehen','Knie zeigen in Richtung Zehen'],
  errs:['Auf den Stuhl plumpsen lassen','Mit den Händen abstützen','Knie fallen nach innen'],
  breath:'Beim Aufstehen ausatmen',alt:[],muscles:'Oberschenkel und Po',harder:'Zu leicht? Gehe 3 Sekunden lang langsam nach unten.'},
-incline:{name:'Liegestütz an der Bank',a3:'incline',kind:'bw',lo:8,hi:15,
- setup:'Hände schulterbreit auf die Bank stützen. Zu Hause geht eine Küchenarbeitsplatte oder ein stabiler Tisch.',
+incline:{name:'Liegestütz an der Kante',a3:'incline',kind:'bw',lo:8,hi:15,
+ setup:'Hände schulterbreit auf die Kante stützen: im Studio auf eine Bank, zuhause auf die Küchenarbeitsplatte oder einen schweren Tisch, der nicht wegrutscht.',
  cues:['Körper gerade wie ein Brett','Brust langsam Richtung Kante senken','Ellbogen zeigen schräg nach hinten, nicht zur Seite','Kraftvoll zurückdrücken'],
  errs:['Die Hüfte hängt durch','Den Kopf nach vorn strecken','Luft anhalten'],
  breath:'Beim Hochdrücken ausatmen',alt:['chestpress'],muscles:'Brust, Schultern und Trizeps',harder:'Je höher die Hände, desto leichter. Zu leicht? Niedrigere Stütze nehmen.'},
@@ -747,6 +752,11 @@ bridge:{name:'Hüftheben',a3:'bridge',kind:'db1',lo:10,hi:15,start:{f:0,m:0},zer
  cues:['Fersen in den Boden drücken','Po anheben, bis Knie, Hüfte und Schultern eine Linie bilden','Oben den Po fest anspannen','Langsam wieder ablegen'],
  errs:['Hohlkreuz oben','Hochdrücken aus dem Rücken statt aus dem Po'],
  breath:'Beim Hochdrücken ausatmen',alt:['rdl'],muscles:'Po und Rückseite der Beine'},
+hbridge:{name:'Hüftheben',a3:'bridge',kind:'bw',lo:12,hi:20,
+ setup:'Auf den Rücken legen, die Füße hüftbreit aufstellen, die Arme liegen neben dem Körper.',
+ cues:['Fersen in den Boden drücken','Po anheben, bis Knie, Hüfte und Schultern eine Linie bilden','Oben den Po fest anspannen','Langsam wieder ablegen'],
+ errs:['Hohlkreuz oben','Hochdrücken aus dem Rücken statt aus dem Po'],
+ breath:'Beim Hochdrücken ausatmen',alt:[],muscles:'Po und Rückseite der Beine',harder:'Zu leicht? Den gefüllten Rucksack auf die Hüfte legen und festhalten.'},
 wallsit:{knee:true,name:'Wandsitzen',a3:'wallsit',kind:'hold',lo:30,hi:90,start:{f:30,m:30},
  setup:'Rücken an eine glatte Wand, Füße etwa hüftbreit und gut eine Fußlänge vor der Wand.',
  cues:['Langsam nach unten rutschen – nur so tief, dass du die Zeit schaffst','Knie über den Fußgelenken, nicht davor','Hände locker auf den Oberschenkeln oder hängen lassen','Ganz normal weiteratmen'],
@@ -798,7 +808,7 @@ triceps:{name:'Trizepsdrücken über Kopf',a3:'db_oh',kind:'db1',lo:10,hi:15,sta
 const PLANS={
 A:{name:'Einheit A',short:'A',slots:['legpress','chestpress','latpull','rdl','farmer','plank'],cardio:5,balance:true},
 B:{name:'Einheit B',short:'B',slots:['goblet','row','shpress','split','plank'],cardio:5,balance:true},
-H:{name:'Zuhause',short:'Zuhause',slots:['chair','incline','bridge','hrow','wallsit'],alt:['hsplit','hpress','hrow','hcalf','plank'],cardio:2,home:true,balance:true},
+H:{name:'Training zuhause',short:'Zuhause',slots:['chair','incline','hbridge','hrow','wallsit'],alt:['hsplit','hpress','hrow','hcalf','plank'],cardio:2,home:true,balance:true},
 BP:{name:'Blutdruck-Plus',short:'Wandsitzen',bp:true}
 };
 /* ---------- Länger trainieren (45 oder 60 Minuten): in dieser Reihenfolge kommt etwas dazu, bis die Zeit voll ist ----------
@@ -886,7 +896,7 @@ const LESSONS=[
  body:['Behandle deine Trainingstage wie einen Termin. Die Kalender-Erinnerung in der App hilft dabei.',
  'Zusammen trainieren motiviert: Verabredet euch und teilt euch nach dem Training kurz mit, was ihr geschafft habt.',
  'Fällt ein Training aus, ist das kein Problem. Die Regel lautet nur: nie zweimal hintereinander.',
- 'Und wenn es mal nicht ins Studio geht: Das Zuhause-Training dauert nur etwa 20 Minuten und braucht nur einen Stuhl und eine Wand.']},
+ 'Und wenn es mal nicht ins Studio geht: Das Zuhause-Training dauert nur etwa 25 Minuten. Dafür reicht, was zuhause da ist: ein Stuhl, eine Wand und ein gefüllter Rucksack.']},
 {id:'herz',at:12,t:'Herz, Blutfette und Bewegung',sum:'Bewegung und mediterranes Essen arbeiten Hand in Hand.',
  body:['Bewegung wirkt sich günstig auf die Blutfette aus – Ausdauer und Kraft ergänzen sich dabei.',
  'Beim Essen helfen Ballaststoffe aus Hafer, Hülsenfrüchten, Gemüse und Obst sowie gute Fette aus {{fish|Olivenöl, Nüssen und Fisch|Olivenöl und Nüssen}}. Die mediterrane Küche passt dazu wunderbar.',
@@ -1040,15 +1050,15 @@ const LESSON_FIT={id:'fitness',t:'Cardio-Fitness – der unterschätzte Wert',su
  src:'Mandsager u. a., JAMA Network Open 2018; Zhang u. a., CMAJ 2016; Normwerte: The Cooper Institute'};
 
 /* ---------- Übungsnamen fürs Studio (Englisch · Spanisch) ---------- */
-const EX_INTL={hsplit:['Split squat','Zancada estática'],hrow:['Backpack row','Remo con mochila'],hpress:['Water bottle shoulder press','Press de hombros con botellas'],hcalf:['Calf raise','Elevación de talones'],curl:['Dumbbell curl','Curl de bíceps con mancuernas'],triceps:['Overhead triceps extension','Extensión de tríceps sobre la cabeza'],legpress:['Leg press','Prensa de piernas'],chestpress:['Chest press','Press de pecho en máquina'],latpull:['Lat pulldown','Jalón al pecho'],rdl:['Romanian deadlift','Peso muerto rumano'],farmer:['Farmer’s walk','Paseo del granjero'],plank:['Plank','Plancha'],goblet:['Goblet squat to bench','Sentadilla goblet al banco'],row:['One-arm dumbbell row','Remo con mancuerna'],shpress:['Seated shoulder press','Press de hombros sentado'],split:['Split squat','Zancada estática'],chair:['Sit-to-stand','Levantarse de la silla'],incline:['Incline push-up','Flexiones inclinadas en banco'],bridge:['Glute bridge','Puente de glúteos'],wallsit:['Wall sit','Sentadilla isométrica en la pared'],calf:['Calf raise','Elevación de talones'],balance:['Single-leg stand','Equilibrio a una pierna']};
+const EX_INTL={hbridge:['Glute bridge','Puente de glúteos'],hsplit:['Split squat','Zancada estática'],hrow:['Backpack row','Remo con mochila'],hpress:['Water bottle shoulder press','Press de hombros con botellas'],hcalf:['Calf raise','Elevación de talones'],curl:['Dumbbell curl','Curl de bíceps con mancuernas'],triceps:['Overhead triceps extension','Extensión de tríceps sobre la cabeza'],legpress:['Leg press','Prensa de piernas'],chestpress:['Chest press','Press de pecho en máquina'],latpull:['Lat pulldown','Jalón al pecho'],rdl:['Romanian deadlift','Peso muerto rumano'],farmer:['Farmer’s walk','Paseo del granjero'],plank:['Plank','Plancha'],goblet:['Goblet squat to bench','Sentadilla goblet al banco'],row:['One-arm dumbbell row','Remo con mancuerna'],shpress:['Seated shoulder press','Press de hombros sentado'],split:['Split squat','Zancada estática'],chair:['Sit-to-stand','Levantarse de la silla'],incline:['Incline push-up','Flexiones inclinadas en banco'],bridge:['Glute bridge','Puente de glúteos'],wallsit:['Wall sit','Sentadilla isométrica en la pared'],calf:['Calf raise','Elevación de talones'],balance:['Single-leg stand','Equilibrio a una pierna']};
 /* ---------- Knie ---------- */
 const ACHE_DAYS=14,JOINT_REG={knee:'knie',back:'ruecken',shoulder:'schulter'};
 const ACHE_REG={
- knie:{n:'Knie',ic:'🦵',run:true,swap:{split:'bridge',hsplit:'bridge',goblet:'legpress',chair:'bridge'},ease:'Ausfallschritt → Hüftheben, Kniebeuge → Beinpresse (nur bis etwa 90° beugen).',runTip:'Läufe kürzer, locker und auf weichem Untergrund – oder Rad fahren.',doc:['Das Knie ist geschwollen oder warm.','Es knickt weg oder fühlt sich instabil an.']},
+ knie:{n:'Knie',ic:'🦵',run:true,swap:{split:'bridge',hsplit:'hbridge',goblet:'legpress',chair:'hbridge'},ease:'Ausfallschritt → Hüftheben, Kniebeuge → Beinpresse (nur bis etwa 90° beugen).',runTip:'Läufe kürzer, locker und auf weichem Untergrund – oder Rad fahren.',doc:['Das Knie ist geschwollen oder warm.','Es knickt weg oder fühlt sich instabil an.']},
  achilles:{n:'Achillesferse',ic:'🦶',run:true,skip:['calf','hcalf'],ease:'Wadenheben fällt weg.',runTip:'Läufe kürzer, flach und locker – kein Tempo, keine Berge. Leichtes Ziehen ist okay, wenn es am nächsten Morgen nicht schlimmer ist.',doc:['Plötzlicher stechender Schmerz oder ein Gefühl wie ein Tritt gegen die Ferse – dann sofort zum Arzt.','Die Sehne ist verdickt, gerötet oder morgens sehr steif.']},
  wade:{n:'Wade',ic:'🦵',run:true,skip:['calf','hcalf'],ease:'Wadenheben fällt weg.',runTip:'Läufe kürzer und locker.',doc:['Die Wade ist geschwollen, warm oder gerötet – dann bitte rasch zum Arzt.']},
  fuss:{n:'Fuß / Sprunggelenk',ic:'🦶',run:true,skip:['calf','hcalf','balance'],ease:'Wadenheben und Einbeinstand fallen weg.',runTip:'Läufe kürzer auf ebenem Untergrund – oder Rad fahren.',doc:['Du kannst kaum auftreten oder der Fuß ist stark geschwollen.']},
- huefte:{n:'Hüfte',ic:'🦴',run:true,swap:{split:'bridge',hsplit:'bridge',goblet:'legpress'},ease:'Ausfallschritt → Hüftheben, Kniebeuge → Beinpresse.',runTip:'Läufe kürzer und locker.',doc:['Die Schmerzen strahlen ins Bein aus oder es kribbelt.']},
+ huefte:{n:'Hüfte',ic:'🦴',run:true,swap:{split:'bridge',hsplit:'hbridge',goblet:'legpress'},ease:'Ausfallschritt → Hüftheben, Kniebeuge → Beinpresse.',runTip:'Läufe kürzer und locker.',doc:['Die Schmerzen strahlen ins Bein aus oder es kribbelt.']},
  ruecken:{n:'Rücken',ic:'🔙',swap:{rdl:'bridge'},skip:['farmer'],ease:'Rumänisches Kreuzheben → Hüftheben, Hanteln tragen fällt weg.',doc:['Taubheit, Kribbeln oder Schwäche in einem Bein.','Probleme beim Wasserlassen – dann sofort zum Arzt.']},
  nacken:{n:'Nacken',ic:'🧣',skip:['shpress','hpress','farmer','triceps'],ease:'Übungen über Kopf und Hanteln tragen fallen weg.',doc:['Kribbeln oder Taubheit in Arm oder Hand.']},
  schulter:{n:'Schulter',ic:'💪',skip:['shpress','hpress','triceps'],ease:'Übungen über Kopf fallen weg. Brustpresse und Latzug nur so weit, wie es schmerzfrei geht.',doc:['Du kannst den Arm nicht mehr über Schulterhöhe heben.','Die Schmerzen wecken dich nachts.']},
@@ -1216,7 +1226,7 @@ function suggest(ex){const e=EX[ex];if(!e)return{};const h=exHist(ex),good=h.fil
   if(last&&src.sets.every(x=>x.rate==='easy'&&(x.sec||0)>=(x.tsec||e.sec)-1)){nw=stepUp(ex,w);reason='up'}else if(last&&src.sets.every(x=>x.rate==='hard'||(x.sec||0)<(x.tsec||e.sec)-3)){nw=stepDown(ex,w);reason='down'}
   if(gap>28&&reason!=='down'){nw=stepDown(ex,Math.min(nw,w));reason='break'}return{w:fitW(ex,nw),sec:e.sec,reason}}
  if(e.kind==='bw'){if(!any)return{reps:e.lo,first:true};const src=last||any,best=Math.max(...src.sets.map(x=>x.reps||0));
-  const hs=last&&src.sets.every(x=>x.rir!=null&&x.rir<=rirT(ex,0,2)-2),reps=gap>28?Math.max(e.lo,best-2):clamp(hs?best:best+1,e.lo,e.hi);return{reps,harder:best>=e.hi}}
+  const hs=last&&src.sets.every(x=>x.rir!=null&&x.rir<=rirT(ex,0,2)-2),reps=gap>28?Math.max(e.lo,best-2):clamp(hs?best:best+(last&&src.sets.every(x=>x.rir>=5)?3:1),e.lo,e.hi);return{reps,harder:best>=e.hi}}
  if(!any)return{w:startW(ex),reps:Math.round((e.lo+e.hi)/2),probe:true,first:true};
  const src=last||any,sets=src.sets,w=sets[sets.length-1].w||0,at=sets.filter(x=>Math.abs((x.w||0)-w)<1e-9),lo=e.lo,hi=e.hi,mid=Math.round((lo+hi)/2);
  const up=stepUp(ex,w),coarse=w>0&&(up-w)/w>=0.12,hiE=hi+(coarse?3:0),dn=stepDown(ex,w),coarseDn=w>0&&dn<w&&(w-dn)/w>=0.12;
@@ -1339,7 +1349,7 @@ function estMin(type){return Math.max(5,Math.round(estRaw(type)*paceF(type)/5)*5
    Reihenfolge beim Kürzen (nach Iversen u. a., Sports Medicine 2021): erst Extras weg (Dehnen, Balance, Ausdauer-Abschluss),
    dann kürzer aufwärmen, dann 1 Satz statt 2 (unwichtige Übungen zuerst), erst zuletzt ganze Übungen weglassen.
    Große Mehrgelenk-Übungen für Beine, Brust und Rücken bleiben am längsten drin. */
-const QUICK_PRIO=['legpress','goblet','chair','chestpress','row','incline','latpull','shpress','rdl','split','bridge','wallsit','plank','farmer','calf','curl','triceps'];
+const QUICK_PRIO=['legpress','goblet','chair','chestpress','row','incline','latpull','shpress','rdl','split','bridge','hrow','hbridge','hsplit','hpress','wallsit','plank','farmer','calf','curl','triceps'];
 const QUICK_CHANGE=5; /* Minuten für Ankommen, Umziehen, Spind */
 function quickSteps(type,budget){const p=PLANS[type];if(!p||!STRENGTH[type]||!(budget>0))return null;const full=buildSteps(type),F=paceF(type),mins=st=>stepsRaw(st,type)*F;
  if(mins(full)<=budget)return{type,steps:full,min:Math.max(5,Math.round(mins(full))),full:true,drop:[],one:[],cardio:p.cardio||0};
@@ -1649,9 +1659,12 @@ function confirmBox(title,text,yesLabel,act,arg,danger){sheet(`<h2>${esc(title)}
    und iOS startet sie nicht wieder – deshalb die Stimme nur „anwärmen“, wenn Ansagen wirklich an sind. */
 function mixAudio(){try{const a=navigator.audioSession;if(a&&a.type!=='ambient')a.type='ambient'}catch(e){}}
 mixAudio();
-function prime(){mixAudio();if(!primed){primed=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}}if(!sprimed&&D.set&&D.set.voice&&!(D.A&&D.A.mute)){sprimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
+function prime(){mixAudio();if(!primed){primed=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}}if(!sprimed&&D.set&&voiceOn()&&!(D.A&&D.A.mute)){sprimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
 function beep(n){if(!D.set.sound)return;mixAudio();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();for(let i=0;i<(n||1);i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.28;o.frequency.value=i===(n||1)-1?988:784;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.25)}}catch(e){}}
-function say(t){if(!D.set.voice||!t||(D.A&&D.A.mute))return;mixAudio();try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;s.cancel();s.speak(u)}catch(e){}}
+/* SAYU hält die laufende Ansage fest: Safari räumt sie sonst manchmal mitten im Satz weg. resume(): nach einem Anruf bleibt die Stimme sonst hängen */
+let SAYU=null;
+function sv(t){mixAudio();try{const s=window.speechSynthesis;if(!s)return;sprimed=true;const u=SAYU=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1;if(s.speaking||s.pending)s.cancel();if(s.paused)s.resume();s.speak(u)}catch(e){}}
+function say(t){if(!t||!voiceOn()||(D.A&&D.A.mute))return;sv(t)}
 async function wake(on){try{if(on){if(!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');if(WL&&WL.addEventListener)WL.addEventListener('release',()=>{WL=null})}}else if(WL){const w=WL;WL=null;await w.release()}}catch(e){WL=null}}
 /* Nach mehr als 15 Minuten im Hintergrund: wieder „Heute“, ganz oben – dort steht das Training (nicht mitten im Training) */
 let hidAt=0;
@@ -1695,7 +1708,7 @@ function a3mount(){const host=document.querySelector('.a3host');if(!host){if(V3.
  if(!V3.el)a3build();const ex=host.dataset.ex;if(V3.ex!==ex){V3.ex=ex;const c=A3E.info(ex).cam;V3.yaw=c.yaw;V3.pitch=c.pitch;V3.gy=null;V3.t=0;V3.spin=ex==='heat'&&!RM;V3.play=!RM}
  V3.pal=a3pal();V3.name=host.dataset.name;host.appendChild(V3.el);a3sync();if(!V3.raf){V3.last=0;V3.raf=requestAnimationFrame(a3loop)}}
 function a3loop(now){V3.raf=0;if(!V3.el||!V3.el.isConnected)return;const dt=Math.min(.1,Math.max(0,(now-(V3.last||now))/1000));V3.last=now;
- if(V3.play)V3.t+=dt*(V3.slow?.5:1);if(V3.spin&&!V3.drag)V3.yaw+=dt*14;
+ const hf=hcFig();if(hf!=null&&!RM)V3.t=hf;else if(V3.play)V3.t+=dt*(V3.slow?.5:1);if(V3.spin&&!V3.drag)V3.yaw+=dt*14;
  if(V3.gy!=null){const d=((V3.gy-V3.yaw)%360+540)%360-180;V3.yaw+=d*Math.min(1,dt*6);V3.pitch+=(V3.gp-V3.pitch)*Math.min(1,dt*6);if(Math.abs(d)<.2&&Math.abs(V3.gp-V3.pitch)<.2)V3.gy=null}
  if(now-V3.drawn>30){V3.drawn=now;a3draw()}V3.raf=requestAnimationFrame(a3loop)}
 function a3view(v){const X=A3E.info(V3.ex);if(!X)return;if(v==='spin'){V3.spin=!V3.spin;V3.gy=null}else{V3.spin=false;V3.gy=v==='front'?X.front+12:X.front+90;V3.gp=v==='side'?8:10}a3sync()}
@@ -1751,12 +1764,14 @@ function initCur(){const A=D.A,s=A.steps[A.i];A.timer=null;if(!s){A.cur=null;ret
  else if(s.k==='cardio'){c.done=false}
  else if(s.k==='stretch'){c.part=0}
  A.cur=c}
-function announce(){const A=D.A;if(!A||!D.set.voice)return;const s=A.steps[A.i],c=A.cur;if(!s||!c)return;if(['warm','set','carry'].includes(s.k)&&gwNeed(s.ex)){say('Kurze Frage, bevor es losgeht. Bitte schau aufs Display.');return}const e=EX[s.ex];
+function announce(){const A=D.A;if(!A||!voiceOn())return;if(homeOn()){if(A.steps[A.i]&&A.cur)homeSay();return}const s=A.steps[A.i],c=A.cur;if(!s||!c)return;if(['warm','set','carry'].includes(s.k)&&gwNeed(s.ex)){say('Kurze Frage, bevor es losgeht. Bitte schau aufs Display.');return}const e=EX[s.ex];
  if(s.k==='set')say(e.name+'. Satz '+s.n+' von '+s.of+'. '+(hasW(s.ex)&&c.w>0?fmt(c.w,2).replace(',',' Komma ')+' Kilo, ':'')+c.reps+' Wiederholungen'+(e.uni?' je Seite.':'.'));
  else if(s.k==='hold')say(e.name+'. '+secT(c.tsec)+'.');else if(s.k==='carry')say(e.name+'. '+secT(c.tsec)+'.');else if(s.k==='bal')say('Zum Schluss: Einbeinstand. Erst links.');else if(s.k==='cardio')say((s.fin?'Ausdauer-Abschluss, ':'Aufwärmen, ')+s.min+' Minuten.');else if(s.k==='stretch')say('Zum Schluss: fünf Minuten Dehnen.');else if(s.k==='warm')say('Aufwärmsatz: '+e.name+'.')}
-function startSession(type,feel,bpv,qmin){prime();const q=qmin?quickSteps(type,qmin):null,steps=q&&!q.full?q.steps:buildSteps(type);if(!steps.length)return;
+function startSession(type,feel,bpv,qmin,pt){prime();const q=qmin?quickSteps(type,qmin):null,steps=q&&!q.full?q.steps:buildSteps(type);if(!steps.length)return;
  FORM.type=null;D.A={id:uid(),type,date:today(),start:Date.now(),studio:EQ().id,steps,i:0,logs:[],weak:feel==='weak',recs:{},adj:{},base:{},est:stepsRaw(steps,type),quick:q&&!q.full?q.min:null,drink:Date.now(),drinkNow:false,touch:Date.now(),stage:type==='BP'?D.wsStage:null,bpBefore:bpv||null,cur:null,rest:null,timer:null,anim:{},les:lessons().filter(l=>l.open).map(l=>l.id)};
+ if(pt&&pt!=='solo'&&D.set.partner&&STRENGTH[type])D.A.pt={name:D.set.partner,mode:pt,logs:[]};
  initCur();save();wake(true);SHEET=null;V={tab:'training',view:null,arg:null};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}announce()}
+function startGo(t,feel,bpv,q){const pt=FORM.pt;FORM.hpre=null;FORM.hgo=null;startSession(t,feel,bpv,q,pt);FORM.qmin=null;FORM.pt='solo'}
 /* Trinken: etwa alle 15 Minuten, immer beim Übungswechsel (da ist ohnehin eine Pause) – nach ACSM 2007 */
 const DRINK_EVERY=15;
 const drinkOn=()=>D.set.drink!==false;
@@ -1764,10 +1779,10 @@ function drinkDue(A){if(!drinkOn()||!A)return false;const prev=A.steps[A.i-1],cu
  if(cur.ex&&cur.ex===prev.ex&&prev.k!=='cardio')return false;return Date.now()-(A.drink||A.start)>=DRINK_EVERY*60000}
 function advance(rest){const A=D.A;A.i++;A.timer=null;A.touch=Date.now();A.drinkNow=false;A.laterNote=null;if(A.i>=A.steps.length){finishNow();return}if(A.steps[A.i].k==='stretch')rest=0;
  if(drinkDue(A)){A.drinkNow=true;A.drink=Date.now();A.drinks=(A.drinks||0)+1}
- initCur();A.rest=rest>0?{until:Date.now()+rest*1000,total:rest,tip:REST_TIPS[Math.floor(Math.random()*REST_TIPS.length)]}:null;save();render();try{window.scrollTo(0,0)}catch(e){}if(!A.rest)announce();else if(A.drinkNow)say('Zeit für ein paar Schlucke Wasser.')}
-function finishNow(endTs){const A=D.A;if(!A)return;setTimeout(()=>autoSafe(true),400);const les=A.les||[];const r=finishSession(endTs);wake(false);
+ initCur();A.rest=rest>0?{until:Date.now()+rest*1000,total:rest,tip:(L=>L[Math.floor(Math.random()*L.length)])(homeOn()?REST_TIPS.filter(x=>!/Gerät/.test(x)):REST_TIPS)}:null;save();render();try{window.scrollTo(0,0)}catch(e){}if(!A.rest)announce();else if(homeOn())homeRestSay();else if(A.drinkNow)say('Zeit für ein paar Schlucke Wasser.')}
+function finishNow(endTs){const A=D.A;if(!A)return;const hv=homeOn()&&voiceOn()&&!A.mute,hw=homeDuo()?'ihr beiden':prof().name||'';setTimeout(()=>autoSafe(true),400);const les=A.les||[];const r=finishSession(endTs);wake(false);
  if(!r){V={tab:'training',view:null,arg:null};SHEET=null;render();toast('Noch kein Satz eingetragen – nichts gespeichert.');return}
- const now=lessons().filter(l=>l.open).map(l=>l.id);SUM={sid:r.s.id,badges:r.badges,les:now.filter(id=>!les.includes(id))};updateBadge();SHEET=null;V={tab:'training',view:'summary',arg:r.s.id};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}beep(3);say('Training geschafft. Super gemacht!');party('konfetti')}
+ const now=lessons().filter(l=>l.open).map(l=>l.id);SUM={sid:r.s.id,badges:r.badges,les:now.filter(id=>!les.includes(id))};updateBadge();SHEET=null;V={tab:'training',view:'summary',arg:r.s.id};HIST=[];render();try{window.scrollTo(0,0)}catch(e){}beep(3);if(hv)sv('Training geschafft. Super gemacht'+(hw?', '+hw:'')+'!');else say('Training geschafft. Super gemacht!');party('konfetti')}
 function recCheck(ex){const A=D.A,prev=bestBefore(ex,A.id),logs=A.logs.filter(l=>l.ex===ex&&!l.warm&&!l.skip);if(prev==null||!logs.length){delete A.recs[ex];return false}
  let best=null,bl=null;for(const l of logs){const v=score(ex,l);if(v!=null&&(best==null||v>best+1e-9)){best=v;bl=l}}
  if(best!=null&&best>prev+1e-6){A.recs[ex]={w:bl.w,reps:bl.reps,sec:bl.sec};return bl===logs[logs.length-1]}delete A.recs[ex];return false}
@@ -1779,17 +1794,17 @@ function logSet(){const A=D.A,s=A.steps[A.i],c=A.cur;if(!s||!c)return;if(c.rir==
  const nx=A.steps[A.i+1];A.adj[s.ex]=Object.assign({},A.adj[s.ex]||{},{done:true});
  if(nx&&nx.ex===s.ex&&nx.k==='set'){const ad=adaptNext(s.ex,l,rirT(s.ex,nx.n-1,nx.of),t.probe&&s.n===1);
   if(ad){A.adj[s.ex].w=ad.w;A.adj[s.ex].reps=ad.reps;A.hint=t.probe?'Danke! Die App hat dein Gewicht angepasst: nächster Satz mit '+kgT(ad.w)+'.':ad.w>(l.w||0)?'Das war leicht – nächster Satz mit '+kgT(ad.w)+'.':'Das war sehr schwer – nächster Satz mit '+kgT(ad.w)+'.'}
-  else{A.adj[s.ex].w=l.w;if(A.adj[s.ex].reps==null)A.adj[s.ex].reps=t.reps}}
+  else{A.adj[s.ex].w=l.w;const hn=homeOn()?homeNext(s.ex,l):null;if(hn){A.adj[s.ex].reps=hn.reps;A.hint=hn.hint}else if(A.adj[s.ex].reps==null)A.adj[s.ex].reps=t.reps}}
  A.canEdit=true;advance(nx&&nx.ex===s.ex?restFor(A.type):(nx?60:0))}
 function logHold(){const A=D.A,s=A.steps[A.i],c=A.cur;if(c.sec==null)return;if(!c.rate){toast('Bitte kurz einschätzen, wie es war.');return}
  const l={i:A.i,ex:s.ex,sec:c.sec,tsec:c.tsec,rate:c.rate,ts:Date.now(),set:s.n};if(s.k==='carry')l.w=c.w;A.logs.push(l);
  const isRec=recCheck(s.ex);A.recNote=isRec?recText(s.ex,A.recs[s.ex]):null;A.hint=null;A.canEdit=false;
- const nx=A.steps[A.i+1];if(nx&&nx.ex===s.ex){A.adj[s.ex]=Object.assign({},A.adj[s.ex]||{},{done:true,sec:c.tsec});if(s.k==='carry')A.adj[s.ex].w=c.w}
+ const nx=A.steps[A.i+1];if(nx&&nx.ex===s.ex){A.adj[s.ex]=Object.assign({},A.adj[s.ex]||{},{done:true,sec:c.tsec});if(s.k==='carry')A.adj[s.ex].w=c.w;if(homeOn()&&s.k==='hold'){const n=c.rate==='easy'?Math.min(EX[s.ex].hi,c.tsec+10):c.rate==='hard'?Math.max(15,c.tsec-10):c.tsec;if(n!==c.tsec){A.adj[s.ex].sec=n;A.hint=n>c.tsec?`Das war leicht – im nächsten Satz ${secT(n)}.`:`Das war schwer – im nächsten Satz reichen ${secT(n)}.`}}}
  if(s.bp&&nx)A.hint='Setz dich hin und atme ruhig. Gleich kommt Runde '+nx.n+' von 4.';
  advance(nx?(s.bp?120:nx.ex===s.ex?60:45):0)}
 function skipEx(){const A=D.A,s=A.steps[A.i];let j=A.i;while(j<A.steps.length&&A.steps[j].ex===s.ex)j++;A.i=j-1;A.recNote=null;A.hint=null;advance(0)}
 function altOptions(ex){const set=new Set([...(EX[ex].alt||[]),...Object.keys(EX).filter(k=>(EX[k].alt||[]).includes(ex))]);set.delete(ex);
- return[...set].filter(k=>{const e=EX[k];return e&&!(e.kind==='mach'&&!EQ().mach[e.mach])})}
+ return[...set].filter(k=>{const e=EX[k];if(homeOn()&&!HX.includes(k))return false;return e&&!(e.kind==='mach'&&!EQ().mach[e.mach])})}
 function swapNow(nex,forever){const A=D.A,s=A.steps[A.i],old=s.ex,ne=EX[nex],kind=ne.kind==='hold'?'hold':ne.kind==='carry'?'carry':'set',wt=['mach','db1','db2'].includes(ne.kind);
  if(forever){const slot=slotsFor(A.type).find(sl=>slotEx(sl)===old);if(slot)D.swap[slot]=nex===slot?undefined:nex;if(slot&&nex===slot)delete D.swap[slot]}
  const rest=[];for(let j=A.i;j<A.steps.length;j++){const x=A.steps[j];if(x.ex!==old){rest.push(x);continue}if(x.k==='warm'){if(wt)rest.push({k:'warm',ex:nex});continue}rest.push(Object.assign({},x,{ex:nex,k:kind}))}
@@ -1801,9 +1816,9 @@ const a3top=(ex,on)=>on&&exHist(ex).length<3?a3host(ex):'';
 function exInfo(ex,noFig){const A=D.A,e=EX[ex],n=exHist(ex).length,first=!A||A.steps.findIndex(x=>x.ex===ex)===A.i,show=(A&&A.anim&&A.anim[ex])||(n<3&&first),note=mem(ex).note;
  let h=`<p class="sub">${esc(e.muscles)}${e.why?'. '+esc(e.why):''}</p>`;
  h+=noFig?'':show?a3host(ex):`<button class="btn ghost" data-act="anim" data-arg="${ex}">▶︎ So geht's – Animation zeigen</button>`;
- h+=`<ul class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`+exIntl(ex);
+ if(homeOn())h+=`<p class="hset"><b>So stehst du richtig:</b> ${esc(e.setup)}</p>`;h+=`<ul class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`+exIntl(ex);
  if(e.knee&&kneeEaseOn())h+=`<p class="note">🦵 Knie-Schonung: nur bis etwa 90° beugen und ruhig etwas leichter als sonst. Schmerz heißt: aufhören.</p>`;else if(easedAches().length&&!e.knee)h+=`<p class="note">🩹 Schonung aktiv: nur so weit bewegen, wie es schmerzfrei geht.</p>`;else if(prof().joints&&prof().joints.knee&&e.knee)h+=`<p class="note">Wegen deiner Knie: nur so tief gehen, wie es sich gut anfühlt. Schmerz im Knie heißt: aufhören und die Übung überspringen.</p>`;
- h+=`<details class="more" ${n===0?'open':''}><summary>Einstellen und häufige Fehler</summary><p>${esc(e.setup)}</p><p><b>Häufige Fehler</b></p><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.harder?`<p>${esc(e.harder)}</p>`:''}</details>`;
+ const hm=homeOn();h+=`<details class="more" ${n===0?'open':''}><summary>${hm?'Häufige Fehler':'Einstellen und häufige Fehler'}</summary>${hm?'':`<p>${esc(e.setup)}</p><p><b>Häufige Fehler</b></p>`}<ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.harder?`<p>${esc(e.harder)}</p>`:''}</details>`;
  if(note&&!msetOf(ex))h+=`<p class="note">⚙︎ Deine Einstellung: <b>${esc(note)}</b> <button class="link" data-act="note" data-arg="${ex}">ändern</button></p>`;
  return h}
 function stepper(act,val,label,unit){return`<div class="stp"><span class="lab">${esc(label)}</span><div class="ctl"><button class="sb" data-act="${act}-" aria-label="${esc(label)} weniger">−</button><button class="val" data-act="${act}-edit">${esc(val)}${unit?`<small>${esc(unit)}</small>`:''}</button><button class="sb" data-act="${act}+" aria-label="${esc(label)} mehr">+</button></div></div>`}
@@ -1812,41 +1827,43 @@ function rateBox(T,dock){const c=D.A.cur;if(simpleRating())return`<p class="q">W
  return`${dock?'':rateTip()}<p class="q">${dock?'Wie viele wären noch gegangen?':'Reserve: Wie viele saubere Wiederholungen wären noch gegangen?'}</p><div class="rate6">${[0,1,2,3,4,5].map(v=>`<button data-act="rate" data-arg="${v}" class="${v===T||(T>=3&&v===2)?'tg':''}" aria-pressed="${c.rir===v}">${v===5?'5+':v}</button>`).join('')}</div>${dock?'':'<p class="sub tiny">Ziel ist markiert. 0 = keine einzige mehr.</p>'}`}
 function viewSession(){const A=D.A,s=A.steps[A.i];if(!s){return'<p>…</p>'}const p=PLANS[A.type],exs=[];A.steps.forEach(x=>{if(x.k!=='cardio'&&x.k!=='bal'&&x.k!=='stretch'&&!exs.includes(x.ex))exs.push(x.ex)});
  const pos=exs.indexOf(s.ex),lab=s.k==='cardio'?(s.fin?'Ausdauer-Abschluss':'Aufwärmen'):s.k==='bal'||s.k==='stretch'?'Zum Schluss':A.type==='BP'?'Runde '+s.n+' von 4':'Übung '+(pos+1)+' von '+exs.length,pct=Math.round(100*A.i/A.steps.length);
- let h=`<div class="stop"><div class="prog"><span style="width:${pct}%"></span></div><div class="srow"><b>${esc(A.type==='BP'?p.short:p.name)}</b><span class="sub">${esc(lab)}</span>${D.set.voice?`<button class="mute" data-act="s-mute" aria-pressed="${!!A.mute}" aria-label="${A.mute?'Ansagen wieder einschalten':'Ansagen für dieses Training aus'}">${A.mute?'🔇':'🔊'}</button>`:''}<button class="link" data-act="s-menu">Beenden</button></div></div>`;
+ let h=`<div class="stop"><div class="prog"><span style="width:${pct}%"></span></div><div class="srow"><b>${esc(A.type==='BP'||p.home?p.short:p.name)}</b><span class="sub">${esc(lab)}</span>${voiceOn()?`<button class="mute" data-act="s-mute" aria-pressed="${!!A.mute}" aria-label="${A.mute?'Ansagen wieder einschalten':'Ansagen für dieses Training aus'}">${A.mute?'🔇':'🔊'}</button>`:''}<button class="link" data-act="s-menu">Beenden</button></div></div>`;
  h+=ptBox(A,false);
  if(A.drinkNow&&!A.rest)h+=`<p class="drink">💧 Erst ein paar Schlucke Wasser – dann weiter.</p>`;
  if(A.laterNote)h+=`<p class="note">↪︎ ${esc(A.laterNote)}</p>`;else if(s.later&&A.steps.findIndex((x,j)=>j>=A.i&&x.ex===s.ex)===A.i&&(A.steps[A.i-1]||{}).ex!==s.ex)h+=`<p class="note">↩︎ Zurück zu ${esc((EX[s.ex]||{}).name||'')} – ist das Gerät jetzt frei? Noch besetzt? Unten „Gerät besetzt? Später machen“ tippen.</p>`;
- if(A.weak&&A.i<2)h+=`<p class="note">Heute zählt Mitmachen. Nimm ruhig etwas weniger Gewicht – die App senkt deshalb später nichts.</p>`;
+ if(A.weak&&A.i<2)h+=`<p class="note">Heute zählt Mitmachen. ${p.home?'Mach ruhig weniger Wiederholungen und längere Pausen.':'Nimm ruhig etwas weniger Gewicht – die App senkt deshalb später nichts.'}</p>`;
  const e=EX[s.ex]||{},c=A.cur;
  if(s.k==='cardio'){const left=A.timer?s.min*60-(Date.now()-A.timer.start)/1000:s.min*60;
-  h+=`<div class="card"><h2>${s.fin?'Ausdauer-Abschluss':'Aufwärmen'} · ${s.min} Minuten</h2><p>${s.fin?'Für dein Ziel: zügig auf Rad, Crosstrainer oder Laufband – leicht außer Atem, aber du kannst noch in kurzen Sätzen sprechen.':s.home?'Auf der Stelle gehen, die Arme locker mitschwingen. Ruhig ein paar Mal die Schultern kreisen lassen.':'Laufband, Fahrrad oder Crosstrainer – ganz locker. Du solltest dich dabei noch unterhalten können.'}</p>`;
-  h+=A.timer?`<div class="timer" id="tmr">${mmss(left)}</div><button class="btn pri" data-act="c-done">Fertig – weiter</button>`:`<button class="btn pri" data-act="t-start">Timer starten</button><button class="btn sec" data-act="c-done">${s.fin?'Schon erledigt – weiter':'Schon aufgewärmt – weiter'}</button>`;return h+'</div>'}
+  h+=`<div class="card"><h2>${s.fin?'Ausdauer-Abschluss':'Aufwärmen'} · ${s.min} Minuten</h2><p>${s.fin?'Für dein Ziel: zügig auf Rad, Crosstrainer oder Laufband – leicht außer Atem, aber du kannst noch in kurzen Sätzen sprechen.':s.home?`<span id="hwm">${esc(homeWarm(A.timer?(Date.now()-A.timer.start)/1000:0)[1])}</span>`:'Laufband, Fahrrad oder Crosstrainer – ganz locker. Du solltest dich dabei noch unterhalten können.'}</p>`;
+  h+=A.timer?`<div class="timer" id="tmr">${mmss(left)}</div><button class="btn pri" data-act="c-done">Fertig – weiter</button>`:`<button class="btn pri" data-act="t-start">${s.home?'▶︎ Aufwärmen starten':'Timer starten'}</button><button class="btn sec" data-act="c-done">${s.fin?'Schon erledigt – weiter':'Schon aufgewärmt – weiter'}</button>`;return h+'</div>'}
  if(['warm','set','carry'].includes(s.k)&&gwNeed(s.ex))return h+gwCard(s);
  if(s.k==='warm'){const F=a3top(s.ex,true);h+=`<div class="card"><h2>${esc(e.name)}</h2>${F?'<div class="figtop">'+F+'</div>':''}${msetBox(s.ex)}<div class="setno">Aufwärmsatz</div><div class="target"><div class="big">${c.w>0?esc(kgX(s.ex,c.w))+' · ':''}10 lockere Wiederholungen</div>${gwNote(s.ex,c.w)}<div class="sub">Etwa die Hälfte des Trainingsgewichts. Zum Eingewöhnen und um die Bewegung zu lernen – zählt nicht als Satz.</div></div>${exInfo(s.ex,!!F)}${hasW(s.ex)?stepper('w',c.w>0?fmt(c.w,2):'0',e.kind==='db2'?'Gewicht je Hand':'Gewicht','kg'):''}<button class="btn pri" data-act="warm-done">Erledigt</button>${laterInfo()?'<div class="links"><button class="link" data-act="s-later">Gerät besetzt? Später machen</button></div>':''}</div>`;return h}
  if(s.k==='set'){const t=target(s),T=rirT(s.ex,s.n-1,s.of),done=A.logs.filter(l=>l.ex===s.ex&&!l.warm&&!l.skip),hiE=t.hiE||e.hi;
-  const fst=A.steps.findIndex(x=>x.ex===s.ex)===A.i,F=a3top(s.ex,fst);h+=`<div class="card"><h2>${esc(e.name)}</h2>${F?'<div class="figtop">'+F+'</div>':''}${msetBox(s.ex)}<div class="setno">Satz ${s.n} von ${s.of}${e.uni?' · jede Seite':''}</div>`;
+  const fst=A.steps.findIndex(x=>x.ex===s.ex)===A.i,F=homeOn()?a3host(s.ex):a3top(s.ex,fst);h+=`<div class="card"><h2>${esc(e.name)}</h2>${F?'<div class="figtop">'+F+'</div>':''}${msetBox(s.ex)}<div class="setno">Satz ${s.n} von ${s.of}${e.uni?' · jede Seite':''}</div>`;
   h+=`<div class="target"><div class="big">${hasW(s.ex)?esc(kgX(s.ex,c.w))+' · ':''}${c.reps} Wiederholungen${e.uni?' je Seite':''}</div>${hasW(s.ex)?gwNote(s.ex,c.w):''}<div class="sub">${simpleRating()?'Etwa so viele. Wird es vorher richtig schwer, hör früher auf – es sollen noch 2 bis 3 gehen. Ist es leicht, mach ruhig ein paar mehr.':'Ziel: '+esc(rirText(T))+'. Bereich '+e.lo+'–'+(hiE>e.hi?hiE+' (diesmal etwas mehr, weil der nächste Hantelsprung groß ist)':e.hi)+'.'}</div>`;
   if(s.n===1){if(t.probe)h+=`<p class="tip">Erstes Mal: Das ist ein vorsichtiges Startgewicht. Fühlt es sich viel zu leicht oder zu schwer an, ändere es mit + und −. Nach dem ersten Satz stellt die App es genauer ein.</p>`;
    else if(t.reason==='up')h+=`<p class="tip up">Mehr Gewicht als letztes Mal – du hast den Bereich geschafft! 💪</p>`;else if(t.reason==='down')h+=`<p class="tip">Etwas leichter als letztes Mal, damit es sauber klappt.</p>`;else if(t.reason==='ease')h+=`<p class="tip">Letztes Mal war es schwer – heute ${t.lastReps&&t.reps<Math.min(...t.lastReps)?'ein paar Wiederholungen weniger':'nicht mehr als da'}. So bleibt etwas Reserve.</p>`;else if(t.reason==='break')h+=`<p class="tip">Nach der Pause steigst du etwas leichter wieder ein.</p>`;else if(t.reason==='race'){const I=raceInfo();h+=`<p class="tip">🏁 ${I?esc(raceName(I))+' in '+I.d+' Tagen':'Wettkampf bald'}: Das Gewicht bleibt gleich – nicht bis an die Grenze gehen.</p>`}
    if(t.first&&hasW(s.ex))h+=gwLink(s.ex);
    if(t.lastReps&&t.lastReps.length)h+=`<p class="sub tiny">Letztes Mal: ${hasW(s.ex)?esc(kgT(t.lastW))+' × ':''}${t.lastReps.join(' und ')}</p>`;if(t.first&&e.first)h+=`<p class="sub tiny">${esc(e.first)}</p>`}
-  if(t.harder)h+=`<p class="sub tiny">${esc(e.harder||'')}</p>`;h+='</div>';
+  if(t.harder)h+=`<p class="sub tiny">${esc(e.harder||'')}</p>`;h+=hvAgain()+'</div>';
   h+=fst||(A.anim&&A.anim[s.ex])?exInfo(s.ex,!!F):`<button class="btn ghost" data-act="anim" data-arg="${s.ex}">▶︎ So geht's – Animation und Tipps</button>`;
   if(done.length)h+=`<ul class="done">${done.map(l=>`<li>Satz ${l.set||''}: ${l.w!=null&&hasW(s.ex)?esc(kgT(l.w))+' × ':''}${l.reps}${l.rir!=null&&!simpleRating()?' · Reserve '+(l.rir>=5?'5+':l.rir):''}</li>`).join('')}</ul>`;
   if(hasW(s.ex))h+=stepper('w',c.w>0?fmt(c.w,2):'0',e.kind==='db2'?'Gewicht je Hand':'Gewicht','kg');
   h+=rateTip()+`<p class="breath">🫁 ${esc(e.breath)}</p>`;
   h+=`<div class="links">${laterInfo()?'<button class="link" data-act="s-later">Gerät besetzt? Später machen</button>':''}<button class="link" data-act="s-swap">Übung tauschen</button><button class="link" data-act="s-skip">Übung überspringen</button></div></div>`;
   /* Nach dem Satz sofort eintragen: Wiederholungen, Einschätzung und „Satz fertig“ stehen fest unten – ohne Scrollen */
+  {const hd=homeOn()?homeDock():'';if(hd)return h+hd}
   h+=`<div class="sdock" id="sdock"><div class="sdh">${hasW(s.ex)?`<button class="sdw" data-act="w-edit" aria-label="Gewicht ändern"><b>${esc(kgX(s.ex,c.w))}</b><small>ändern</small></button>`:`<b>${esc(e.name)}</b>`}<span>Satz ${s.n} von ${s.of}</span></div>${stepper('r',String(c.reps),e.uni?'Wdh. je Seite':'Wdh.','')}${rateBox(T,true)}<button class="btn pri" data-act="log" ${c.rir==null?'aria-disabled="true"':''}>Satz fertig</button></div>`;return h}
  if(s.k==='hold'||s.k==='carry'){const el=A.timer?(Date.now()-A.timer.start)/1000:0;
   h+=`<div class="card"><h2>${esc(e.name)}</h2>${msetBox(s.ex)}<div class="setno">${s.bp?'Runde '+s.n+' von 4':'Satz '+s.n+' von '+s.of}</div>${exInfo(s.ex)}`;
   if(s.bp){const st=A.stage||D.wsStage;h+=`<div class="target"><div class="big">2 Minuten halten</div><div class="sub">${esc(WS_STAGES[st])}. Die letzten 30 Sekunden sollen richtig anstrengend sein. Danach 2 Minuten hinsetzen.</div>${A.timer?'':`<div class="chips small"><button class="chip" data-act="stage" data-arg="-1">Etwas höher (leichter)</button><button class="chip" data-act="stage" data-arg="1">Etwas tiefer (schwerer)</button></div>`}</div>`}
   else h+=`<div class="target"><div class="big">${s.k==='carry'?esc(kgT(c.w))+' je Hand · ':''}${esc(secT(c.tsec))}</div><div class="sub">${s.k==='carry'?'Ruhig gehen, Schultern hinten-unten.':'Ruhig weiteratmen.'}</div></div>`;
+  if(homeOn())return h+hvAgain()+'<div class="links"><button class="link" data-act="s-skip">Übung überspringen</button></div></div>'+homeDock();
   if(A.timer)h+=`<div class="timer" id="tmr">${mmss(el)}</div><p class="sub center">Ziel ${mmss(c.tsec)} · <b>${esc(e.breath)}</b></p><button class="btn pri" data-act="h-stop">Stopp</button>`;
   else if(c.sec==null){if(s.k==='carry')h+=stepper('w',fmt(c.w,2),'Gewicht je Hand','kg');h+=`<button class="btn pri" data-act="t-start">Start – ${esc(secT(c.tsec))}</button><p class="breath">🫁 ${esc(e.breath)}</p>`}
   else h+=`<p class="center" id="hres">Geschafft: <b>${esc(secT(c.sec))}</b></p><div class="chips small center"><button class="chip" data-act="hsec" data-arg="-5">−5 Sek.</button><button class="chip" data-act="hsec" data-arg="5">+5 Sek.</button></div><p class="q">Wie war es?</p><div class="rate3">${[['easy','Leicht','hätte noch länger gekonnt'],['ok','Genau richtig','am Ende anstrengend'],['hard','Sehr schwer','gerade so oder abgebrochen']].map(([v,a,b])=>`<button data-act="hrate" data-arg="${v}" aria-pressed="${c.rate===v}">${a}<small>${b}</small></button>`).join('')}</div><button class="btn pri" data-act="h-log" ${c.rate?'':'aria-disabled="true"'}>Weiter</button>`;
   h+=`<div class="links">${s.bp?'':(laterInfo()?'<button class="link" data-act="s-later">Gerät besetzt? Später machen</button>':'')+'<button class="link" data-act="s-skip">Übung überspringen</button>'}</div></div>`;return h}
- if(s.k==='bal'){const el=A.timer?(Date.now()-A.timer.start)/1000:0;h+=`<div class="card"><h2>${esc(e.name)}</h2><div class="setno">Zum Schluss · je Bein 30 Sekunden</div>${exInfo(s.ex)}`;
+ if(s.k==='bal'){const el=A.timer?(Date.now()-A.timer.start)/1000:0;h+=`<div class="card"><h2>${esc(e.name)}</h2><div class="setno">Zum Schluss · je Bein 30 Sekunden</div>${exInfo(s.ex)}`;if(homeOn())return h+hvAgain()+'</div>'+homeDock();
   if(c.phase==='done')h+=`<p class="q">Hast du beide Seiten 30 Sekunden ohne Absetzen geschafft?</p><button class="btn pri" data-act="bal-ok" data-arg="1">Ja, beide geschafft</button><button class="btn sec" data-act="bal-ok" data-arg="0">Nicht ganz – nächstes Mal wieder</button>`;
   else h+=`<div class="target"><div class="big">${c.phase==='L'?'Linkes':'Rechtes'} Bein</div><div class="sub">Auf dem ${c.phase==='L'?'linken':'rechten'} Bein stehen, die Wand in Reichweite.</div></div>`+(A.timer?`<div class="timer" id="tmr">${mmss(30-el)}</div>`:`<button class="btn pri" data-act="t-start">Start ${c.phase==='L'?'links':'rechts'} – 30 Sekunden</button>`);
   return h+'</div>'}
@@ -1859,15 +1876,17 @@ function viewSession(){const A=D.A,s=A.steps[A.i];if(!s){return'<p>…</p>'}cons
 function renderRest(){const r=$('#rest'),A=D.A;if(!r)return;if(!A||!A.rest){r.hidden=true;r.innerHTML='';return}
  const s=A.steps[A.i],c=A.cur,e=EX[s.ex]||{},left=(A.rest.until-Date.now())/1000;let nx='';
  if(s.k==='set')nx=e.name+' · Satz '+s.n+' von '+s.of+' · '+(hasW(s.ex)?kgT(c.w)+' × ':'')+c.reps;else if(s.k==='hold'||s.k==='carry')nx=e.name+(s.bp?' · Runde '+s.n:'')+' · '+secT(c.tsec);else if(s.k==='bal')nx='Einbeinstand';else if(s.k==='stretch')nx='Dehnen · 5 Minuten';else if(s.k==='warm')nx='Aufwärmsatz '+e.name;else nx=e.name||'';if(['set','warm','carry'].includes(s.k)&&gwNeed(s.ex))nx=e.name;
- r.innerHTML=`<div class="restbox" role="dialog" aria-label="Pause"><p class="sub">Pause</p><div class="big" id="restT">${mmss(left)}</div>${A.recNote?`<div class="rec">🏆 Neuer Rekord! ${esc(A.recNote)}</div>`:''}${A.hint?`<p class="hint">${esc(A.hint)}</p>`:''}${ptBox(A,true)}<p class="next">Als Nächstes: <b>${esc(nx)}</b></p>${(()=>{const pv=A.steps[A.i-1],m=s.ex&&(!pv||pv.ex!==s.ex)?msetOf(s.ex):'';return m?`<p class="nset">⚙️ ${esc(m)}</p>`:''})()}<div class="row2"><button class="btn sec" data-act="rest+">+30 Sek.</button><button class="btn pri" data-act="rest-skip">Weiter</button></div>${A.canEdit?'<button class="link" data-act="edit-last">Letzten Satz korrigieren</button>':''}${D.set.voice?`<button class="link" data-act="s-mute">${A.mute?'🔊 Ansagen wieder an':'🔇 Ansagen für dieses Training aus'}</button>`:''}${A.drinkNow?'<p class="drink">💧 Trink jetzt ein paar Schlucke Wasser.</p>':`<p class="sub tiny center">${esc(A.rest.tip||'')}</p>`}</div>`;r.hidden=false}
+ r.innerHTML=`<div class="restbox" role="dialog" aria-label="Pause"><p class="sub">Pause</p><div class="big" id="restT">${mmss(left)}</div>${A.recNote?`<div class="rec">🏆 Neuer Rekord! ${esc(A.recNote)}</div>`:''}${A.hint?`<p class="hint">${esc(A.hint)}</p>`:''}${ptBox(A,true)}<p class="next">Als Nächstes: <b>${esc(nx)}</b></p>${(()=>{const pv=A.steps[A.i-1],m=s.ex&&(!pv||pv.ex!==s.ex)?msetOf(s.ex):'';return m?`<p class="nset">⚙️ ${esc(m)}</p>`:''})()}${homePrep()}<div class="row2"><button class="btn sec" data-act="rest+">+30 Sek.</button><button class="btn pri" data-act="rest-skip">Weiter</button></div>${A.canEdit?'<button class="link" data-act="edit-last">Letzten Satz korrigieren</button>':''}${voiceOn()?`<button class="link" data-act="s-mute">${A.mute?'🔊 Ansagen wieder an':'🔇 Ansagen für dieses Training aus'}</button>`:''}${A.drinkNow?'<p class="drink">💧 Trink jetzt ein paar Schlucke Wasser.</p>':`<p class="sub tiny center">${esc(A.rest.tip||'')}</p>`}</div>`;r.hidden=false}
 function tick(){const A=D.A;if(!A)return;const now=Date.now();
  if(A.rest){const left=Math.ceil((A.rest.until-now)/1000);if(left<=0){A.rest=null;save();beep(2);render();announce();return}const el=$('#restT');if(el)el.textContent=mmss(left);if(left===10&&!A.rest.w10){A.rest.w10=1;say('Noch zehn Sekunden.')}if($('#rest')&&$('#rest').hidden)renderRest();return}
  if(!A.timer)return;const s=A.steps[A.i],c=A.cur,el=(now-A.timer.start)/1000,box=$('#tmr');
- if(s.k==='hold'||s.k==='carry'){if(el>=c.tsec){c.sec=c.tsec;A.timer=null;save();beep(2);say('Geschafft.');render();const r=$('#hres');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center',behavior:'smooth'});return}if(box)box.textContent=mmss(el);const left=Math.ceil(c.tsec-el);if(left===10&&c.tsec>=30&&!A.timer.w10){A.timer.w10=1;say('Noch zehn Sekunden.')}if(s.bp&&left===60&&!A.timer.w60){A.timer.w60=1;say('Halbzeit. Ruhig weiteratmen.')}}
- else if(s.k==='cardio'){const left=s.min*60-el;if(left<=0){A.timer=null;save();beep(2);say('Aufwärmen geschafft.');advance(0);return}if(box)box.textContent=mmss(left)}
+ if(s.k==='set'){if(A.timer.cnt)hcTick(A,s,c,el);return}
+ if(homeLead(A,el,box))return;homeGoes(A);
+ if(s.k==='hold'||s.k==='carry'){if(el>=c.tsec){c.sec=c.tsec;A.timer=null;save();beep(2);say(homeOn()?((HV[s.ex]||{}).end||'Geschafft!')+' Wie war es?':'Geschafft.');render();const r=$('#hres');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center',behavior:'smooth'});return}if(box)box.textContent=mmss(el);const left=Math.ceil(c.tsec-el);if(left===10&&c.tsec>=30&&!A.timer.w10){A.timer.w10=1;say('Noch zehn Sekunden.')}if(homeOn()&&c.tsec>=30&&el>=c.tsec/2&&!A.timer.w50){A.timer.w50=1;say('Halbzeit. Ruhig weiteratmen.')}if(s.bp&&left===60&&!A.timer.w60){A.timer.w60=1;say('Halbzeit. Ruhig weiteratmen.')}}
+ else if(s.k==='cardio'){const left=s.min*60-el;if(left<=0){A.timer=null;save();beep(2);if(!homeOn())say('Aufwärmen geschafft.');advance(0);return}if(box)box.textContent=mmss(left);if(s.home&&homeOn()){const w=homeWarm(el);if(A.timer.w!==w[0]){A.timer.w=w[0];if(w[0]>0)say(w[1]);const b=$('#hwm');if(b)b.textContent=w[1]}}}
  else if(s.k==='stretch'){if(el>=STRETCH_TOTAL){A.timer=null;A.stretch={sec:STRETCH_TOTAL,full:true};save();beep(3);say('Dehnen geschafft. Super!');advance(0);return}const part=Math.floor(el/STRETCH_SEC);
-  if(part!==c.part){c.part=part;save();beep(1);say(part%2?'Andere Seite.':STRETCHES[Math.floor(part/2)].name+'.');render();return}if(box)box.textContent=mmss(STRETCH_SEC-(el%STRETCH_SEC));const b2=$('#tmr2');if(b2)b2.textContent='Du spürst: '+STRETCHES[Math.floor(part/2)].feel+' · noch '+mmss(STRETCH_TOTAL-el)+' insgesamt'}
- else if(s.k==='bal'){const left=30-el;if(left<=0){A.timer=null;c.phase=c.phase==='L'?'R':'done';save();beep(1);say(c.phase==='R'?'Jetzt das rechte Bein.':'Geschafft.');render();return}if(box)box.textContent=mmss(left)}}
+  if(part!==c.part){c.part=part;save();beep(1);{const X=STRETCHES[Math.floor(part/2)];say(part%2?'Andere Seite.':X.name+'.'+(homeOn()?' '+X.how:''))}render();return}if(box)box.textContent=mmss(STRETCH_SEC-(el%STRETCH_SEC));const b2=$('#tmr2');if(b2)b2.textContent='Du spürst: '+STRETCHES[Math.floor(part/2)].feel+' · noch '+mmss(STRETCH_TOTAL-el)+' insgesamt'}
+ else if(s.k==='bal'){const left=30-el;if(left<=0){A.timer=null;c.phase=c.phase==='L'?'R':'done';if(homeOn()&&c.phase==='R')A.timer={start:Date.now()+7000};save();beep(1);say(c.phase==='R'?(homeOn()?'Geschafft! Kurz absetzen. Gleich kommt das rechte Bein.':'Jetzt das rechte Bein.'):'Geschafft.');render();return}if(box)box.textContent=mmss(left)}}
 setInterval(()=>{try{tick()}catch(e){}},250);
 
 /* ---------- Zusammenfassung ---------- */
@@ -1926,10 +1945,10 @@ function viewHeute(){const p=prof(),t=today(),ws=weekStart(t),k=kraftIn(ws),m=mi
  if(!D.A&&!BB){const type=nextType(),mins=estMin(type),done=trainedOn(t);
   if(done)h+=`<div class="card ok"><h3>✓ Heute schon trainiert</h3><p class="sub">Stark! Heute zählt Erholung – ein Spaziergang ist perfekt.${nd?' Nächstes Training: '+esc(dLong(nd)):''}</p></div>`;
   else if(nd===t&&raceRest())h+=`<div class="card"><h3>🏁 Heute kein Krafttraining</h3><p class="sub">Dein Wettkampf ist gleich – Ausruhen ist jetzt das beste Training.</p><button class="link" data-act="pre" data-arg="${type}">Trotzdem trainieren (ohne Beine)</button></div>`;
-  else if(nd===t)h+=`<div class="card hi"><h3>${XMAS(t)?'🎄 Training? Nur wenn du magst':FREIDAY(t)?'🎆 Training? Nur wenn du magst':'Heute ist Trainingstag!'}</h3><p class="sub">${FREIDAY(t)?'Heute ist Training freiwillig, und viele Studios haben zu. Starte, wann immer du Lust hast. ':''}${esc(PLANS[type].name)} · etwa ${mins} Minuten${type==='H'?' · ohne Studio, ein Stuhl und eine Wand reichen':''}</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button><div class="lrow"><button class="link" data-act="quick">⏱️ Wenig Zeit?</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div></div>`;
-  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p>${nd&&FREIDAY(nd)?'<p class="sub">Feiertag – freiwillig. Viele Studios haben dann zu.</p>':''}<p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten${type==='H'?' · ohne Studio, ein Stuhl und eine Wand reichen':''}</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button><button class="link" data-act="quick">⏱️ Wenig Zeit? Kürzer trainieren</button></div>`}
+  else if(nd===t)h+=`<div class="card hi"><h3>${XMAS(t)?'🎄 Training? Nur wenn du magst':FREIDAY(t)?'🎆 Training? Nur wenn du magst':'Heute ist Trainingstag!'}</h3><p class="sub">${FREIDAY(t)?'Heute ist Training freiwillig, und viele Studios haben zu. Starte, wann immer du Lust hast. ':''}${esc(PLANS[type].name)} · etwa ${mins} Minuten${type==='H'?' · ohne Studio, nur mit dem, was da ist':''}</p><button class="btn pri big" data-act="pre" data-arg="${type}">${esc(PLANS[type].name)} starten</button>${type==='H'?'':homeLink()}<div class="lrow"><button class="link" data-act="quick">⏱️ Wenig Zeit?</button><button class="link" data-act="tab" data-arg="training">Andere Einheit wählen</button></div></div>`;
+  else h+=`<div class="card"><h3>Nächstes Training</h3><p>${nd?esc(dLong(nd))+(prof().time?', '+esc(prof().time)+' Uhr':''):'Lege unter Mehr › Mein Plan deine Trainingstage fest.'}</p>${nd&&FREIDAY(nd)?'<p class="sub">Feiertag – freiwillig. Viele Studios haben dann zu.</p>':''}<p class="sub">${esc(PLANS[type].name)} · etwa ${mins} Minuten${type==='H'?' · ohne Studio, nur mit dem, was da ist':''}</p><button class="btn sec" data-act="pre" data-arg="${type}">Jetzt trotzdem trainieren</button>${type==='H'?'':homeLink()}<button class="link" data-act="quick">⏱️ Wenig Zeit? Kürzer trainieren</button></div>`}
  const S=!!D.set.simple;h+=mkCard()+raceCard()+(S?'':tourCard()+qMoveCard()+monthCard()+foodDueCard())+kneeCard()+runDayCard()+medCards()+mplanCards()+(S?'':vaccCard()+sxCard())+fastCard()+(S?'':fchCard())+suppCard()+alcCard();
- if(!strengthCount()&&!D.A)h+=`<div class="card hi"><h3>Dein erstes Training</h3><ul class="cues"><li>Wasser, Handtuch und bequeme Schuhe mitnehmen.</li><li>${/body expert/i.test(EQ().name)?'Frag Jason, ob er dir beim ersten Mal Beinpresse, Brustpresse und Latzug einstellt.':'Frag beim ersten Mal einen Trainer, ob er dir die Geräte einstellt.'} Die Einstellung kannst du in der App notieren.</li><li>Die App führt dich durch alles: Übung für Übung, mit Animation.</li><li>Die ersten Male ganz bewusst leicht – du lernst erst die Bewegungen.</li></ul></div>`;
+ if(!strengthCount()&&!D.A)h+=`<div class="card hi"><h3>Dein erstes Training im Studio</h3><ul class="cues"><li>Wasser, Handtuch und bequeme Schuhe mitnehmen.</li><li>${/body expert/i.test(EQ().name)?'Frag Jason, ob er dir beim ersten Mal Beinpresse, Brustpresse und Latzug einstellt.':'Frag beim ersten Mal einen Trainer, ob er dir die Geräte einstellt.'} Die Einstellung kannst du in der App notieren.</li><li>Die App führt dich durch alles: Übung für Übung, mit Animation.</li><li>Die ersten Male ganz bewusst leicht – du lernst erst die Bewegungen.</li></ul></div>`;
  {const lw=addDays(ws,-7),lk=kraftIn(lw),lm=realMin(lw);if(!S&&wday(t)<=1&&firstTrain()&&firstTrain()<ws&&(lk||lm))h+=`<div class="card"><h3>Deine letzte Woche</h3><p>${lk} ${lk===1?'Krafttraining':'Krafttrainings'} · ${fmt(lm,0)} Minuten Bewegung${D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)?' · '+D.sessions.filter(x=>weekStart(x.date)===lw).reduce((n,x)=>n+((x.recs||[]).length),0)+' Rekorde 🏆':''}</p><p class="sub">${weekMet(lw)?'Wochenziel geschafft – weiter so! 💪':D.pause[lw]?'Pausenwoche – gut, dass du dich erholt hast.':'Neue Woche, neue Chance. Ein Training zählt schon.'}</p>${famButtons(lw)}</div>`}
  h+=`<div class="card week"><div class="rings">${ring(k,p.goalS||2,'Kraft','diese Woche','acc')}${goalKm()?ring(kmIn(ws,'jog'),goalKm(),'km','gelaufen','acc2'):ring(m,p.goalM||150,'Minuten','Bewegung','acc2')}${bpPlusOn()?ring(bpIn(ws),bpPhase().goal,'Wandsitzen','Blutdruck-Plus','acc3'):''}</div>`;
  if(kursIn(ws))h+=`<p class="sub tiny center">Kraft diese Woche: ${appIn(ws)}× App-Training + ${kursIn(ws)}× ${esc((D.set.kurs&&D.set.kurs.name)||'Kurs')}</p>`;
@@ -1968,7 +1987,7 @@ function viewTrainChoose(){const rec=nextType(),sel=FORM.type&&PLANS[FORM.type]&
  if(sel==='BP')h+=planRow('wallsit',null,'BP')+`<li class="sub">Dazwischen je 2 Minuten hinsetzen. ${esc(WS_STAGES[D.wsStage])}.</li>`;
  else{if(p.cardio)h+=`<li><div class="row static"><b>Aufwärmen</b><span class="sub">${p.cardio} Minuten ${p.home?'auf der Stelle gehen':'Laufband, Rad oder Crosstrainer'}</span></div></li>`;const seen=[];for(const sl of slotsFor(sel)){const ex=slotEx(sl);if(seen.includes(ex))continue;seen.push(ex);h+=planRow(ex,sl,sel)}if(p.balance)h+=planRow('balance',null,sel);if(stretchOn())h+=`<li><button class="row" data-act="sub" data-arg="dehnen"><b>Dehnen</b><span class="sub">5 Minuten zum Schluss · Waden, Oberschenkel, Hüfte, Po</span></button></li>`}
  h+=`</ul><p class="sub tiny">Tippe auf eine Übung, um die Animation und Erklärung zu sehen.</p></div>`;
- if(sel==='H')h+=`<p class="sub center">Für Tage, an denen das Studio nicht klappt. Du brauchst nur einen Stuhl und eine Wand.</p>`;
+ if(sel==='H')h+=`<div class="card"><h3>Das brauchst du</h3><ul class="hneed">${homeNeed(buildSteps('H')).map(([i,x])=>`<li><span>${i}</span>${esc(x)}</li>`).join('')}</ul></div>`;
  if(sel!=='BP'&&sel!=='H')h+=lenCard()+`<button class="btn ghost" data-act="sub" data-arg="swaps">Übungen tauschen</button>`;return h}
 
 /* ---------- Fortschritt ---------- */
@@ -2069,7 +2088,7 @@ function viewRemind(){const p=prof(),days=(p.days||[]).slice().sort(),hhmm=(p.ti
  h+=`<p class="sub tiny">Uhrzeit geändert? Den alten Termin im Kalender löschen und den neuen hier eintragen.</p></div><div class="card"><h3>Wiegen</h3><a class="btn sec" ${kalA(`waage-${DAYCODE[D.set.weighDay||0]}`)}>Jeden ${esc(WDL[D.set.weighDay||0])} um 8 Uhr erinnern</a></div>`;
  if(medsOn()&&D.set.meds.times)h+=`<div class="card"><h3>💊 ${esc(D.set.meds.name||'Tabletten')}</h3>${D.set.meds.slots.map(s=>D.set.meds.times[s]?`<a class="btn sec" ${kalA(`tabletten-${D.set.meds.times[s].replace(':','')}`)}>Täglich ${esc(D.set.meds.times[s])} Uhr erinnern</a>`:'').join('')}</div>`;
  if('setAppBadge' in navigator)h+=`<div class="card">${toggle('badge',D.set.badge,'Zahl am App-Symbol','Zeigt, wie viele Krafttrainings diese Woche noch offen sind. Dein iPhone fragt einmal nach Mitteilungen – die App schickt aber keine.')}</div>`;return h}
-function viewDisplay(){return`<div class="card">${toggle('simple',D.set.simple,'Einfache Startseite','Nur das Wichtigste: Training, Wochenstand, Eintragen und Post von Carl. Alles andere findest du unter Mehr.')}${toggle('voice',D.set.voice,'Sprachansagen','Sagt Gewicht, Wiederholungen und Pausen an – am besten mit Kopfhörern')}${D.set.voice?'<button class="link" data-act="voicetest">Probe hören</button><p class="sub">Hörst du dabei Musik auf dem Handy? Dann die Ansagen lieber aus: Die Stimme hält die Musik an. Der Signalton läuft über die Musik.</p>':''}${toggle('sound',D.set.sound,'Signalton','Kurzer Ton, wenn die Pause oder eine Halteübung vorbei ist')}${D.set.sound?'<button class="link" data-act="soundtest">Ton testen</button>':''}${toggle('drink',drinkOn(),'Trinkerinnerungen','Beim Training etwa alle 15 Minuten ein kurzer Hinweis – immer beim Übungswechsel')}${toggle('big',D.set.big,'Große Schrift','')}<h3>Farben</h3>${chipsSel('theme',[['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],D.set.theme||'auto')}<p class="sub tiny">Ist das iPhone stumm geschaltet, sind auch Ton und Ansagen stumm.</p></div>`}
+function viewDisplay(){return`<div class="card">${toggle('simple',D.set.simple,'Einfache Startseite','Nur das Wichtigste: Training, Wochenstand, Eintragen und Post von Carl. Alles andere findest du unter Mehr.')}${toggle('voice',D.set.voice,'Sprachansagen im Studio','Sagt Gewicht, Wiederholungen und Pausen an – am besten mit Kopfhörern')}${D.set.voice?'<button class="link" data-act="voicetest">Probe hören</button><p class="sub">Hörst du dabei Musik auf dem Handy? Dann die Ansagen lieber aus: Die Stimme hält die Musik an. Der Signalton läuft über die Musik.</p>':''}${toggle('voiceH',D.set.voiceH!==false,'Ansagen beim Training zuhause','Erklärt jede Übung, zählt mit und sagt die Pausen an')}${toggle('sound',D.set.sound,'Signalton','Kurzer Ton, wenn die Pause oder eine Halteübung vorbei ist')}${D.set.sound?'<button class="link" data-act="soundtest">Ton testen</button>':''}${toggle('drink',drinkOn(),'Trinkerinnerungen','Beim Training etwa alle 15 Minuten ein kurzer Hinweis – immer beim Übungswechsel')}${toggle('big',D.set.big,'Große Schrift','')}<h3>Farben</h3>${chipsSel('theme',[['auto','Wie iPhone'],['light','Hell'],['dark','Dunkel']],D.set.theme||'auto')}<p class="sub tiny">Ist das iPhone stumm geschaltet, sind auch Ton und Ansagen stumm.</p></div>`}
 function viewProfile(){const p=prof(),j=p.joints||{};return`<div class="card form"><label>Name<input id="pfname" value="${esc(p.name||'')}" autocomplete="off"></label><label>Trainingspartner (für „Bescheid geben“)<input id="pfpartner" value="${esc(D.set.partner||'')}" autocomplete="off"></label><label>Geburtsjahr<input id="pfby" inputmode="numeric" value="${esc(p.by||'')}"></label><label>Größe (cm, für den BMI)<input id="pfh" inputmode="numeric" value="${esc(p.h||'')}" placeholder="z. B. 168"></label><label>Geburtstag (TT.MM.)<input id="pfbday" inputmode="numeric" value="${p.bday?esc(p.bday.slice(3)+'.'+p.bday.slice(0,2)+'.'):''}" placeholder="TT.MM."></label><button class="btn pri" data-act="pf-save">Speichern</button></div>
  <div class="card"><h3>Mein Warum</h3><p class="sub tiny">Wofür willst du fit und stark bleiben? Steht oben auf deiner Startseite.</p><div class="chips">${WHY.map(w=>`<button class="chip" data-act="pfwhy" data-arg="${esc(w)}" aria-pressed="${(p.why||[]).includes(w)}">${esc(w)}</button>`).join('')}</div></div>
  <div class="card"><h3>Startgewichte für</h3>${chipsSel('pfsex',[['f','Frau'],['m','Mann']],p.sex||'f')}<h3>Lieblingsbewegung</h3>${chipsSel('pfout',Object.entries(OUTDOOR).filter(([k])=>k!=='pilates'&&k!=='zumba'),p.outdoor||'walk')}<h3>Erhöhter Blutdruck oder Blutdruck-Medikamente?</h3>${chipsSel('pfbp',[['ja','Ja'],['nein','Nein'],['?','Weiß nicht']],p.bp||'?')}<h3>Nimmst du Medikamente für …</h3>${medChips('pfmed',p.med)}<h3>Isst du Fisch?</h3>${chipsSel('pffish',[['ja','Ja'],['nein','Nein']],p.nofish?'nein':'ja')}<h3>Beschwerden</h3><div class="chips">${[['knee','Knie'],['back','Rücken'],['shoulder','Schulter']].map(([k,l])=>`<button class="chip" data-act="pfjoint" data-arg="${k}" aria-pressed="${!!j[k]}">${l}</button>`).join('')}</div><p class="sub tiny">Die App nimmt darauf Rücksicht: Sie wählt wenn nötig andere Übungen und fragt nach dem Training, wie es ging.</p></div>`}
@@ -2181,9 +2200,9 @@ browser:()=>{try{sessionStorage.setItem('lv-browser','1')}catch(e){}render()},
 /* Training starten */
 seltype:t=>{if(t==='B'&&!bUnlocked()){toast('Einheit B kommt nach '+UNLOCK_B+' Trainings dazu – erst die Grundübungen lernen.');return}FORM.type=t;render()},
 pre:t=>{if(D.A){go('training');return}const qk=String(t).endsWith(':q');t=String(t).split(':')[0];FORM.pt='solo';if(t==='B'&&!bUnlocked())t='A';const p=PLANS[t];const BB=bpBlock();if(BB){sheet(bpBlockHtml(BB,true));return}
- const Q=qk&&FORM.qmin?quickSteps(t,FORM.qmin):null,QS=Q&&!Q.full?':q':'';
+ const Q=qk&&FORM.qmin?quickSteps(t,FORM.qmin):null,QS=Q&&!Q.full?':q':'';FORM.hpre=null;FORM.hgo=null;if(p.home){homePre(t,Q);return}
  sheet(`<h2>Bereit für ${QS?'dein Kurz-Training':esc(p.name)}?</h2><p class="sub">${QS?esc(p.name)+', gekürzt · etwa '+Q.min:'Etwa '+estMin(t)} Minuten${p.home||p.bp?'':` · 📍 ${esc(EQ().name)} <button class="link" data-act="studio-pick">wechseln</button>`}${t==='BP'?'. Du brauchst eine freie Wand und einen Stuhl für die Pausen.':''}</p>${easedAches().length&&STRENGTH[t]?'<p class="note">🩹 Schonung aktiv ('+esc(easedAches().map(acheName).join(', '))+'): '+esc(easedAches().map(x=>(ACHE_REG[x.reg]||{}).ease).join(' '))+'</p>':''}${showBp()?`<details class="more"><summary>Blutdruck heute eintragen (freiwillig)</summary>${'<div class="bpf"><input id="pbsys" inputmode="numeric" placeholder="oben" aria-label="Oberer Wert"><span>/</span><input id="pbdia" inputmode="numeric" placeholder="unten" aria-label="Unterer Wert"><input id="pbpul" inputmode="numeric" placeholder="Puls" aria-label="Puls"></div>'}</details>`:''}${D.set.partner&&STRENGTH[t]?`<p class="q">Mit wem trainierst du?</p>${chipsSel('pt-mode',[['solo','Allein'],['own','Mit '+esc(D.set.partner)+' – jeder mit eigenem Handy'],['log','Mit '+esc(D.set.partner)+' – ich trage für '+(prof().sex==='f'?'ihn':'sie')+' mit ein']],FORM.pt||'solo')}`:''}${drinkOn()&&STRENGTH[t]?'<p class="sub tiny">💧 Wasserflasche dabei? Ein Glas Wasser vorher hilft.</p>':''}<p class="q">Wie fühlst du dich heute?</p><button class="btn pri" data-act="start" data-arg="${t}:good${QS}">Gut – los geht's</button><button class="btn sec" data-act="start" data-arg="${t}:weak${QS}">Nicht 100 % fit<small>Zum Beispiel schlecht geschlafen – die Gewichte werden deshalb später nicht gesenkt</small></button>${STRENGTH[t]&&!QS?'<button class="link" data-act="quick">⏱️ Weniger Zeit? Kürzer trainieren</button>':''}<button class="btn ghost" data-act="sick">Krank oder Schmerzen</button>`)},
-start:a=>{const[t,feel,qq]=a.split(':');const v=readBp('pb');if(v===false)return;let bpv=null;if(v){addBp(v);bpv={sys:v.sys,dia:v.dia};const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high'){bpWarn(k,v.sys,v.dia,true);return}}startSession(t,feel,bpv,qq==='q'?FORM.qmin:null);FORM.qmin=null;if(D.A&&FORM.pt&&FORM.pt!=='solo'&&D.set.partner&&STRENGTH[t]){D.A.pt={name:D.set.partner,mode:FORM.pt,logs:[]};save();render()}FORM.pt='solo'},
+start:a=>{const[t,feel,qq]=a.split(':');const v=readBp('pb');if(v===false)return;let bpv=null;if(v){addBp(v);bpv={sys:v.sys,dia:v.dia};const k=bpCheck(v.sys,v.dia);if(k==='stop'||k==='high'){bpWarn(k,v.sys,v.dia,true);return}}const q=qq==='q'?FORM.qmin:null;if(homeStart(t,feel,bpv,q))startGo(t,feel,bpv,q)},
 sick:()=>{const ws=weekStart(today());sheet(`<h2>Gute Besserung!</h2><p>Bei Fieber, einem Infekt oder akuten Schmerzen bitte nicht trainieren. Ruh dich aus – deine Muskeln vergessen nichts in ein paar Tagen.</p>${D.pause[ws]?'':`<button class="btn sec" data-act="pause" data-arg="${ws}">Diese Woche als Pause markieren</button><p class="sub tiny">Dann bleibt deine Serie erhalten.</p>`}<button class="btn ghost" data-act="sclose">Schließen</button>`)},
 pause:ws=>{D.pause[ws]=true;save();SHEET=null;render();toast('Woche als Pause markiert – deine Serie bleibt.')},
 'pause-past':()=>{const mw=missedWeeks();for(const w of mw)D.pause[w]=true;save();render();toast(mw.length>1?'Als Pause markiert – deine Serie bleibt.':'Woche als Pause markiert – deine Serie bleibt.')},
@@ -2216,7 +2235,7 @@ note:ex=>{const n=mem(ex).note||'';sheet(`<h2>Einstellung: ${esc(EX[ex].name)}</
 rate:v=>{D.A.cur.rir=Number(v);save();render()},
 log:()=>logSet(),
 'warm-done':()=>{const A=D.A,s=A.steps[A.i];A.logs.push({i:A.i,ex:s.ex,warm:true,w:A.cur.w,reps:10,ts:Date.now()});A.canEdit=false;A.recNote=null;A.hint=null;advance(60)},
-'t-start':()=>{const A=D.A;A.timer={start:Date.now()};A.touch=Date.now();save();render();const s=A.steps[A.i];if(s.k!=='cardio')say('Los.')},
+'t-start':()=>{const A=D.A;const s=A.steps[A.i],hl=homeOn()&&(s.k==='hold'||s.k==='bal');A.timer={start:Date.now()+(hl?7000:0)};A.touch=Date.now();save();render();if(hl)say(s.k==='bal'?(A.cur.phase==='R'?'Das rechte Bein.':'Das linke Bein.'):'Geh in Position.');else if(s.k==='cardio'){if(homeOn())say('Los geht\'s!')}else say('Los.')},
 'h-stop':()=>{const A=D.A;if(!A.timer)return;const sec=Math.round((Date.now()-A.timer.start)/1000);if(sec<Math.min(5,(A.cur.tsec||30)*.2)){A.timer=null;save();render();toast('Nur '+Math.max(0,sec)+(sec===1?' Sekunde':' Sekunden')+' – aus Versehen gestoppt? Tippe einfach nochmal auf Start.');return}A.cur.sec=Math.max(1,sec);A.timer=null;save();render();const r=$('#hres');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center',behavior:'smooth'})},
 hsec:d=>{const c=D.A.cur;c.sec=clamp((c.sec||0)+Number(d),0,900);save();render()},
 hrate:v=>{D.A.cur.rate=v;save();render()},'h-log':()=>logHold(),
@@ -2381,7 +2400,7 @@ function careSheet(id){const x=careList().find(c=>c.id===id)||Object.assign({id}
 function viewStretchLib(){return`<button class="btn pri" data-act="sx-go">Jetzt 5 Minuten dehnen</button><div class="card"><p>${esc(STRETCH_WHY)}</p><p class="sub">Je Seite 30 Sekunden – nur so weit, dass es angenehm zieht. Nicht wippen, ruhig weiteratmen.</p></div>${STRETCHES.map(x=>`<div class="card"><h3>${esc(x.name)}</h3>${A3E.has(x.ex)?`<div class="a3host" data-ex="${x.ex}" data-name="${esc(x.name)}"></div>`:''}<p>${esc(x.how)}</p><p class="sub">Du spürst: ${esc(x.feel)}.</p></div>`).join('')}`}
 
 Object.assign(ACT,{
-'st-go':()=>{const A=D.A;if(!A)return;prime();A.timer={start:Date.now()};A.cur.part=0;A.touch=Date.now();save();render();say(STRETCHES[0].name+'. Linke Seite.')},
+'st-go':()=>{const A=D.A;if(!A)return;prime();A.timer={start:Date.now()};A.cur.part=0;A.touch=Date.now();save();render();say(STRETCHES[0].name+'. '+(homeOn()?STRETCHES[0].how+' ':'')+'Linke Seite.')},
 'st-next':()=>{const A=D.A;if(!A||!A.timer)return;const el=(Date.now()-A.timer.start)/1000,part=Math.floor(el/STRETCH_SEC);A.timer.start=Date.now()-(part+1)*STRETCH_SEC*1000;A.touch=Date.now();tick()},
 pyear:v=>{D.set.yearGoal=Number(v);save();render()},
 pstretch:()=>{D.set.stretch=!stretchOn();save();render()},
@@ -2990,7 +3009,7 @@ function qAlts(r){const T=r.T,L=[],gym=r.at==='gym',runDay=runner()&&isRunDay()&
  const move=gym?{ic:'🚴',t:`Ausdauer auf Rad oder Laufband · ${T} Min.`,sub:'Zügig, aber so, dass Reden noch geht. Zählt für deine Bewegungsminuten.',btn:'Mach ich',act:'q-move',arg:'bike:'+T}
   :runner()?{ic:'🏃',t:`Locker laufen · ${T} Min.`,sub:runDay?'Heute ist sowieso Lauftag – perfekt für die kurze Zeit.':'Zählt für deine Bewegungsminuten. So locker, dass du dich noch unterhalten könntest.',btn:'Mach ich',act:'q-move',arg:'jog:'+T}
   :{ic:'🚶',t:`Zügig gehen · ${T} Min.`,sub:'Zählt voll für deine Bewegungsminuten – so zügig, dass Reden gerade noch geht.',btn:'Mach ich',act:'q-move',arg:'walk:'+T};
- const home=r.home?{ic:'💪',t:`Kraft zuhause · etwa ${r.home.min} Min.`,sub:[...new Set(r.home.steps.filter(s=>s.ex).map(s=>EX[s.ex].name))].join(', ')+'. Ohne Studio – ein Stuhl und eine Wand reichen.',btn:'Starten',act:'q-go',arg:'home'}:null;
+ const home=r.home?{ic:'💪',t:`Kraft zuhause · etwa ${r.home.min} Min.`,sub:[...new Set(r.home.steps.filter(s=>s.ex).map(s=>EX[s.ex].name))].join(', ')+'. Ohne Studio, nur mit dem, was zuhause da ist.',btn:'Starten',act:'q-go',arg:'home'}:null;
  const sx=T>=5?{ic:'🧘',t:'Dehnen · 5 Min.',sub:'Waden, Oberschenkel, Hüfte und Po – tut gut nach langem Sitzen.',btn:'Jetzt dehnen',act:'q-sx',arg:''}:null;
  const bpDone=D.sessions.some(s=>s.type==='BP'&&s.date===today()),bp=!gym&&bpPlusOn()&&!bpDone&&T>=estMin('BP')?{ic:'❤️',t:`Wandsitzen · etwa ${estMin('BP')} Min.`,sub:'Dein Blutdruck-Plus – geht überall, wo eine freie Wand ist.',btn:'Starten',act:'q-go',arg:'bp'}:null;
  if(r.done)L.push(move,sx,bp);else if(runDay)L.push(move,home,sx,bp);else if(r.yest)L.push(move,home,bp,sx);else L.push(home,move,bp,sx);
@@ -3044,7 +3063,7 @@ Object.assign(ACT,{
 });
 
 /* Gerät besetzt: diese Übung zurückstellen – erst die nächste Übung, danach automatisch zurück */
-function laterInfo(){const A=D.A;if(!A)return null;const s=A.steps[A.i];if(!s||!s.ex||A.type==='BP')return null;let j=A.i;while(j<A.steps.length&&A.steps[j].ex===s.ex)j++;
+function laterInfo(){const A=D.A;if(!A||homeOn())return null;const s=A.steps[A.i];if(!s||!s.ex||A.type==='BP')return null;let j=A.i;while(j<A.steps.length&&A.steps[j].ex===s.ex)j++;
  const y=A.steps[j];if(!y||!['set','hold','carry','warm'].includes(y.k)||!y.ex)return null;let k=j;while(k<A.steps.length&&A.steps[k].ex===y.ex)k++;return{j,k,x:s.ex,y:y.ex}}
 Object.assign(ACT,{
 's-later':()=>{const A=D.A,q=laterInfo();if(!q){toast('Danach kommt keine andere Übung mehr – warte kurz oder tausche die Übung.');return}
@@ -3413,7 +3432,7 @@ pgoalkm:v=>{const k=Number(v);if(k>=0&&k<=200){D.prof.goalKm=k;save();render()}}
 
 /* ---------- Wettkampf-Modus (Läufer) ---------- */
 /* Bis 3 Wochen vorher normal, 8–21 Tage vorher Beine nicht mehr steigern, Rennwoche und Erholung ohne Beinübungen. */
-const RACE_LEGS=['legpress','rdl','goblet','split','chair','bridge','calf','wallsit','hsplit','hcalf'];
+const RACE_LEGS=['legpress','rdl','goblet','split','chair','bridge','hbridge','calf','wallsit','hsplit','hcalf'];
 const RACE_KM=[[5,'5 km'],[10,'10 km'],[21.1,'Halbmarathon (21,1 km)'],[42.2,'Marathon (42,2 km)']];
 const raceKmT=km=>{const r=RACE_KM.find(x=>Math.abs(x[0]-km)<0.05);return r?r[1]:fmt(km,1)+' km'};
 const raceRecDays=km=>km>=30?7:km>=15?4:2;
@@ -4168,7 +4187,7 @@ upper:v=>{D.set.upper=v==='1';save();render()}
 /* ---------- Statistiken: wo du am meisten zugelegt hast ----------
    Vergleichswert je Übung ist die geschätzte Maximalkraft (Gewicht × (1 + Wdh./30)). Ausgangspunkt ist der bessere der ersten beiden Tage,
    „jetzt“ der bessere der letzten beiden: So zählt weder das Herantasten am Anfang als Fortschritt noch ein schwacher Tag als Rückschritt. */
-const ST_G=[['beine','Beine & Po',['legpress','goblet','split','hsplit','chair','rdl','bridge','calf','hcalf','wallsit'],['legs','glutes','calf']],['brust','Brust',['chestpress','incline'],['chestM']],['ruecken','Rücken',['latpull','row','hrow'],['lats']],['schultern','Schultern',['shpress','hpress'],['delts']],['arme','Arme',['curl','triceps'],['biceps']],['rumpf','Rumpf & Griff',['plank','farmer'],['abs','lowback','grip']]];
+const ST_G=[['beine','Beine & Po',['legpress','goblet','split','hsplit','chair','rdl','bridge','hbridge','calf','hcalf','wallsit'],['legs','glutes','calf']],['brust','Brust',['chestpress','incline'],['chestM']],['ruecken','Rücken',['latpull','row','hrow'],['lats']],['schultern','Schultern',['shpress','hpress'],['delts']],['arme','Arme',['curl','triceps'],['biceps']],['rumpf','Rumpf & Griff',['plank','farmer'],['abs','lowback','grip']]];
 const ST_MIN=3;
 /* Bei Kniebeuge, Ausfallschritt & Co. bewegst du dein eigenes Gewicht mit: Ohne diesen Anteil wäre „von 1 auf 3 kg“ ein Plus von 200 % */
 const ST_BW={goblet:.7,split:.7,calf:.9,bridge:.5,rdl:.4};
@@ -4563,7 +4582,111 @@ Object.assign(ACT,{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('trinp')){e.preventDefault();ACT['tr-add'](V.arg)}});
 NUDGES.push({id:'trip',ic:'🧳',t:'Bald verreisen?',b:'Sag der App, wohin es geht – die Packliste steht sofort, und unterwegs bekommst du ein Training ohne Studio.',btn:'Reise eintragen',act:'sub',arg:'reisen',when:()=>!(D.trips||[]).length&&!seenAt('reisen')&&daysUsed()>=16});
 
-const APPV='64e93aa419';
+/* ---------- Training zuhause: führt wie ein Trainer – bereitlegen, erklären, mitzählen, Pausen ansagen ----------
+   Zuhause sind die Ansagen von Anfang an eingeschaltet (D.set.voiceH), im Studio weiter nur auf Wunsch (D.set.voice). */
+function homeOn(){const A=D.A;return!!(A&&(PLANS[A.type]||{}).home)}
+function voiceOn(){return homeOn()?D.set.voiceH!==false:!!D.set.voice}
+const homeDuo=()=>!!(D.A&&D.A.pt&&D.A.pt.mode==='log');
+const HX=['chair','incline','hbridge','hrow','wallsit','hsplit','hpress','hcalf','plank'];
+/* need: bereitlegen · how: Ansage beim ersten Satz · cue: Tipps beim Mitzählen · prep: in der Pause davor · end: nach einer Halteübung */
+const HV={
+chair:{need:['stuhl'],how:'Stell dich vor den Stuhl, die Füße hüftbreit, die Arme nach vorn. Setz dich langsam hin, bis du den Stuhl nur kurz berührst, und steh ohne Hände wieder auf.',cue:['Langsam hinsetzen.','Beim Aufstehen ausatmen.'],prep:'Stell dich schon mal vor den Stuhl.'},
+incline:{need:['kante'],how:'Stell dich vor die Arbeitsplatte oder einen schweren Tisch. Die Hände schulterbreit auf die Kante, die Füße weit nach hinten, der Körper gerade wie ein Brett. Senk die Brust langsam zur Kante und drück dich wieder weg.',cue:['Körper gerade wie ein Brett.','Beim Hochdrücken ausatmen.'],prep:'Geh schon mal zur Küchenarbeitsplatte oder zum Tisch und nimm das Handy mit.'},
+hbridge:{need:['matte'],how:'Leg dich auf den Rücken und stell die Füße auf. Drück den Po hoch, bis Knie, Hüfte und Schultern eine Linie bilden. Oben kurz anspannen und langsam wieder ablegen.',cue:['Oben den Po anspannen.','Langsam ablegen.'],prep:'Leg dich schon mal auf die Matte und nimm das Handy mit.'},
+hrow:{need:['rucksack','stuhl'],how:'Stütz dich mit einer Hand auf den Stuhl, der Rücken bleibt gerade. Zieh den Rucksack mit der anderen Hand zur Hüfte und lass ihn langsam wieder herunter. Zuerst zieht der linke Arm.',cue:['Ellbogen nah am Körper.','Rücken gerade.'],prep:'Hol dir schon mal den Rucksack und den Stuhl.'},
+wallsit:{need:['wand'],how:'Stell dich mit dem Rücken an die Wand, die Füße gut eine Fußlänge davor. Rutsch langsam nach unten, als würdest du dich setzen. Nur so tief, wie es für dich geht, und atme ruhig weiter.',prep:'Such dir schon mal eine freie, glatte Wand.',end:'Geschafft! Langsam wieder hochschieben.'},
+hsplit:{need:['wand'],how:'Mach einen großen Schritt nach vorn und halte dich mit einer Hand an der Wand fest. Geh senkrecht nach unten, bis das hintere Knie fast den Boden berührt, und drück dich wieder hoch. Zuerst steht das linke Bein vorn.',cue:['Langsam nach unten.','Oberkörper aufrecht.'],prep:'Stell dich schon mal neben eine Wand.'},
+hpress:{need:['flaschen','stuhl'],how:'Setz dich aufrecht auf den Stuhl, in jeder Hand eine Wasserflasche auf Schulterhöhe. Drück beide nach oben und lass sie langsam wieder herunter.',cue:['Bauch leicht fest.','Beim Hochdrücken ausatmen.'],prep:'Hol dir schon mal zwei Wasserflaschen und setz dich auf den Stuhl.'},
+hcalf:{need:['wand'],how:'Stell dich vor die Wand und leg die Hände leicht daran. Drück dich auf die Zehenspitzen, halte oben eine Sekunde und senk die Fersen langsam wieder ab.',cue:['Oben kurz halten.','Langsam absenken.'],prep:'Stell dich schon mal vor eine Wand.'},
+plank:{need:['matte'],how:'Leg dich auf den Bauch und stütz dich auf Unterarme und Zehen. Der Körper bildet eine gerade Linie. Wird es zu schwer, lass die Knie am Boden. Ruhig weiteratmen.',prep:'Geh schon mal zur Matte und nimm das Handy mit.',end:'Geschafft! Leg die Knie ab.'},
+balance:{need:['wand'],how:'Stell dich neben die Wand, damit du dich jederzeit festhalten kannst. Heb einen Fuß an und schau auf einen festen Punkt. Zuerst stehst du auf dem linken Bein.',prep:'Stell dich schon mal neben eine Wand.'}};
+const HN={stuhl:['🪑','Stabiler Stuhl ohne Rollen'],rucksack:['🎒','Rucksack, gefüllt mit 3 bis 4 großen Wasserflaschen oder Büchern'],flaschen:['🧴','2 volle Wasserflaschen (1,5 Liter)'],matte:['🧘','Matte, Teppich oder dickes Handtuch'],kante:['🍽️','Platz an der Küchenarbeitsplatte oder an einem schweren Tisch, der nicht wegrutscht'],wand:['🧱','Ein Stück freie, glatte Wand'],schuhe:['👟','Rutschfeste Schuhe oder barfuß – nicht in Socken']};
+const HPRAISE=['Super!','Sehr gut!','Klasse!','Stark gemacht!','Prima!'];
+const HWARM=[[0,'Geh auf der Stelle und schwing die Arme locker mit.'],[30,'Zieh die Knie jetzt etwas höher.'],[60,'Halbzeit! Lass beim Gehen die Schultern kreisen.'],[90,'Noch dreißig Sekunden. Streck die Arme abwechselnd nach oben.']];
+const homeWarm=el=>HWARM.reduce((a,x)=>el>=x[0]?x:a,HWARM[0]);
+const homeNeed=steps=>{const S=new Set();for(const s of steps)for(const n of (HV[s.ex]||{}).need||[])S.add(n);return Object.keys(HN).filter(k=>k==='schuhe'||S.has(k)).map(k=>HN[k])};
+const homeLink=()=>`<button class="btn ghost" data-act="pre" data-arg="H">🏠 Zuhause trainieren · etwa ${estMin('H')} Min.</button>`;
+/* Startblatt */
+function homePre(t,Q){const q=!!(Q&&!Q.full),QS=q?':q':'',P=D.set.partner,steps=q?Q.steps:buildSteps(t),von=D.set.voiceH!==false;FORM.hpre={t,q:FORM.qmin};
+ sheet(`<h2>🏠 ${q?'Kurz-Training':'Training'} zuhause</h2><p class="sub">Etwa ${q?Q.min:estMin(t)} Minuten. Die App erklärt jede Übung, zählt mit und sagt dir die Pausen an.</p>${easedAches().length?'<p class="note">🩹 Schonung aktiv ('+esc(easedAches().map(acheName).join(', '))+'): '+esc(easedAches().map(x=>(ACHE_REG[x.reg]||{}).ease).join(' '))+'</p>':''}
+ <p class="q">Leg dir das bereit:</p><ul class="hneed">${homeNeed(steps).map(([i,x])=>`<li><span>${i}</span>${esc(x)}</li>`).join('')}</ul>
+ ${P?`<p class="q">Mit wem trainierst du?</p>${chipsSel('pt-mode',[['solo','Allein'],['log','Mit '+P+' – dieses Handy führt euch beide'],['own','Mit '+P+' – jeder mit eigenem Handy']],FORM.pt||'solo')}<p class="sub tiny">Zu zweit reicht ein Handy: Macht die Übungen gleichzeitig oder direkt nacheinander. In der Pause trägst du für ${esc(P)} mit ein.</p>`:''}
+ ${toggle('voiceH',von,'🔊 Ansagen',von?'Handy laut stellen. Musik am besten von einem anderen Gerät – die Stimme hält sie sonst an.':'Aus – du siehst alles nur auf dem Display.')}${von?'<button class="link" data-act="hv-test">Probe hören</button>':''}
+ ${showBp()?`<details class="more"><summary>Blutdruck heute eintragen (freiwillig)</summary>${'<div class="bpf"><input id="pbsys" inputmode="numeric" placeholder="oben" aria-label="Oberer Wert"><span>/</span><input id="pbdia" inputmode="numeric" placeholder="unten" aria-label="Unterer Wert"><input id="pbpul" inputmode="numeric" placeholder="Puls" aria-label="Puls"></div>'}</details>`:''}
+ <p class="q">Wie fühlst du dich heute?</p><button class="btn pri" data-act="start" data-arg="${t}:good${QS}">Gut – los geht's</button><button class="btn sec" data-act="start" data-arg="${t}:weak${QS}">Nicht 100 % fit<small>Zum Beispiel müde oder schlecht geschlafen – heute zählt nur Mitmachen</small></button>${q?'':'<button class="link" data-act="quick">⏱️ Weniger Zeit? Kürzer trainieren</button>'}<button class="btn ghost" data-act="sick">Krank oder Schmerzen</button>`)}
+/* Hör-Test vor dem ersten Training zuhause: Ob das Handy stumm ist, kann eine Web-App nicht erkennen – also fragen */
+const homeHello=()=>{const n=(prof()&&prof().name)||'';return`Hallo${n?' '+n:''}! Schön, dass du da bist. Ich erkläre dir gleich jede Übung und zähle mit. Hörst du mich? Dann tippe auf Ja.`};
+function hearSheet(){sheet(`<h2>🔊 Hörst du die Ansage?</h2><p>Die App hat dich gerade laut begrüßt.</p><button class="btn pri" data-act="hv-yes">Ja – los geht's</button><button class="btn sec" data-act="hv-no">Nein, nichts gehört</button><button class="link" data-act="hv-test">Nochmal anhören</button>`);sv(homeHello())}
+function hearHelp(){sheet(`<h2>So wird es laut</h2><ol class="steps"><li><b>Lautlos ausschalten.</b> Wische von oben rechts nach unten und tippe auf die Glocke 🔔. Ältere iPhones haben dafür links am Rand einen kleinen Schalter.</li><li><b>Lauter stellen.</b> Tippe unten auf „Nochmal anhören“ und drücke dabei ein paar Mal die Lauter-Taste.</li><li><b>Kopfhörer oder Lautsprecher verbunden?</b> Dann kommt die Stimme dort heraus.</li></ol><button class="btn sec" data-act="hv-test">🔊 Nochmal anhören</button><button class="btn pri" data-act="hv-yes">Jetzt höre ich sie – los geht's</button><button class="btn ghost" data-act="hv-off">Ohne Ansagen trainieren</button>`)}
+function homeStart(t,feel,bpv,q){if((PLANS[t]||{}).home&&D.set.voiceH!==false&&!D.set.vchk){FORM.hgo=[t,feel,bpv,q];hearSheet();return false}return true}
+/* Ansage vor einem Schritt */
+const hReps=(ex,n)=>n+' Wiederholungen'+(EX[ex].uni?' je Seite':'')+'.';
+function homeSay(full){const A=D.A,s=A.steps[A.i],c=A.cur,e=EX[s.ex]||{},H=HV[s.ex]||{},pv=A.steps[A.i-1],long=full||exHist(s.ex).length<3,n=prof().name||'';
+ if(s.k==='cardio'){say((homeDuo()?`Los geht's, ${n} und ${A.pt.name}! `:`Los geht's, ${n}! `)+'Wir wärmen uns zwei Minuten auf: auf der Stelle gehen und die Arme mitschwingen. Tippe auf Aufwärmen starten.');return}
+ const pre=pv&&pv.k==='cardio'?'Gut, du bist warm. Erste Übung: ':'';
+ if(s.k==='set'){say(pre+(s.n===1||full?e.name+'. '+(long&&H.how?H.how+' ':''):'Satz '+numW(s.n)+' von '+numW(s.of)+'. ')+hReps(s.ex,c.reps)+(c.did?'':' Tippe auf Los, dann zähle ich mit.'));return}
+ if(s.k==='hold'){say(pre+(s.n===1||full?e.name+'. '+(long&&H.how?H.how+' ':''):'Satz '+numW(s.n)+' von '+numW(s.of)+'. ')+secT(c.tsec)+' halten. Tippe auf Start.');return}
+ if(s.k==='bal'){say('Zum Schluss: der Einbeinstand. '+(long?H.how+' ':'Erst das linke Bein. ')+'Tippe auf Start.');return}
+ if(s.k==='stretch')say('Zum Schluss: fünf Minuten Dehnen. Tippe auf Dehnen starten.')}
+/* Zu Beginn der Pause: Lob, wie lange, was kommt und was man dafür holt */
+function homeRestSay(){const A=D.A,s=A.steps[A.i],pv=A.steps[A.i-1],same=pv&&pv.ex===s.ex,sec=Math.round(A.rest.total),H=HV[s.ex]||{};A.pr=((A.pr||0)+1)%HPRAISE.length;
+ say((A.recNote?'Neuer Rekord! ':HPRAISE[A.pr]+' ')+(sec>=60?'Eine Minute':sec+' Sekunden')+' Pause. '+(same?(A.hint?A.hint+' ':''):`Als Nächstes: ${(EX[s.ex]||{}).name||'Dehnen'}. ${H.prep||''} `)+(A.drinkNow?'Trink ein paar Schlucke Wasser.':''))}
+const homePrep=()=>{const A=D.A;if(!homeOn())return'';const s=A.steps[A.i],pv=A.steps[A.i-1],H=HV[s.ex];return H&&H.prep&&(!pv||pv.ex!==s.ex)?`<p class="nset">👉 ${esc(H.prep)}</p>`:''};
+/* Passt der Satz nicht, passt sich der nächste sofort an – so ist auch das Training ohne Gewichte fordernd genug */
+function homeNext(ex,l){const e=EX[ex];if(e.kind!=='bw'||l.rir==null)return null;
+ if(l.rir>=5){if(l.reps>=e.hi)return{reps:e.hi,hint:(e.harder||'Mach den nächsten Satz ganz langsam.').replace(/^Zu leicht\? /,'Das war leicht. Jetzt schwerer: ')};const r=Math.min(e.hi,Math.max(l.reps,e.lo)+Math.max(3,Math.round((e.hi-e.lo)/2)));return{reps:r,hint:`Das war leicht – im nächsten Satz ${r} Wiederholungen.`}}
+ if(l.rir<=1){const r=Math.max(5,l.reps-2);if(r<l.reps)return{reps:r,hint:`Das war schwer – im nächsten Satz reichen ${r} Wiederholungen.`}}return null}
+/* ---------- Mitzählen: im Takt der Figur, eine Wiederholung dauert so lange wie dort ---------- */
+const HC_LEAD=6,HC_GAP=8,HC_P={chair:3.7,incline:3.6,bridge:4,row:3.7,split:3.7,shpress:3.7,calf:4.4},HC_R={row:12,split:4.3};
+/* Zahlen als Wort: „1.“ würde die iPhone-Stimme als „erstens“ vorlesen */
+const HW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'],HZ=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
+function numW(n){n=Math.round(n);if(n<13)return HW[n]||String(n);if(n<20)return{16:'sechzehn',17:'siebzehn'}[n]||HW[n-10]+'zehn';if(n>99)return String(n);const z=HZ[Math.floor(n/10)],e=n%10;return e?(e===1?'ein':HW[e])+'und'+z:z}
+const numS=n=>{const w=numW(n);return w[0].toUpperCase()+w.slice(1)};
+const hcP=ex=>HC_P[EX[ex].a3]||3.8;
+/* Wo sind wir? sd 0/1 = Seite, r = fertige Wiederholungen, ph = Sekunden im laufenden Durchgang */
+function hcAt(T,ex,el){const P=hcP(ex),D1=T.n*P,uni=!!EX[ex].uni;let x=el-HC_LEAD;if(x<0)return{k:'lead',left:-x,sd:0,r:0,ph:0};if(x<D1)return{k:'go',sd:0,r:Math.floor((x+.35)/P),ph:x%P};if(!uni)return{k:'end',sd:0,r:T.n,ph:0};x-=D1;if(x<HC_GAP)return{k:'gap',left:HC_GAP-x,sd:1,r:0,ph:0};x-=HC_GAP;if(x<D1)return{k:'go',sd:1,r:Math.floor((x+.35)/P),ph:x%P};return{k:'end',sd:1,r:T.n,ph:0}}
+/* Die Figur läuft im Takt mit */
+function hcFig(){const A=D.A,T=A&&A.timer;if(!T||!T.cnt||A.rest)return null;const s=A.steps[A.i],a=EX[s.ex].a3;if(V3.ex!==a)return null;const q=hcAt(T,s.ex,(Date.now()-T.start)/1000);return(q.sd?HC_R[a]||0:0)+q.ph}
+const hcSide=(ex,sd)=>!EX[ex].uni?'':ex==='hsplit'?(sd?' · rechtes Bein vorn':' · linkes Bein vorn'):(sd?' · rechter Arm':' · linker Arm');
+function hcText(T,ex,q){return q.k==='lead'||q.k==='gap'?['Gleich geht es los'+(q.k==='gap'?': Seite wechseln':''),String(Math.max(1,Math.ceil(q.left)))]:['von '+T.n+hcSide(ex,q.sd),String(Math.min(T.n,q.r))]}
+function hcTick(A,s,c,el){const T=A.timer,q=hcAt(T,s.ex,el),H=HV[s.ex]||{},uni=EX[s.ex].uni;
+ if(q.k==='end'){c.reps=T.n;c.did=1;A.timer=null;save();beep(2);const f=!A.logs.some(l=>l.reps!=null);say(numS(T.n)+'. Geschafft! '+(f?'Wie war der Satz? Tippe auf leicht, gut oder schwer.':'Wie war der Satz?'));render();return}
+ const[a,b]=hcText(T,s.ex,q),x=$('#hcn'),y=$('#hcs'),z=$('#hcp');if(x&&x.textContent!==b)x.textContent=b;if(y&&y.textContent!==a)y.textContent=a;if(z)z.style.width=Math.round(100*(q.k==='lead'?0:(q.sd*T.n+(q.k==='go'?q.r:0))/(T.n*(uni?2:1))))+'%';
+ if(q.k==='lead'){if(q.left<=3.2&&T.ld!==1){T.ld=1;say('Drei, zwei, eins, los!')}return}
+ if(q.k==='gap'){if(T.sd!==1){T.sd=1;T.r=0;beep(1);say(numS(T.n)+'. Geschafft! Jetzt die andere Seite.')}else if(q.left<=3.2&&T.ld!==2){T.ld=2;say('Drei, zwei, eins, los!')}return}
+ if(!T.go||T.go!==q.sd+1){T.go=q.sd+1;if(!voiceOn()||A.mute)beep(1)}
+ if(q.r>(T.r||0)){T.r=q.r;const n=T.n,h=Math.round(n/2);let t=numS(q.r)+'.';if(q.r===n)return;if(q.r===n-2&&n>=5)t+=' Noch zwei!';else if(q.r===3&&H.cue)t+=' '+H.cue[(s.n-1+q.sd)%H.cue.length];else if(q.r===h&&n>=8&&h>3)t+=' Halbzeit!';else if(q.r===h+3&&n>=14)t+=' Weiter so!';say(t)}}
+/* Leiste unten: erst „Los“, dann mitzählen, danach kurz einschätzen */
+const homeHead=(s,e)=>`<div class="sdh"><b>${esc(e.name)}</b><span>${s.k==='bal'?'je Bein 30 Sek.':`Satz ${s.n} von ${s.of}`}</span></div>`;
+function homeDock(){const A=D.A,s=A.steps[A.i],c=A.cur,e=EX[s.ex],T=A.timer,W=x=>`<div class="sdock hdock" id="sdock">${x}</div>`,el=T?(Date.now()-T.start)/1000:0;
+ if(s.k==='set'){if(T&&T.cnt){const q=hcAt(T,s.ex,el),[a,b]=hcText(T,s.ex,q);return W(`${homeHead(s,e)}<div class="hcnt"><b id="hcn" aria-live="off">${b}</b><span id="hcs">${esc(a)}</span></div><div class="prog"><span id="hcp"></span></div><button class="btn sec" data-act="hc-stop">Stopp</button>`)}
+  if(!c.did&&c.rir==null)return W(`${homeHead(s,e)}${stepper('r',String(c.reps),e.uni?'Wdh. je Seite':'Wdh.','')}<button class="btn pri" data-act="hc-go">▶︎ Los – die App zählt mit</button><button class="link center" data-act="hc-man">Schon gemacht? Selbst eintragen</button>`);return''}
+ const lead=T&&el<0?String(Math.max(1,Math.ceil(-el))):null;
+ if(s.k==='hold'){if(T)return W(`${homeHead(s,e)}<div class="hcnt"><b id="tmr">${lead||mmss(el)}</b><span id="hcs">${lead?'Gleich geht es los':'Ziel '+mmss(c.tsec)+' · ruhig weiteratmen'}</span></div><button class="btn sec" data-act="h-stop">Stopp</button>`);
+  if(c.sec==null)return W(`${homeHead(s,e)}<button class="btn pri" data-act="t-start">▶︎ Start – ${esc(secT(c.tsec))}</button>`);
+  return W(`${homeHead(s,e)}<p class="center" id="hres">Geschafft: <b>${esc(secT(c.sec))}</b></p><p class="q">Wie war es?</p><div class="rate3">${[['easy','Leicht','ging noch länger'],['ok','Gut','am Ende anstrengend'],['hard','Schwer','gerade so']].map(([v,a,b])=>`<button data-act="hrate" data-arg="${v}" aria-pressed="${c.rate===v}">${a}<small>${b}</small></button>`).join('')}</div><button class="btn pri" data-act="h-log" ${c.rate?'':'aria-disabled="true"'}>Weiter</button>`)}
+ if(s.k==='bal'){if(c.phase==='done')return W(`${homeHead(s,e)}<p class="q">Beide Seiten 30 Sekunden ohne Absetzen geschafft?</p><button class="btn pri" data-act="bal-ok" data-arg="1">Ja, beide geschafft</button><button class="btn sec" data-act="bal-ok" data-arg="0">Nicht ganz – nächstes Mal wieder</button>`);
+  const bn=c.phase==='L'?'Linkes Bein':'Rechtes Bein';return W(T?`${homeHead(s,e)}<div class="hcnt"><b id="tmr">${lead||mmss(30-el)}</b><span id="hcs">${bn}${lead?' · gleich geht es los':''}</span></div><button class="btn sec" data-act="bal-stop">Stopp</button>`:`${homeHead(s,e)}<button class="btn pri" data-act="t-start">▶︎ Start – ${bn}, 30 Sekunden</button>`)}
+ return''}
+/* Vorlauf bei Halteübungen, damit man vom Handy in die Position kommt. true = noch nicht losgegangen */
+function homeLead(A,el,box){if(el>=0)return false;if(box)box.textContent=String(Math.max(1,Math.ceil(-el)));if(-el<=3.2&&!A.timer.ld){A.timer.ld=1;say('Drei, zwei, eins, los!')}A.timer.wait=1;return true}
+function homeGoes(A){if(A.timer&&A.timer.wait){A.timer.wait=0;if(!voiceOn()||A.mute)beep(1);render()}}
+const hvAgain=()=>homeOn()&&voiceOn()&&!D.A.mute?'<button class="link" data-act="hv-again">🔊 Erklärung anhören</button>':'';
+Object.assign(ACT,{
+voiceH:()=>{D.set.voiceH=!(D.set.voiceH!==false);save();if(SHEET&&FORM.hpre){const y=($('#sheet .panel')||{}).scrollTop||0;homePre(FORM.hpre.t,FORM.hpre.q?quickSteps(FORM.hpre.t,FORM.hpre.q):null);const p=$('#sheet .panel');if(p)p.scrollTop=y}else render();if(D.set.voiceH)sv('Ansagen sind an.')},
+'hv-test':()=>sv(FORM.hgo?homeHello():'So klingen die Ansagen. Viel Spaß beim Training!'),
+'hv-yes':()=>{D.set.vchk=today();save();const g=FORM.hgo;FORM.hgo=null;SHEET=null;if(g)startGo(...g);else render()},
+'hv-no':()=>hearHelp(),
+'hv-off':()=>{D.set.voiceH=false;save();const g=FORM.hgo;FORM.hgo=null;SHEET=null;if(g)startGo(...g);else render()},
+'hv-again':()=>{if(homeOn())homeSay(true)},
+'hc-go':()=>{const A=D.A,c=A&&A.cur;if(!c||A.steps[A.i].k!=='set')return;if(!(c.reps>0)){toast('Bitte mindestens eine Wiederholung.');return}A.rest=null;A.timer={start:Date.now(),cnt:1,n:c.reps,r:0};A.touch=Date.now();save();render();try{window.scrollTo(0,0)}catch(e){}say('Mach dich bereit.')},
+'hc-man':()=>{const A=D.A;if(!A||!A.cur)return;A.cur.did=1;save();render()},
+'hc-stop':()=>{const A=D.A,T=A&&A.timer,c=A&&A.cur;if(!T||!T.cnt)return;const s=A.steps[A.i],q=hcAt(T,s.ex,(Date.now()-T.start)/1000);A.timer=null;try{speechSynthesis.cancel()}catch(e){}
+ const r=EX[s.ex].uni&&q.sd?(q.r||T.n):q.r;if(r<1){save();render();toast('Gestoppt – tippe auf Los, wenn du so weit bist.');return}c.reps=Math.min(T.n,r);c.did=1;save();render()},
+'bal-stop':()=>{const A=D.A;if(!A||!A.timer)return;A.timer=null;try{speechSynthesis.cancel()}catch(e){}save();render()}
+});
+
+const APPV='0c79b61f60';
 init();
 </script>
 <script>
