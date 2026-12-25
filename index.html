@@ -1692,7 +1692,7 @@ function flHead(L,t,f,o){const me=L.find(x=>x.me),O=L.filter(x=>!x.me),lv=O.filt
  if(ch.n>=2)return{k:'chain',go:!rest,t:`🔗 Eure Tageskette: ${ch.n} Tage am Stück`,s:rest?`Heute war noch niemand dran. Vielleicht springt ${S(O.filter(x=>!flDid(x,addDays(t,-1))),f)||'jemand'} ein?`:'Heute war noch niemand dran. Hältst du sie am Leben?'};
  return null}
 /* Was steht unter dem Kopf? */
-const flSub=(x,t)=>flLive(x)?'🔴 trainiert':flDid(x,t)?'✓ heute'+(x.last&&x.last.d===t&&x.last.h?' '+x.last.h:''):flDid(x,addDays(t,-1))?'gestern':x.on||x.me?'heute noch nicht':'nicht verbunden';
+const flSub=(x,t)=>flLive(x)?'🔴 trainiert':flDid(x,t)?'✓ heute'+(x.last&&x.last.d===t&&x.last.h?' '+x.last.h:''):flDid(x,addDays(t,-1))?'gestern':x.old?'App noch nicht aktuell':x.on||x.me?'heute noch nicht':'nicht verbunden';
 /* Prüft, was aus dem Briefkasten kommt: nur Bekanntes in bekannter Form */
 function flTake(l){const D8=/^\d{4}-\d\d-\d\d$/,o={d:[],t:null,n:null};if(!l||typeof l!=='object'||l.off)return o;if(Array.isArray(l.d))o.d=[...new Set(l.d.filter(x=>typeof x==='string'&&D8.test(x)))].sort().slice(-40);
  const y=s=>String(s||'Training').slice(0,24),T=l.t;if(T&&D8.test(T.d||''))o.t={d:T.d,h:/^\d\d:\d\d$/.test(T.h||'')?T.h:'',y:y(T.y),m:Math.max(0,Math.min(300,Math.round(Number(T.m)||0))),r:Math.max(0,Math.min(50,Math.round(Number(T.r)||0)))};
@@ -1713,7 +1713,7 @@ function flMerge(who,l){const B=P.box,o=flTake(l),L=B.lv=B.lv||{},old=L[who],n={
  const C=flCheers(l,who,'Carl',B.cs=B.cs||[],today());if(C.length){B.ci=(B.ci||[]).concat(C).slice(-12);B.cs=B.cs.concat(C.map(z=>z.i)).slice(-60);FLP.push(...C);ch=1}return ch}
 function flToast(t){let e=$('#flT');if(!e){e=document.createElement('div');e.id='flT';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(flToast.t);flToast.t=setTimeout(()=>{e.hidden=true},4500)}
 function flPing(){if(!FLP.length)return;const z=FLP[FLP.length-1],n=fcDisp(z.b);FLP=[];if(document.visibilityState==='hidden'||z.w==='s'&&(A||flDays().includes(today())))return;flToast(z.w==='s'?`👉 ${n} stupst dich an: Heute schon trainiert?`:`${z.e} ${n} feuert dich an!`)}
-function flPeople(){const lv=(P.box&&P.box.lv)||{};return[{n:'Carl',me:true,days:flDays(),last:flLast(),now:null},...['Sandra','Thomas'].map(n=>{const o=lv[n]||{};return{n,days:o.d||[],last:o.t,now:o.n,on:!!(P.box&&P.box.seen&&P.box.seen[n])}})]}
+function flPeople(){const lv=(P.box&&P.box.lv)||{};return[{n:'Carl',me:true,days:flDays(),last:flLast(),now:null},...['Sandra','Thomas'].map(n=>{const o=lv[n]||{};return{n,days:o.d||[],last:o.t,now:o.n,on:!!(P.box&&P.box.seen&&P.box.seen[n]),old:!!(P.box&&P.box.seen&&P.box.seen[n]&&!lv[n])}})]}
 function flInfo(){const t=today(),I=P.ill,ill=!!(I&&!I.to);return flHead(flPeople(),t,fcDisp,{rest:ill||vacOn(),week:fcIn(weekStart(t),t)>=FCH_G,chase:flChase(famAll(),fchRaceDays(),!fcOn()&&fcEarly()>=FCH_G,fcDisp)})}
 const flSent=(n,w)=>((P.box&&P.box.co)||[]).find(z=>z.to===n&&z.d===today()&&z.w===w);
 function flCard(mode){if(!fbOn())return'';const t=today(),L=flPeople(),I=flInfo(),IN=(P.box.ci||[]).filter(z=>daysBetween(z.d,t)<=(mode==='full'?1:0)&&!(z.w==='s'&&flDays().includes(t))),O=L.filter(x=>!x.me),me=L[0];if(!I&&!IN.length&&mode!=='full')return'';
