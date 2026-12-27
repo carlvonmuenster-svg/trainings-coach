@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Kraft-Duell</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark light">
+<style>:root{--bg:#0e1014;--card:#171a20;--ink:#f3f5f7;--mute:#a3abb8;--line:#2a2f39;--acc:#c6ff3d;--on:#12160a}@media(prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#5a6270;--line:#dfe3e9;--acc:#3f7d00;--on:#fff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}main{max-width:480px;margin:0 auto;padding:20px 16px 40px}h1{font-size:26px;line-height:1.2;margin:0 0 14px}.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}.ok{border-color:var(--acc)}.c b{font-weight:700}p{margin:0 0 6px}.s{color:var(--mute);font-size:15px}.big{font-size:34px;font-weight:800;text-align:center;margin:2px 0 6px}.r{border-top:1px solid var(--line);padding:10px 0 2px}.r .t{color:var(--mute);font-size:15px}.r .v{display:flex;justify-content:space-between;gap:12px}.r .v span{flex:1}.r .v span:last-child{text-align:right}
+button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font-family:inherit;font-weight:700;font-size:17px;line-height:1.2;margin-top:8px}button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}</style></head>
+<body><main id="m"><h1>🥊 Kraft-Duell</h1><div class="c"><p>Einen Moment …</p></div></main>
+<script>
+/* Brücke für Trainings-Apps, die in Claude laufen: Dort sind Abrufe zu fremden Adressen gesperrt, normale Links aber erlaubt.
+   Der Link bringt den eigenen Stand mit, diese Seite legt ihn ins Duell-Fach und zeigt den Stand des anderen. Zugang steht nie in dieser Datei. */
+'use strict';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseD=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2],12)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const dShort=s=>{const p=String(s).split('-');return p.length===3?p[2]+'.'+p[1]+'.':String(s)};
+const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DU_DAYS=84,DU_UP=2,duEnd=x=>addDays(x,DU_DAYS-1),duAvg=a=>a.reduce((x,y)=>x+y,0)/a.length,duMed=a=>{if(!a.length)return 0;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const duWeek=(since,at)=>Math.max(1,Math.min(12,Math.floor(daysBetween(since,at)/7)+1));
+function duQuote(x,since){const d=Math.max(1,Math.min(DU_DAYS,daysBetween(since,x.at)+1)),g=x.g>0?x.g:3;return Math.min(100,Math.round(100*x.tr/Math.max(1,Math.floor(g*d/7+1e-9))))}/* fällig = abgerundet, halbe Trainings gibt es nicht */
+const duNew=x=>x&&x.of!=null&&x.med!=null&&x.up!=null;
+function duPoints(M,pe,since){const q=x=>x.g>0&&duQuote(x,since)>=90?1:0,out={r:[q(M),q(pe)],u:null,k:null};
+ if(duNew(M)&&duNew(pe)&&M.of>=3&&pe.of>=3){const a=100*M.up/M.of,b=100*pe.up/pe.of,c=M.med-pe.med;out.u=Math.abs(a-b)<5?[1,1]:a>b?[1,0]:[0,1];out.k=Math.abs(c)<1?[1,1]:c>0?[1,0]:[0,1]}
+ out.me=out.r[0]+(out.u?out.u[0]+out.k[0]:0);out.pe=out.r[1]+(out.u?out.u[1]+out.k[1]:0);out.full=!!out.u;return out}
+const duClean=t=>String(t||'').replace(/[;=\r\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
+const duNum=x=>{const v=parseFloat(String(x==null?'':x).replace(',','.'));return isFinite(v)?v:null};
+const duPct=v=>(v>=0?'+':'−')+fmt(Math.round(Math.abs(v)*10)/10)+' %';
+function duelParse(t){const m=/FITDUELL1;([^\r\n]+)/.exec(String(t||''));if(!m)return null;const o={};m[1].split(';').forEach(kv=>{const i=kv.indexOf('=');if(i>0)o[kv.slice(0,i).trim()]=kv.slice(i+1).trim()});
+ const dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');if(duNum(o.pct)==null||!dt(o.at))return null;
+ return{n:duClean(o.n)||'Partner',since:dt(o.since)?o.since:null,at:o.at,pct:Math.round(duNum(o.pct)*10)/10,ex:Math.max(0,Math.round(duNum(o.ex)||0)),tr:Math.max(0,Math.round(duNum(o.tr)||0)),wk:Math.max(0,Math.round(duNum(o.wk)||0)),top:o.top?duClean(o.top):'',tp:duNum(o.tp),g:duNum(o.g)>0?Math.min(7,Math.max(1,Math.round(duNum(o.g)))):null,up:duNum(o.up)!=null?Math.max(0,Math.round(duNum(o.up))):null,of:duNum(o.of)!=null?Math.max(0,Math.round(duNum(o.of))):null,med:duNum(o.med)!=null?Math.round(duNum(o.med)*10)/10:null}}
+const BASE='https://familien-briefkasten-default-rtdb.europe-west1.firebasedatabase.app',KEY='duell.v1',$=i=>document.getElementById(i),D8=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:null;
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=a=>{let s='';for(const b of a)s+=String.fromCharCode(b);return btoa(s)};
+const key=k=>crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['encrypt','decrypt']);
+async function enc(k,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(k),new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)}
+async function dec(k,s){const a=u8(s);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},await key(k),a.slice(12))))}
+async function http(id,p,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(BASE+'/d/'+id+p+'.json',body===undefined?{cache:'no-store',signal:c.signal}:{method:'PUT',body:JSON.stringify(body),signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.st=r.status;throw e}return body===undefined?await r.json():true}finally{clearTimeout(t)}}
+/* Zugang und Stand aus dem Link lesen und den Link sofort säubern, damit nichts davon in der Adresszeile stehen bleibt */
+function lesen(){let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const h=location.hash.slice(1);if(h){const q=new URLSearchParams(h),m=/\/d\/([a-z0-9]{40})\/?$/.exec((q.get('a')||'').trim()),k=(q.get('k')||'').trim().replace(/ /g,'+'),N={id:m&&(q.get('a')||'').trim().startsWith(BASE+'/d/')?m[1]:S&&S.id,k:/^[A-Za-z0-9+/]{43}=$/.test(k)?k:S&&S.k,f:null,h:D8(q.get('h'))||iso(new Date()),t:D8(q.get('t'))};
+  const z=/FITDUELL1;[^\r\n]+/.exec(q.get('f')||'');if(z&&duelParse(z[0]))N.f=z[0].slice(0,600);try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(!N.id||!N.k)return{fehler:'zugang'};if(!N.f)return{fehler:'stand'};S=N;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return Object.assign({neu:true},S)}
+ return S&&S.id&&S.k?S:{fehler:'leer'}}
+const FEHLER={zugang:'In dem Link fehlen Adresse oder Schlüssel. Trag beides in deiner Trainings-App ein und öffne den Knopf noch einmal.',stand:'In dem Link fehlt dein Duell-Stand (die Zeile mit FITDUELL1). Bitte lass das in deiner App prüfen.',leer:'Öffne diese Seite über den Knopf „Stand abgleichen“ in deiner Trainings-App.',zu:'Der Briefkasten lehnt ab. Prüf bitte, ob Adresse und Schlüssel in deiner App vollständig sind.',netz:'Gerade keine Verbindung. Dein Stand ist noch nicht angekommen.',schluessel:'Der Schlüssel passt nicht. Bitte kopier ihn noch einmal vollständig aus Carls Nachricht.'};
+const box=(t,c)=>`<div class="c ${c||''}">${t}</div>`;
+function zeig(html){$('m').innerHTML='<h1>🥊 Kraft-Duell</h1>'+html}
+async function los(){const S=lesen();if(S.fehler)return zeig(box(`<p>${esc(FEHLER[S.fehler])}</p>`));
+ let sent=false,o=null,err='';try{if(S.neu||S.offen){await http(S.id,'/Miki',await enc(S.k,{v:1,n:'Miki',at:S.h,f:S.f,t:S.t}));sent=true;S.offen=false}const s=await http(S.id,'/Carl');if(typeof s==='string'){try{o=await dec(S.k,s)}catch(e){err='schluessel'}}}catch(e){err=e&&(e.st===401||e.st===403)?'zu':'netz';if(S.neu&&!sent)S.offen=true}
+ try{const Z=Object.assign({},S);delete Z.neu;localStorage.setItem(KEY,JSON.stringify(Z))}catch(e){}
+ let h='';if(err)h+=box(`<p>${esc(FEHLER[err])}</p><button id="neu">Noch einmal versuchen</button>`);else if(sent)h+=box('<p><b>✓ Dein Stand ist bei Carl.</b></p><p class="s">Du musst nichts verschicken. Du kannst dieses Fenster schließen.</p>','ok');
+ const me=duelParse(S.f),pe=o&&duelParse(o.f),T=iso(new Date());
+ if(pe){const tr=o.t===T,ich=S.t===T;if(tr||ich)h+=box(`<p><b>${tr&&ich?'💪 Ihr habt beide heute trainiert.':tr?`🔥 ${esc(pe.n)} hat heute schon trainiert – zieh nach!`:'💪 Du hast heute vorgelegt.'}</b></p>`);
+  const since=me.since||pe.since,X=since&&pe.since===me.since?duPoints(me,pe,since):null,q=x=>`${x.tr}×${x.g>0&&since?' · '+duQuote(x,since)+' %':''}`,u=x=>x.of==null?'–':x.of?x.up+' von '+x.of:'noch offen',k=x=>x.med==null?'–':x.of===0?'noch offen':duPct(x.med),row=(t,a,b,p)=>`<div class="r"><div class="t">${t}</div><div class="v"><span>Du <b>${esc(a)}</b>${p&&p[0]?' ✓':''}</span><span>${esc(pe.n)} <b>${esc(b)}</b>${p&&p[1]?' ✓':''}</span></div></div>`;
+  h+=`<div class="c">${X&&X.full?`<p class="big">${X.me} : ${X.pe}</p><p class="s" style="text-align:center">${X.me===X.pe?'🤝 Kopf an Kopf':X.me>X.pe?'🏆 Du führst':`💪 ${esc(pe.n)} führt`}${since?' · Woche '+duWeek(since,T)+' von 12':''}</p>`:''}${row('🗓️ Trainings',q(me),q(pe),X&&X.r)}${row('📈 Übungen verbessert',u(me),u(pe),X&&X.u)}${row('💪 Kraftzuwachs',k(me),k(pe),X&&X.k)}<p class="s" style="margin-top:10px">Stand von ${esc(pe.n)}: ${pe.at===T?'heute':esc(dShort(pe.at))}</p><button id="cop" class="g">${esc(pe.n)}s Stand für deine App kopieren</button></div>`}
+ else if(!err)h+=box('<p>Von Carl liegt noch kein Stand da. Er kommt, sobald er seine App öffnet.</p>');
+ zeig(h);const n=$('neu');if(n)n.onclick=()=>{if(S.offen!==true)S.neu=false;zeig(box('<p>Einen Moment …</p>'));los()};const c=$('cop');if(c)c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(o.f):Promise.reject()).then(()=>{c.textContent='✓ Kopiert – jetzt in deiner App einfügen'}).catch(()=>{c.textContent='Kopieren ging hier nicht'})}}
+los();addEventListener('hashchange',()=>{if(location.hash)los()});
+</script></body></html>
