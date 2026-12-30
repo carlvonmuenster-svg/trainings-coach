@@ -74,6 +74,8 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(116px + env(safe-area-
 .chip{min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips.reps .chip{min-width:52px;padding:0 10px;font-size:18px}
+.serow{cursor:pointer}.serow td{padding-top:11px;padding-bottom:11px}
+.se-r{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.se-r>b{font-size:15px}.se-r.ch>b{color:var(--acc)}.se-r.ch>b::after{content:' · geändert'}.se-f{display:flex;align-items:center;gap:8px;margin-top:6px}.se-f i{font-style:normal;color:var(--mute)}.se-w{display:grid;grid-template-columns:46px minmax(64px,1fr) 46px;gap:6px;flex:1 1 auto;min-width:0}.se-f button{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:700}.se-f input{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:19px;font-weight:700;min-width:0;width:100%;padding:0}.se-f .se-n{width:56px;flex:0 0 56px}
 .go{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:20px;font-weight:700;margin-top:18px}
 .ghost{min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 14px;font-weight:600}
 .ghost.acc{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
@@ -1045,6 +1047,7 @@ return{t:'Neue Bestleistung',d:wText(ex,w)+' × '+reps}}
 const recHtml=r=>`<div class="rec"><b>★ ${esc(r.t)}</b><span>${esc(EX[r.ex]?EX[r.ex].name+': ':'')}${esc(r.d)}</span></div>`;
 function saveStep(){
 const st=A.steps[A.idx];if(!st)return;const e=EX[st.ex];msg='';
+if((st.kind==='probe'||st.kind==='work')&&D.w>0&&gymP()&&D.nw!==D.w){const t=noW(st.ex,D.w,gymW(st.ex,A.studio));if(t){D.nw=D.w;msg=t;render();return}}
 const base={sid:A.sid,date:A.sid.slice(0,10),type:A.type,studio:A.studio,ex:st.ex,ts:Date.now()};if(A.gym)base.gym=A.gym;if(A.deload)base.deload=true;if(A.vac)base.vac=true;
 if(st.kind==='probe'){if(!(D.w>0)||!(D.reps>0)){msg='Bitte Gewicht und Wiederholungen prüfen.';render();return}
 if(D.reps>=10&&D.q==null){msg='Bitte wähle, wie viele Wiederholungen noch gegangen wären.';render();return}
@@ -1061,7 +1064,7 @@ const la=lastAct(),late=Date.now()-la>3*3600e3,end=late?la+5*60000:Date.now(),mi
 const pace=late?null:paceNow();put('sessions',A.sid,Object.assign({id:A.sid,sid:A.sid,date:A.sid.slice(0,10),type:A.type,studio:A.studio,start:A.start,end,min,deload:!!A.deload,ts:end},A.weak?{weak:true}:{},A.gym?{gym:A.gym}:{},A.quick?{quick:A.quick}:{},A.vac?{vac:A.vac}:{},pace?{pace}:{},A.cbg?{cbg:A.cbg}:{}));HK.t=0;if(P.ill&&P.ill.to&&(P.ill.light||0)>0){P.ill.light--;if(!P.ill.light)P.ill=null}{const t=A.sid.slice(0,10),tm=addDays(t,1),W=Object.assign({},P.week);delete W[t];P.wkMoved=null;if(W[tm]&&W[tm].includes('g')){const r=W[tm].replace('g','');if(r)W[tm]=r;else delete W[tm];P.wkMoved=tm}P.week=W}
 const seen=[],rows=[];for(const s of A.steps){if(seen.includes(s.ex))continue;seen.push(s.ex);const ws=A.steps.filter(x=>x.ex===s.ex&&x.kind==='work').map(saved).filter(Boolean);if(!ws.length)continue;const np=nextPlan(s.ex,A.studio,null,preIn(A.sid,s.ex));const lst=ws[ws.length-1],uh=lst&&lst.rir===0?ws.slice(0,-1).find(x=>x.w===lst.w&&x.rir>=1&&lst.reps-x.reps>=x.rir+4):null;rows.push({name:EX[s.ex].name,done:setsText(ws),hint:uh?'Reserve war größer als gedacht: im letzten Satz '+lst.reps+', davor '+uh.reps+' mit „Reserve '+uh.rir+'“.':'',next:EX[s.ex].type==='bw'?'Nächstes Mal: mehr Wiederholungen als heute (bis '+EX[s.ex].range[1]+')':'Nächstes Mal'+(preDiff(s.ex)&&SESS[A.type]?' in '+SESS[A.type].title:'')+': '+(np.up?'↑ ':np.down||np.plateau?'↓ ':'')+wText(s.ex,np.w)+(np.capped==='mach'?' (mehr hat die Maschine nicht – dafür mehr Wiederholungen)':np.capped==='max'?' (mehr Gewicht ist unhandlich – dafür mehr Wiederholungen)':np.capped?' (mehr gibt es dort nicht – dafür mehr Wiederholungen)':'')})}
 P.flr={d:A.sid.slice(0,10),n:(A.recs||[]).length};setTimeout(()=>{if(fbOn())fbSync().then(()=>duSync()).catch(()=>{})},600);
-SUM={date:today(),title:SESS[A.type].title+(A.vt||A.vac?' (Urlaub)':A.quick?' (kurz)':''),min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!A.weak};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];saveLocal();backupA();render();window.scrollTo(0,0)}
+SUM={sid:A.sid,date:today(),title:SESS[A.type].title+(A.vt||A.vac?' (Urlaub)':A.quick?' (kurz)':''),min,rows,deload:!!A.deload,recs:A.recs||[],weak:!!A.weak};P.sel=null;endRest();A=null;D=null;NE=null;HIST=[];fixRun();saveLocal();backupA();render();window.scrollTo(0,0)}
 
 /* ---------- Ansagen ---------- */
 let primed=false;
@@ -1301,7 +1304,7 @@ function render(){try{document.body.classList.toggle('ses',!!A&&P.tab==='train')
 document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===P.tab?'page':'false'));
 const v=$('#view');
 const fa=document.activeElement,fk=fa&&fa.id==='tTalk'?[fa.selectionStart,fa.selectionEnd]:null;
-v.innerHTML=(STORE_ERR?'<div class="err" style="margin:0 0 12px;font-size:16px"><b>Speichern auf dem iPhone ist fehlgeschlagen.</b> Bitte sofort unter „Sicherung“ sichern und Claude Bescheid geben.</div>':'')+(P.tab==='hist'?viewHist():P.tab==='run'?viewRun():P.tab==='bw'?viewKoerper():P.tab==='rules'?viewRules():A?viewActive():viewStart());
+v.innerHTML=(STORE_ERR?'<div class="err" style="margin:0 0 12px;font-size:16px"><b>Speichern auf dem iPhone ist fehlgeschlagen.</b> Bitte sofort unter „Sicherung“ sichern und Claude Bescheid geben.</div>':'')+(A||SE?'':fixCard())+(SE?viewEdit():P.tab==='hist'?viewHist():P.tab==='run'?viewRun():P.tab==='bw'?viewKoerper():P.tab==='rules'?viewRules():A?viewActive():viewStart());
 if(fk){const e=$('#tTalk');if(e){try{e.focus({preventScroll:true});e.setSelectionRange(fk[0],fk[1])}catch(x){}}}
 showRest();clock();a3mount();fitDock()}
 
@@ -1397,12 +1400,12 @@ if(OFF.imp){h+=`<div class="lbl">Ausgefüllten Spickzettel einfügen</div><texta
 const r=OFF.res;if(r){if(r.err)h+=`<div class="err">${esc(r.err)}</div>`;else{h+=`<div class="note" style="margin-top:10px"><b>${esc(SESS[r.type].title)} · ${esc(r.studio||P.studio)}</b>${r.ex.map(x=>`<br>${esc(EX[x.ex].name)}: ${esc(EX[x.ex].type==='bw'?'Körpergewicht':x.w!=null?wText(x.ex,x.w).replace(' (2 × 15-kg-Scheibe)',''):'? kg')} × ${esc(x.sets.map(s=>s.reps+(s.rir!=null?' (R'+s.rir+')':'')).join(' / '))}`).join('')}</div>${r.warn.map(w=>`<div class="err">${esc(w)}</div>`).join('')}${r.warn.length?'':`<button class="go" data-act="imp-save">So speichern</button>`}`}}
 h+=`<button class="linkbtn" data-act="imp-close">Schließen</button>`}return h+'</div>'}
 let ILF=false,HIST=[];
-const snap=()=>({tab:P.tab,sel:P.sel,idx:A?A.idx:null,sid:A?A.sid:null,pv:PV,ill:ILF,lb:LBV==='form'?'':LBV,bs:P.bwS||'',y:window.scrollY||0});
-const sameV=(a,b)=>a.tab===b.tab&&a.sel===b.sel&&a.idx===b.idx&&a.pv===b.pv&&a.ill===b.ill&&(a.tab!=='bw'||a.lb===b.lb&&a.bs===b.bs);
+const snap=()=>({tab:P.tab,sel:P.sel,idx:A?A.idx:null,sid:A?A.sid:null,pv:PV,ill:ILF,lb:LBV==='form'?'':LBV,bs:P.bwS||'',se:SE?SE.sid:'',y:window.scrollY||0});
+const sameV=(a,b)=>a.tab===b.tab&&a.sel===b.sel&&a.idx===b.idx&&a.pv===b.pv&&a.ill===b.ill&&(a.tab!=='bw'||a.lb===b.lb&&a.bs===b.bs)&&(a.se||'')===(b.se||'');
 function navPush(){const s=snap(),t=HIST[HIST.length-1];if(t&&sameV(t,s))return;HIST.push(s);if(HIST.length>30)HIST.shift()}
 function navFix(s){const o=Object.assign({},s);if(o.idx!=null&&(!A||A.sid!==o.sid||!A.steps[o.idx]||A.done[A.steps[o.idx].k]))o.idx=A?A.idx:null;if(o.idx==null&&A)o.idx=A.idx;return o}
 const canBack=()=>{const c=snap();return HIST.some(s=>!sameV(navFix(s),c))};
-function navBack(){const c=snap();while(HIST.length){const s=navFix(HIST.pop());if(sameV(s,c))continue;P.tab=s.tab;P.sel=s.sel;PV=s.pv;ILF=s.ill;if(s.tab==='bw'){LBV=s.lb||'';P.bwS=s.bs||''}if(A&&s.idx!=null&&s.idx!==A.idx){A.idx=s.idx;D=null;NE=null}msg='';go();const y=s.y;setTimeout(()=>window.scrollTo(0,y),0);return}render()}
+function navBack(){const c=snap();while(HIST.length){const s=navFix(HIST.pop());if(sameV(s,c))continue;P.tab=s.tab;P.sel=s.sel;PV=s.pv;ILF=s.ill;SE=null;if(s.tab==='bw'){LBV=s.lb||'';P.bwS=s.bs||''}if(A&&s.idx!=null&&s.idx!==A.idx){A.idx=s.idx;D=null;NE=null}msg='';go();const y=s.y;setTimeout(()=>window.scrollTo(0,y),0);return}render()}
 function lastGymDate(){const s=liveSessions().filter(x=>x.date<today());return s.length?s[0].date:null}
 function cbInfo(){const lg=lastGymDate(),gap=lg?daysBetween(lg,today()):0,I=P.ill;let light=false,why='';
 if(I&&!I.to&&I.type==='neck'){light=true;why='Erkältung oberhalb vom Hals'}
@@ -1843,11 +1846,43 @@ function exCompare(list){const rows=list.map(S0=>({S0,T:exTrend(S0)})),ok=rows.f
  const young=ok.every(r=>r.T.n<4||r.T.span<21);
  return`<div class="card"><h2>Wo du am schnellsten zulegst</h2><p class="sub">Veränderung deiner geschätzten Kraft je Übung – Gewicht und Wiederholungen zusammen in einer Zahl. ${anyWk?'Ab 3 Wochen Daten: Tempo pro Woche, sonst seit dem ersten Training.':'Seit dem ersten Training; ab 3 Wochen Daten zeigt die App das Tempo pro Woche.'}</p>${young?'<p class="note" style="margin:6px 0">Nach 1–2 Trainings schwanken die Werte noch stark (Kalibrierung, Tagesform, Muskelkater). Aussagekräftig wird der Vergleich nach etwa 3–4 Wochen.</p>':''}
  <div class="exc">${ok.map(r=>{const v=val(r),w=Math.min(50,50*Math.abs(v)/m);return`<button class="exrow" data-act="hx" data-v="${r.S0.k}"><span class="n">${esc(r.S0.e.name)}</span><span class="b"><i class="${v>=0?'p':'m'}" style="${v>=0?'left:50%':'right:50%'};width:${w.toFixed(1)}%"></i></span><span class="v">${v>=0?'+':'−'}${esc(fmt(Math.round(Math.abs(v)*10)/10))} %${r.T.wk!=null?'/Wo.':''}</span></button>`}).join('')}</div>${few.length?`<p class="sub" style="margin:6px 0 0">Noch kein Vergleich (erst 1 Training${few.some(r=>r.S0.e.type==='bw')?' oder ohne Gewicht':''}): ${esc(few.map(r=>r.S0.e.name).join(', '))}</p>`:''}</div>`}
+/* ---------- Gespeichertes Training ändern: Gewicht, Wiederholungen, Studio ----------
+   SE = {sid, w:{SatzId:{w,reps,l,r}} nur Geändertes, st, gym}. Vorschläge, Verlauf und Kraftindex rechnen immer aus S.sets, stimmen danach also von selbst. */
+let SE=null,SEALL=false;
+const seList=(ex,st,gym)=>{const e=EX[ex];if(st!==TRAVEL||!e)return null;if(GYMS[gym])return GYMS[gym].w(ex);if(gym==='bodyexpert')return ex==='lat'||ex==='tri'?BE_LB:e.type==='db'?BE_DB:null;return null};
+const seSets=sid=>liveSets().filter(x=>x.sid===sid&&x.kind==='work').sort((a,b)=>(a.ts||0)-(b.ts||0)||(a.n||0)-(b.n||0));
+const seVal=x=>Object.assign({w:x.w,reps:x.reps,l:x.repsL!=null?x.repsL:x.reps,r:x.repsR!=null?x.repsR:x.reps},SE.w[x.id]||{});
+/* Kurzhantel-Gewicht, das es an einem festen Ort nicht gibt: einmal nachfragen, beim zweiten Tipp trotzdem speichern */
+function noW(ex,w,L){if(!L||!EX[ex]||EX[ex].type!=='db'||L.some(x=>Math.abs(x-w)<.06))return'';const lo=L.filter(x=>x>0&&x<w).pop(),hi=L.find(x=>x>w);return fmt(w)+' kg gibt es hier nicht. Nimm '+[lo,hi].filter(x=>x!=null).map(fmt).join(' oder ')+' kg. Stimmt es doch, tippe noch einmal auf Speichern.'}
+function seMove(sid,st,gym){const g=o=>{const n=Object.assign({},o,{studio:st});if(gym)n.gym=gym;else delete n.gym;return n};for(const x of Object.values(S.sets).filter(x=>x&&x.sid===sid&&!x.deleted))put('sets',x.id,g(x));if(S.sessions[sid])put('sessions',sid,g(S.sessions[sid]))}
+function seFresh(){EST={};VMC={};PV=null;TS={state:'idle',msg:''};if(typeof HK==='object'&&HK)HK.t=0;setTimeout(()=>{autoSafe(true);if(fbOn())fbSync().then(()=>duSync()).catch(()=>{})},400)}
+function viewEdit(){const o=S.sessions[SE.sid],L=seSets(SE.sid),by=[];if(!o||!L.length)return`<div class="card"><h2>Training</h2><p class="sub">Zu diesem Training sind keine Sätze gespeichert.</p><button class="ghost" data-act="back">Zurück</button></div>`;
+ for(const x of L){const g=by.find(z=>z[0]===x.ex);if(g)g[1].push(x);else by.push([x.ex,[x]])}
+ const pl=[...STUDIOS.filter(x=>x!==TRAVEL).map(x=>[x,'',x]),[TRAVEL,'bleiche','Bleiche'],[TRAVEL,'bodyexpert','The Body Expert']],on=pl.some(z=>z[0]===SE.st&&z[1]===(SE.gym||''));if(!on)pl.push([SE.st,SE.gym||'',SE.st]);
+ const cur=pl.find(z=>z[0]===SE.st&&z[1]===(SE.gym||''));
+ let h=`<div class="card"><div class="kind">Training ändern</div><h2>${esc(WD[parseD(o.date).getDay()])}, ${esc(dShort(o.date))} · ${esc(SESS[o.type]?SESS[o.type].title:o.type)}</h2><p class="sub">Verlauf und nächste Vorschläge rechnen danach mit den neuen Werten.</p><details class="opt" data-k="seSt" ${DO.seSt?'open':''}><summary><span>Studio: <b>${esc(cur[2])}</b></span></summary><div class="chips">${pl.map(z=>`<button class="chip" data-act="se-st" data-v="${esc(z[0]+'|'+z[1])}" aria-pressed="${z===cur}">${esc(z[2])}</button>`).join('')}</div></details></div>`;
+ for(const[ex,X]of by){const e=EX[ex];if(!e)continue;const lv=!!e.lvl,bw=e.type==='bw';h+=`<div class="card"><h2 style="font-size:19px">${esc(e.name)}</h2><p class="sub" style="margin:2px 0 0">${bw?'Wiederholungen':(lv?'Stufe':e.type==='bar'||e.type==='plate'?'kg pro Seite':e.type==='db'&&!e.uni?'kg je Hantel':'kg')+' × '+(e.uni?'Wiederholungen links und rechts':'Wiederholungen')}</p>`;
+  X.forEach((x,i)=>{const v=seVal(x),id=esc(x.id),ch=!!SE.w[x.id];h+=`<div class="se-r${ch?' ch':''}"><b>Satz ${i+1}</b><div class="se-f">${bw?'':`<span class="se-w"><button data-act="se-w" data-v="${id}" data-n="-1" aria-label="Weniger">−</button><input id="sew-${id}" data-se="w" data-id="${id}" inputmode="${lv?'numeric':'decimal'}" value="${lv?lvN(ex,v.w):esc(fmt(v.w))}" aria-label="Gewicht Satz ${i+1}"><button data-act="se-w" data-v="${id}" data-n="1" aria-label="Mehr">+</button></span><i>×</i>`}${e.uni?`<input class="se-n" data-se="l" data-id="${id}" inputmode="numeric" value="${esc(v.l)}" aria-label="Links Satz ${i+1}"><input class="se-n" data-se="r" data-id="${id}" inputmode="numeric" value="${esc(v.r)}" aria-label="Rechts Satz ${i+1}">`:`<input class="se-n" data-se="reps" data-id="${id}" inputmode="numeric" value="${esc(v.reps)}" aria-label="Wiederholungen Satz ${i+1}">`}</div></div>`});
+  h+='</div>'}
+ return h+`<div class="card">${SE.err?`<div class="err" id="seErr">${esc(SE.err)}</div>`:''}<button class="go" style="margin-top:${SE.err?12:0}px" data-act="se-save">Änderungen speichern</button><button class="linkbtn" style="display:block;margin:10px auto 0" data-act="back">Abbrechen</button></div>`}
+function seSet(id,k,val){const x=S.sets[id];if(!x)return;const o=Object.assign({},SE.w[id]);o[k]=val;const b={w:x.w,reps:x.reps,l:x.repsL!=null?x.repsL:x.reps,r:x.repsR!=null?x.repsR:x.reps};for(const q in o)if(o[q]===b[q])delete o[q];if(Object.keys(o).length)SE.w[id]=o;else delete SE.w[id];SE.err=''}
+function seSave(){const X=seSets(SE.sid),o=S.sessions[SE.sid],mv=SE.st!==o.studio||(SE.gym||'')!==(o.gym||''),n0=Object.keys(SE.w).length;
+ for(const x of X){const e=EX[x.ex],v=seVal(x),i=X.filter(z=>z.ex===x.ex).indexOf(x)+1,wo=e.name+', Satz '+i+': ';if(!SE.w[x.id])continue;const R=e.uni?[v.l,v.r]:[v.reps];if(e.type!=='bw'&&!(v.w>0||e.type==='bar'&&v.w===0)||v.w>400){SE.err=wo+'Bitte das Gewicht prüfen.';break}if(R.some(q=>!(q>0&&q<=100&&q===Math.round(q)))){SE.err=wo+'Bitte die Wiederholungen prüfen.';break}if('w'in SE.w[x.id]){const t=GYMS[SE.gym]&&SE.nw!==x.id+v.w?noW(x.ex,v.w,seList(x.ex,SE.st,SE.gym)):'';if(t){SE.nw=x.id+v.w;SE.err=wo+t;break}}}
+ if(SE.err){render();const q=$('#seErr');if(q)q.scrollIntoView({block:'center'});return}
+ for(const x of X){if(!SE.w[x.id])continue;const v=seVal(x),n=Object.assign({},x,{w:v.w,reps:v.reps});if(EX[x.ex].uni){n.repsL=v.l;n.repsR=v.r;n.reps=Math.min(v.l,v.r)}put('sets',x.id,n)}
+ if(mv)seMove(SE.sid,SE.st,SE.gym);if(SUM&&(n0||mv)&&SUM.sid===SE.sid)SUM=null;if(n0||mv)seFresh();if(HIST.length)navBack();if(SE){SE=null;go()}flToast(n0||mv?'✓ Training geändert.':'Nichts geändert.')}
+/* Einmalig: Carls Korrektur vom 30.12.2026 (dritte Brustübung mit Hanteln, letzter Satz 11 statt 10 kg; Rudern 27 statt 26 kg).
+   Greift nur, wenn das jüngste Training genau diese Werte hat, zeigt vorher und nachher und lässt sich zurücknehmen. */
+function fixRun(){if(P.fix1||today()<'2026-12-30'||today()>'2027-01-20')return;const T=liveSets().filter(x=>x.kind==='work'&&x.date>='2026-12-28'&&x.date<='2026-12-30'),D0=[...new Set(T.map(x=>x.sid))].sort((a,b)=>Math.max(...T.filter(x=>x.sid===b).map(x=>x.ts||0))-Math.max(...T.filter(x=>x.sid===a).map(x=>x.ts||0)));
+ for(const sid of D0){if(A&&A.sid===sid)return;const X=seSets(sid),c=[];for(const x of X)if(x.ex==='row'&&Math.abs(x.w-26)<.01)c.push([x.id,x.w,27]);const B=[...new Set(X.filter(x=>GRP[x.ex]==='brust'&&EX[x.ex].type==='db').map(x=>x.ex))];for(const ex of B){const l=X.filter(x=>x.ex===ex).pop();if(l&&Math.abs(l.w-10)<.01)c.push([l.id,l.w,11])}
+  if(!c.some(z=>z[2]===27))continue;for(const z of c)put('sets',z[0],Object.assign({},S.sets[z[0]],{w:z[2]}));P.fix1={sid,c};if(SUM&&SUM.sid===sid)SUM=null;seFresh();saveLocal();return}}
+function fixCard(){const F=P.fix1;if(!F||F.ok)return'';const o=S.sessions[F.sid],by=[];for(const z of F.c){const x=S.sets[z[0]];if(!x)continue;const n=seSets(F.sid).filter(q=>q.ex===x.ex).findIndex(q=>q.id===x.id)+1,g=by.find(q=>q[0]===x.ex);if(g)g[1].push(n);else by.push([x.ex,[n],z[1],z[2]])}
+ const bl=o&&o.studio===TRAVEL&&o.gym==='bleiche';return`<div class="card" id="fixC"><div class="kind">✓ Korrigiert</div><h2>Training vom ${esc(dShort(F.sid.slice(0,10)))}</h2><ul style="margin:8px 0 0;padding-left:20px">${by.map(q=>`<li>${esc(EX[q[0]].name)}, Satz ${esc(q[1].join(' und '))}: ${esc(fmt(q[2]))} → <b>${esc(fmt(q[3]))} kg</b></li>`).join('')}</ul>${!o||bl?'':`<div class="note" style="margin-top:12px"><b>Gespeichert ist es unter „${esc(stOf(o))}“.</b> War das in der Bleiche? Dann stelle ich es um, damit deine Vorschläge im Studio nicht durcheinanderkommen.<button class="ghost acc" style="display:block;width:100%;margin-top:10px" data-act="fix-bl">Ja, war in der Bleiche</button></div>`}<div class="row" style="justify-content:space-between;margin-top:12px"><button class="ghost" data-act="fix-ok">Passt</button><button class="linkbtn" data-act="se-open" data-v="${esc(F.sid)}">Mehr ändern</button><button class="linkbtn" data-act="fix-undo">Rückgängig</button></div></div>`}
 function viewHist(){
 const sets=liveSets(),exs=Object.keys(EX).filter(k=>sets.some(s=>s.ex===k&&s.kind==='work'));
 const ses=liveSessions();
 if(!exs.length)return`<div class="card"><h2>Verlauf</h2><p class="sub">Noch keine Einträge. Nach deinem ersten Training siehst du hier jede Übung mit Kraftkurve, Gewicht und Wiederholungen.</p></div>`;
-let h=levelCard(true)+`<div class="card"><h2>Trainings</h2><p class="sub">${ses.length} gespeichert · im Schnitt ${ses.length?Math.round(ses.reduce((a,s)=>a+(s.min||0),0)/ses.length):0} Minuten</p><table><thead><tr><th>Datum</th><th>Einheit</th><th>Studio</th><th>Dauer</th></tr></thead><tbody>${ses.slice(0,8).map(s=>`<tr><td>${esc(dShort(s.date))}</td><td>${esc(s.type)}${s.deload?' · E':''}</td><td>${esc(stOf(s))}</td><td>${esc(s.min)} min</td></tr>`).join('')}</tbody></table></div>`+duelCard()+fchCardC()+exCompare(exs.map(exSeries).filter(Boolean))+`<div class="card"><h2>Übungen</h2><p class="sub">Tippe eine Übung an: oben deine geschätzte Kraft und das Arbeitsgewicht, unten die Wiederholungen je Satz. Bei Maschinen nur aus dem zuletzt genutzten Studio, weil die Geräte sich unterscheiden.</p>`;
+let h=levelCard(true)+`<div class="card"><h2>Trainings</h2><p class="sub">${ses.length} gespeichert · im Schnitt ${ses.length?Math.round(ses.reduce((a,s)=>a+(s.min||0),0)/ses.length):0} Minuten</p><table><thead><tr><th>Datum</th><th>Einheit</th><th>Studio</th><th>Dauer</th></tr></thead><tbody>${ses.slice(0,SEALL?60:8).map(s=>`<tr class="serow" role="button" tabindex="0" data-act="se-open" data-v="${esc(s.sid||s.id)}" aria-label="Training vom ${esc(dShort(s.date))} ändern"><td><u>${esc(dShort(s.date))}</u></td><td>${esc(s.type)}${s.deload?' · E':''}</td><td>${esc(stOf(s))}</td><td>${esc(s.min)} min ›</td></tr>`).join('')}</tbody></table>${ses.length>8&&!SEALL?'<button class="linkbtn" data-act="se-all">Ältere zeigen</button>':''}<p class="sub" style="margin:8px 0 0">Etwas falsch eingetragen? Tippe auf das Training und ändere es.</p></div>`+duelCard()+fchCardC()+exCompare(exs.map(exSeries).filter(Boolean))+`<div class="card"><h2>Übungen</h2><p class="sub">Tippe eine Übung an: oben deine geschätzte Kraft und das Arbeitsgewicht, unten die Wiederholungen je Satz. Bei Maschinen nur aus dem zuletzt genutzten Studio, weil die Geräte sich unterscheiden.</p>`;
 for(const k of exs){const all=bySession(sets.filter(s=>s.ex===k&&s.kind==='work'));const l=all[0];const S0=exSeries(k);
 const notes=Object.values(S.notes).filter(n=>n&&!n.deleted&&n.ex===k&&n.text);
 h+=`<details class="hist" id="hx-${k}"><summary>${esc(EX[k].name)}<span>${esc(dShort(l[0].date))} · ${esc(setsText(l,'/'))}</span></summary>${S0?exHead(S0)+exChart(S0)+(S0.fresh?`<p class="sub" style="margin:4px 0 8px">Verlauf nur aus Trainings, in denen sie die erste ${esc(GRPW[GRP[k]]||'')}übung war. Danach schaffst du weniger – das würde den Verlauf verzerren.</p>`:''):''}
@@ -2042,7 +2077,7 @@ setInterval(clock,1000);
 function confirmBox(title,text,yes){$('#dlgT').textContent=title;$('#dlgP').textContent=text;$('#dlg').hidden=false;confirmBox.yes=yes}
 const go=()=>{saveLocal();render()};let lastSave=0;
 document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('details[data-k]>summary');if(sm&&sm.tagName==='SUMMARY'){const d=sm.parentElement;if(d&&d.dataset&&d.dataset.k)DO[d.dataset.k]=!d.open}
-const tb=ev.target.closest('nav button');if(tb){if(tb.dataset.tab!==P.tab)navPush();P.tab=tb.dataset.tab;LBV='';LBE=null;LBM={t:'',err:false};msg='';OKM=null;go();window.scrollTo(0,0);return}
+const tb=ev.target.closest('nav button');if(tb){if(tb.dataset.tab!==P.tab)navPush();SE=null;P.tab=tb.dataset.tab;LBV='';LBE=null;LBM={t:'',err:false};msg='';OKM=null;go();window.scrollTo(0,0);return}
 const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,v=b.dataset.v;
 if(A&&!WL)wake(true);
 if(act==='fit'){const o=S.sessions[v];if(!o)return;const n=Object.assign({},o);if(n.weak){delete n.weak;FITU=v}else{n.weak=true;FITU=''}put('sessions',v,n);if(SUM&&v.slice(0,10)===SUM.date)SUM.weak=!!n.weak;saveLocal();render();return}
@@ -2050,6 +2085,14 @@ if(act==='weak'){if(A){A.weak=!A.weak;saveLocal();render()}return}
 if(act==='smute'){if(A){A.mute=!A.mute;if(A.mute){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}else prime();schedSnd();saveLocal();render();if(A.rest)showRest()}return}
 if(act==='snd'){if(A){A.mute=v==='0';if(v!=='0')P.tone=v==='t';if(sndMode()!=='voice'){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}else prime();schedSnd();saveLocal();render();if(A.rest)showRest()}return}
 if(act==='back'){navBack();return}
+if(act==='se-open'){const o=S.sessions[v];if(!o){flToast('Das Training läuft noch. Tippe dort auf den Satz.');return}navPush();SE={sid:v,w:{},st:o.studio,gym:o.gym||'',err:''};DO.seSt=false;render();window.scrollTo(0,0);return}
+if(act==='se-all'){SEALL=true;render();return}
+if(act==='se-st'&&SE){const z=v.split('|');SE.st=z[0];SE.gym=z[1];SE.err='';render();return}
+if(act==='se-w'&&SE){const x=S.sets[v],n=+b.dataset.n;if(!x)return;const L=seList(x.ex,SE.st,SE.gym)||EX[x.ex].lvl,w=seVal(x).w,i=EX[x.ex].inc||1;seSet(v,'w',L?gymStep(L,w,n):Math.max(0,+(w+n*i).toFixed(2)));render();return}
+if(act==='se-save'&&SE){seSave();return}
+if(act==='fix-ok'&&P.fix1){P.fix1.ok=1;go();return}
+if(act==='fix-undo'&&P.fix1){for(const z of P.fix1.c)if(S.sets[z[0]]&&S.sets[z[0]].w===z[2])put('sets',z[0],Object.assign({},S.sets[z[0]],{w:z[1]}));P.fix1.ok=1;seFresh();go();flToast('Zurückgenommen.');return}
+if(act==='fix-bl'&&P.fix1){seMove(P.fix1.sid,TRAVEL,'bleiche');seFresh();let t='✓ Zählt jetzt zur Bleiche.';if(today()<='2027-01-02'&&!(gymP()&&P.travel.pre==='bleiche')){gymGo('bleiche');t='✓ Zählt jetzt zur Bleiche. Die App ist bis Samstag darauf eingestellt.'}go();flToast(t);return}
 if(act==='bw-seg'||act.startsWith('lab-')){labAct(act,v);return}
 if(act==='bwR'){P.bwR=v;saveLocal();render();return}
 if(act==='bw-all'){DO.bwAll=!DO.bwAll;render();return}
@@ -2169,7 +2212,7 @@ if(act==='save'){if(Date.now()-lastSave<700)return;lastSave=Date.now();if(A)A.no
 });
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='tripTo'&&P.trip){const d=ev.target.value;if(/^\d{4}-\d\d-\d\d$/.test(d)&&d>=today()){P.trip.to=d;if(P.vac&&P.vac.trip)P.vac.to=d;EST={};VMC={};saveLocal();render()}else ev.target.value=P.trip.to}if(ev.target&&ev.target.id==='tFile'&&ev.target.files&&ev.target.files.length)scanGym([...ev.target.files]);if(ev.target&&ev.target.id==='wiFile'&&ev.target.files&&ev.target.files[0]){readWithings(ev.target.files[0]);ev.target.value=''}
 if(ev.target&&ev.target.id==='bkFile'&&ev.target.files&&ev.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{const n=mergeData(JSON.parse(String(fr.result)));BK={open:false,t:'',msg:'Sicherung geladen: '+n+' Einträge.',err:''}}catch(e){BK.err='Die Datei ließ sich nicht lesen ('+e.message+').'}go()};fr.readAsText(ev.target.files[0]);ev.target.value=''}});
-document.addEventListener('input',ev=>{
+document.addEventListener('input',ev=>{const sq=ev.target.dataset;if(sq&&sq.se&&SE){const x=S.sets[sq.id];let n=num(ev.target.value);if(x&&sq.se==='w'&&EX[x.ex].lvl&&n!=null)n=EX[x.ex].lvl[Math.max(1,Math.min(EX[x.ex].lvl.length,Math.round(n)))-1];if(x)seSet(sq.id,sq.se,n==null?0:n);return}
 if(OKM&&ev.target&&/^(bw|rn)/.test(ev.target.id||'')){OKM=null;const o=document.querySelector('.okm');if(o)o.remove();const bb=document.getElementById('bwBtn');if(bb){bb.textContent='Speichern';bb.style.background='var(--acc)';bb.style.fontSize='17px';bb.setAttribute('aria-label','Speichern')}}
 if(ev.target&&ev.target.id==='tTalk'){TT=ev.target.value;const ta=ev.target;if(ta.scrollHeight>ta.clientHeight+2)ta.style.height=Math.min(300,ta.scrollHeight+4)+'px';const b=document.querySelector('[data-act=ttalk]');if(b)b.disabled=TS.state==='busy'||!TT.trim();return}
 if(!D)return;
@@ -2182,6 +2225,7 @@ if(A&&A.sid&&A.sid.slice(0,10)!==today()&&!Object.keys(A.done||{}).length)A=null
 /* Beim Öffnen: immer zuerst das Training, ganz oben */
 P.tab='train';HIST=[];try{history.scrollRestoration='manual'}catch(e){}
 {let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away<15*60000)return;if(SUM&&SUM.date!==today())SUM=null;P.tab='train';HIST=[];msg='';OKM=null;PV=null;saveLocal();render();window.scrollTo(0,0)})}
+try{fixRun()}catch(e){}
 render();window.scrollTo(0,0);setSync();
 connect();
 safeRestore().then(r=>setTimeout(()=>autoSafe(r),r?1500:4000));
