@@ -745,8 +745,8 @@ if(e.maxW&&r.w>e.maxW){r.w=e.maxW;r.top=Math.max(r.top,e.range[1]+5);r.capped='m
 const BE_LB=(()=>{const a=[];for(let i=1;i<=25;i++)a.push(Math.round(i*4.536*10)/10);return a})(),BE_DB=[1,2,3,4,5,6,7,8,9,10,12.5,15,17.5,20,22.5,25,27.5,30],BE_START={bank:21.25,lat:40.8,tri:22.7};
 const beOn=()=>!!(P.travel&&P.travel.be);
 /* Feste Orte mit hinterlegten Geräten. Auswahl setzt „Unterwegs“ + P.travel.pre; Gewichte merkt sich die App über gym:'bleiche'.
-   Bleiche (Fotos vom 28.12.): Kinesis One, Low Row (10–100 kg), Flachbank mit Langhantel, verstellbare Bank, Bowflex 1090 (4–41 kg), Chromhanteln, Beinpresse. */
-const BL_DB=[1,2,3,4,5,6,7,8,9,10,11,12,14,16,18,20,23,25,27,30,32,34,36,39,41];
+   Bleiche (Fotos vom 28.12.): Kinesis One, Low Row (10–100 kg), Flachbank mit Langhantel, verstellbare Bank, Bowflex 1090 (4–41 kg), Chromhanteln (bis 10 kg, 12 gibt es nicht – Carl 31.12.), Beinpresse. */
+const BL_DB=[1,2,3,4,5,6,7,8,9,10,11,14,16,18,20,23,25,27,30,32,34,36,39,41];
 const GYMS={bleiche:{n:'Bleiche',min:60,wo:'in der Bleiche',db:41,has:['Kabelstation Kinesis (Stufen 1 bis 16)','Rudermaschine Low Row (10 bis 100 kg)','Flachbank mit Langhantel und Scheiben','Verstellbare Bank','Silberne Kurzhanteln bis 10 kg, verstellbare bis 41 kg','Beinpresse (nicht in deinem Plan)'],
  sub:{schraeg:'db_incline',bank:'bb_bench',neg:'bb_bench',negmp:'bb_bench',fly:'db_fly',lat:'klat',row:'lowrow',tri:'kpushd',pushd:'kpushd',trioh:'kpushd',revfly:'db_rdelt',crunch:'kcrunch',abm:'kcrunch',abp:'kcrunch',back:'superman'},
  start:{bb_bench:25,db_incline:20,db_bench:23,db_fly:9,db_rdelt:5,db_oh:16,db_pullover:16,lowrow:45,klat:26,kpushd:13.5,kcrunch:17},
@@ -783,6 +783,8 @@ function stepOk(e,s0,t0,lo,w0){if(!['plate','bar','stack','db'].includes(e.type)
    erst im selben Gewicht mehr Wiederholungen (Obergrenze +3, höchstens +9), dann steigern */
 function bigJump(e,s0,t0,w0,lo,hi){if(!['stack','db'].includes(e.type)||!(e.inc/w0>=.15)||t0>=hi+9)return null;
  const E=Math.max(...s0.map(x=>w0*(1+(x.reps+(x.rir||0))/30))),n=30*(E/(w0+e.inc)-1)-1;return n<lo-2.5?{w:w0,top:Math.min(hi+9,t0+3),ext:true,big:+(w0+e.inc).toFixed(2)}:null}
+/* Kurzhanteln an einem festen Ort: mit der Stufe rechnen, die es dort wirklich als nächste gibt (z. B. 11 → 14) */
+function gymE(e,ex,studio,w0){const L=e.type==='db'?gymW(ex,studio):null,n=L?gymStep(L,w0,1):0;return n>w0+.05?Object.assign({},e,{inc:+(n-w0).toFixed(2)}):e}
 function nextPlan0(ex,studio,excl,pre){
 const e=EX[ex],lo=e.range[0],hi=e.range[1];
 let ss=bySession(workSets(ex,studio,excl));
@@ -795,8 +797,8 @@ if(!ss.length&&studio===TRAVEL&&beOn()&&BE_START[ex])return{w:BE_START[ex],top:h
 if(!ss.length&&e.machine&&studio===TRAVEL){const o=bySession(exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&!(s.vac&&s.studio!==TRAVEL)&&s.studio!==TRAVEL))[0];return{w:o?lastW(o):(e.start!=null?e.start:e.test),top:hi,first:true,probe:true}}
 if(!ss.length){if(e.machine&&studio!==TRAVEL){const o=bySession(exSets(ex).filter(s=>s.kind==='work'&&!s.deload&&!(s.vac&&s.studio!==TRAVEL)&&s.sid!==excl))[0];if(o)return{w:o[0].w,top:hi,first:true,probe:false,from:o[0].studio}}return{w:e.start!=null?e.start:e.test,top:hi,first:true,probe:e.start==null}}
 const lw=g=>g[g.length-1].w,w0=lw(ss[0]),s0=ss[0].filter(x=>x.w===w0),t0=s0[0].top||hi,wk=isWeak(ss[0][0].sid);
-if(s0.every(x=>x.reps>=t0)){const bj=bigJump(e,s0,t0,w0,lo,hi);if(bj)return bj;const ls=s0[s0.length-1],over=Math.max(ls.reps-t0,ls.trir!=null&&ls.rir!=null?ls.rir-ls.trir:0),k0=over>=2?Math.min(3,Math.max(1,Math.round(w0*.03*over/e.inc))):1,k=Math.min(k0,Math.max(1,Math.floor(w0*.12/e.inc+1e-9)));return{w:+(w0+k*e.inc).toFixed(2),top:hi,up:true,jump:k>1?k:0}}
-if(stepOk(e,s0,t0,lo,w0))return{w:+(w0+e.inc).toFixed(2),top:hi,up:true,early:true};
+if(s0.every(x=>x.reps>=t0)){const bj=bigJump(gymE(e,ex,studio,w0),s0,t0,w0,lo,hi);if(bj)return bj;const ls=s0[s0.length-1],over=Math.max(ls.reps-t0,ls.trir!=null&&ls.rir!=null?ls.rir-ls.trir:0),k0=over>=2?Math.min(3,Math.max(1,Math.round(w0*.03*over/e.inc))):1,k=Math.min(k0,Math.max(1,Math.floor(w0*.12/e.inc+1e-9)));return{w:+(w0+k*e.inc).toFixed(2),top:hi,up:true,jump:k>1?k:0}}
+if(stepOk(gymE(e,ex,studio,w0),s0,t0,lo,w0))return{w:+(w0+e.inc).toFixed(2),top:hi,up:true,early:true};
 /* Sprung war zu groß: Satz 1 deutlich unter dem Bereich nach einer Steigerung → eine Stufe zurück, auch an schwachen Tagen */
 if(s0[0].reps<lo-1&&ss[1]&&lw(ss[1])<w0)return{w:Math.max(lw(ss[1]),+(w0-e.inc).toFixed(2)),top:hi,back:true};
 if(wk)return{w:w0,top:t0,weak:true,ext:t0>hi};
@@ -1304,7 +1306,7 @@ function render(){try{document.body.classList.toggle('ses',!!A&&P.tab==='train')
 document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===P.tab?'page':'false'));
 const v=$('#view');
 const fa=document.activeElement,fk=fa&&fa.id==='tTalk'?[fa.selectionStart,fa.selectionEnd]:null;
-v.innerHTML=(STORE_ERR?'<div class="err" style="margin:0 0 12px;font-size:16px"><b>Speichern auf dem iPhone ist fehlgeschlagen.</b> Bitte sofort unter „Sicherung“ sichern und Claude Bescheid geben.</div>':'')+(A||SE?'':fixCard())+(SE?viewEdit():P.tab==='hist'?viewHist():P.tab==='run'?viewRun():P.tab==='bw'?viewKoerper():P.tab==='rules'?viewRules():A?viewActive():viewStart());
+v.innerHTML=(STORE_ERR?'<div class="err" style="margin:0 0 12px;font-size:16px"><b>Speichern auf dem iPhone ist fehlgeschlagen.</b> Bitte sofort unter „Sicherung“ sichern und Claude Bescheid geben.</div>':'')+(A||SE?'':fixCard()+gapCard())+(SE?viewEdit():P.tab==='hist'?viewHist():P.tab==='run'?viewRun():P.tab==='bw'?viewKoerper():P.tab==='rules'?viewRules():A?viewActive():viewStart());
 if(fk){const e=$('#tTalk');if(e){try{e.focus({preventScroll:true});e.setSelectionRange(fk[0],fk[1])}catch(x){}}}
 showRest();clock();a3mount();fitDock()}
 
@@ -1878,6 +1880,10 @@ function fixRun(){if(P.fix1||today()<'2026-12-30'||today()>'2027-01-20')return;c
   if(!c.some(z=>z[2]===27))continue;for(const z of c)put('sets',z[0],Object.assign({},S.sets[z[0]],{w:z[2]}));P.fix1={sid,c};if(SUM&&SUM.sid===sid)SUM=null;seFresh();saveLocal();return}}
 function fixCard(){const F=P.fix1;if(!F||F.ok)return'';const o=S.sessions[F.sid],by=[];for(const z of F.c){const x=S.sets[z[0]];if(!x)continue;const n=seSets(F.sid).filter(q=>q.ex===x.ex).findIndex(q=>q.id===x.id)+1,g=by.find(q=>q[0]===x.ex);if(g)g[1].push(n);else by.push([x.ex,[n],z[1],z[2]])}
  const bl=o&&o.studio===TRAVEL&&o.gym==='bleiche';return`<div class="card" id="fixC"><div class="kind">✓ Korrigiert</div><h2>Training vom ${esc(dShort(F.sid.slice(0,10)))}</h2><ul style="margin:8px 0 0;padding-left:20px">${by.map(q=>`<li>${esc(EX[q[0]].name)}, Satz ${esc(q[1].join(' und '))}: ${esc(fmt(q[2]))} → <b>${esc(fmt(q[3]))} kg</b></li>`).join('')}</ul>${!o||bl?'':`<div class="note" style="margin-top:12px"><b>Gespeichert ist es unter „${esc(stOf(o))}“.</b> War das in der Bleiche? Dann stelle ich es um, damit deine Vorschläge im Studio nicht durcheinanderkommen.<button class="ghost acc" style="display:block;width:100%;margin-top:10px" data-act="fix-bl">Ja, war in der Bleiche</button></div>`}<div class="row" style="justify-content:space-between;margin-top:12px"><button class="ghost" data-act="fix-ok">Passt</button><button class="linkbtn" data-act="se-open" data-v="${esc(F.sid)}">Mehr ändern</button><button class="linkbtn" data-act="fix-undo">Rückgängig</button></div></div>`}
+/* Bis 31.12.2026 schlug die App in der Bleiche 12 kg vor, die es dort nicht gibt: laufendes Training umstellen, Gespeichertes einmal nachfragen */
+function gapRun(){if(!A||A.studio!==TRAVEL||!gymP()||P.travel.pre!=='bleiche')return;let n=0;const go=o=>{if(o&&Math.abs(o.w-12)<.01){o.w=11;n++}};for(const ex in A.w||{})if(EX[ex]&&EX[ex].type==='db'&&Math.abs(A.w[ex]-12)<.01){A.w[ex]=11;go(A.plan&&A.plan[ex]);n++}if(n)saveLocal()}
+function gapSets(){if(today()<'2026-12-28'||today()>'2027-01-31')return[];const no=P.gapOk||[],X=liveSets().filter(x=>x.kind==='work'&&x.studio===TRAVEL&&x.gym==='bleiche'&&x.date>='2026-12-28'&&x.date<='2027-01-02'&&Math.abs(x.w-12)<.01&&EX[x.ex]&&EX[x.ex].type==='db'&&!no.includes(x.sid+'|'+x.ex)&&S.sessions[x.sid]);return X.length?X.filter(x=>x.sid===X[0].sid&&x.ex===X[0].ex):[]}
+function gapCard(){const X=gapSets();if(!X.length)return'';const x=X[0],n=X.length;return`<div class="card" id="gapC"><div class="kind">Kurze Frage</div><h2>${esc(EX[x.ex].name)} am ${esc(dShort(x.date))}</h2><p class="sub">${n>1?n+' Sätze sind':'Ein Satz ist'} mit 12 kg gespeichert. Die gibt es in der Bleiche nicht, das war ein falscher Vorschlag der App. Was hattest du in der Hand?</p><div class="row" style="gap:10px;margin-top:12px"><button class="ghost acc" style="flex:1" data-act="gap" data-v="11">11 kg</button><button class="ghost acc" style="flex:1" data-act="gap" data-v="14">14 kg</button></div><button class="linkbtn" style="display:block;margin:10px auto 0" data-act="gap" data-v="0">So lassen</button></div>`}
 function viewHist(){
 const sets=liveSets(),exs=Object.keys(EX).filter(k=>sets.some(s=>s.ex===k&&s.kind==='work'));
 const ses=liveSessions();
@@ -2090,6 +2096,7 @@ if(act==='se-all'){SEALL=true;render();return}
 if(act==='se-st'&&SE){const z=v.split('|');SE.st=z[0];SE.gym=z[1];SE.err='';render();return}
 if(act==='se-w'&&SE){const x=S.sets[v],n=+b.dataset.n;if(!x)return;const L=seList(x.ex,SE.st,SE.gym)||EX[x.ex].lvl,w=seVal(x).w,i=EX[x.ex].inc||1;seSet(v,'w',L?gymStep(L,w,n):Math.max(0,+(w+n*i).toFixed(2)));render();return}
 if(act==='se-save'&&SE){seSave();return}
+if(act==='gap'){const X=gapSets();if(!X.length)return;if(+v>0){for(const x of X)put('sets',x.id,Object.assign({},x,{w:+v}));if(SUM&&SUM.sid===X[0].sid)SUM=null;seFresh();flToast('✓ Auf '+v+' kg geändert.')}else{P.gapOk=(P.gapOk||[]).concat(X[0].sid+'|'+X[0].ex)}saveLocal();go();return}
 if(act==='fix-ok'&&P.fix1){P.fix1.ok=1;go();return}
 if(act==='fix-undo'&&P.fix1){for(const z of P.fix1.c)if(S.sets[z[0]]&&S.sets[z[0]].w===z[2])put('sets',z[0],Object.assign({},S.sets[z[0]],{w:z[1]}));P.fix1.ok=1;seFresh();go();flToast('Zurückgenommen.');return}
 if(act==='fix-bl'&&P.fix1){seMove(P.fix1.sid,TRAVEL,'bleiche');seFresh();let t='✓ Zählt jetzt zur Bleiche.';if(today()<='2027-01-02'&&!(gymP()&&P.travel.pre==='bleiche')){gymGo('bleiche');t='✓ Zählt jetzt zur Bleiche. Die App ist bis Samstag darauf eingestellt.'}go();flToast(t);return}
@@ -2226,6 +2233,7 @@ if(A&&A.sid&&A.sid.slice(0,10)!==today()&&!Object.keys(A.done||{}).length)A=null
 P.tab='train';HIST=[];try{history.scrollRestoration='manual'}catch(e){}
 {let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away<15*60000)return;if(SUM&&SUM.date!==today())SUM=null;P.tab='train';HIST=[];msg='';OKM=null;PV=null;saveLocal();render();window.scrollTo(0,0)})}
 try{fixRun()}catch(e){}
+try{gapRun()}catch(e){}
 render();window.scrollTo(0,0);setSync();
 connect();
 safeRestore().then(r=>setTimeout(()=>autoSafe(r),r?1500:4000));

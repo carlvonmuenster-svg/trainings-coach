@@ -900,7 +900,7 @@ const DB_ALL=[1,2,2.5,3,4,5,6,7,7.5,8,9,10,12,12.5,14,15,16,17.5,18,20,22,22.5,2
 const DB_DEFAULT=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25,27.5,30];
 const WHY=['Ein langes, gesundes Leben','Fit für die Enkel','Reisen','Wandern','Golf oder Padel','Laufen','Unabhängig bleiben','Gesund alt werden','Gut aussehen und sich wohlfühlen'];
 /* Feste Orte, die in jeder App schon eingerichtet sind. Bleiche (Fotos vom 28.12.2026): Beinpresse, Rudermaschine 10–100 kg, verstellbare Bank, silberne Hanteln bis 10 kg, verstellbare bis 41 kg. Brustpresse und Latzug gibt es nicht. */
-const PLACES=[{id:'bleiche',name:'Bleiche',db:[1,2,3,4,5,6,7,8,9,10,11,12,14,16,18,20,23,25,27,30,32,34,36,39,41],mach:{legpress:true,chestpress:false,latpull:false,lowrow:true},step:{legpress:5,lowrow:5},first:{lowrow:10},gw:{db:'2026-12-28',lowrow:'2026-12-28'},info:'Beinpresse, Rudermaschine, verstellbare Bank und alle Hanteln'}];
+const PLACES=[{id:'bleiche',name:'Bleiche',db:[1,2,3,4,5,6,7,8,9,10,11,14,16,18,20,23,25,27,30,32,34,36,39,41],mach:{legpress:true,chestpress:false,latpull:false,lowrow:true},step:{legpress:5,lowrow:5},first:{lowrow:10},gw:{db:'2026-12-28',lowrow:'2026-12-28'},info:'Beinpresse, Rudermaschine, verstellbare Bank und alle Hanteln'}];
 const DB_MCFIT=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const OUTDOOR={walk:'Walken',jog:'Joggen',bike:'Radfahren',hike:'Wandern',swim:'Schwimmen',yoga:'Yoga',pilates:'Pilates',zumba:'Zumba',golf:'Golf',padel:'Padel oder Tennis',other:'Sonstiges'};
 const VIGOROUS={jog:true,swim:true,padel:true};
@@ -1218,7 +1218,7 @@ const LS='longevity-v1'+(CFG.id?'-'+CFG.id:'');
 const LB10=4.536,STEPS=[1,1.25,2.5,LB10,5,7,10],stepTxt=v=>v===LB10?'4,5 kg (10 Pfund)':fmt(v,2)+' kg';
 const newStudio=(name,db)=>({id:'st'+uid(),name:name||'Mein Studio',db:(db||DB_DEFAULT).slice(),mach:{legpress:true,chestpress:true,latpull:true,lowrow:false},step:{legpress:5,chestpress:5,latpull:5,lowrow:5}});
 /* Orte ergänzen, sobald die App eingerichtet ist – einmal gelöscht, bleiben sie weg */
-function placesAdd(o){if(!o.prof)return;const no=Array.isArray(o.set.placeNo)?o.set.placeNo:[];for(const x of PLACES){if(no.includes(x.id)||o.studios.some(y=>y.id===x.id))continue;const s=newStudio(x.name,x.db);for(const k of['mach','step','first','gw'])s[k]=Object.assign({},s[k]||{},x[k]);s.start={};s.id=x.id;o.studios.push(s)}}
+function placesAdd(o){if(!o.prof)return;const no=Array.isArray(o.set.placeNo)?o.set.placeNo:[];for(const x of PLACES){/* bis 31.12. stand die 12 dort in der Liste, die es nicht gibt */const y0=o.studios.find(y=>y.id===x.id);if(x.id==='bleiche'&&!o.set.bl12){o.set.bl12=1;if(y0&&Array.isArray(y0.db))y0.db=y0.db.filter(w=>w!==12)}if(no.includes(x.id)||o.studios.some(y=>y.id===x.id))continue;const s=newStudio(x.name,x.db);for(const k of['mach','step','first','gw'])s[k]=Object.assign({},s[k]||{},x[k]);s.start={};s.id=x.id;o.studios.push(s)}}
 const placeOf=id=>PLACES.find(x=>x.id===id)||null;
 const nextSat=()=>addDays(today(),((5-wday(today()))+7)%7||7);
 /* Letzter Tag vorbei: zurück ins gewohnte Studio */
@@ -5173,7 +5173,7 @@ tourPages=function(){return[
 {e:'⚽',t:'Fußball zählt mit',b:['An Fußballtagen trägst du es mit einem Tipp ein.','Laufen und anderer Sport zählen genauso.','Unter „Fortschritt“ siehst du Rekorde und wie du stärker wirst.']},
 {e:'🎯',t:'Und noch mehr',b:['Eigene Ziele, zum Beispiel 10 Klimmzüge.','Einkaufszettel, Merkzettel und Packlisten für Reisen.','🔒 Gewicht und Gesundheit bleiben nur auf deinem iPhone.']}]};
 
-const APPV='3b88deda09';
+const APPV='312c64adeb';
 init();
 </script>
 <script>
